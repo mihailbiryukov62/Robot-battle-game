@@ -3,6 +3,7 @@
 #include "Faction.hpp"
 #include "Command.hpp"
 #include "Controller.hpp"
+#include "Point.hpp"
 #include <memory>
 
 class Field;
@@ -14,6 +15,8 @@ private:
 
     Faction faction;
     Rank rank;
+
+    Point currentPosition;
 
     int currentHP, maxHP;
     int attackPower;
@@ -37,6 +40,8 @@ public:
     Faction getFaction() const;
     Rank getRank() const;
 
+    const Point& getPosition() const;
+
     int getCurrentHP() const;
     int getMaxHP() const;
 
@@ -53,6 +58,8 @@ public:
     int getMaxSpeed() const;
 
     bool isAlive() const;
+
+    void setPosition(const Point& newPosition);
 
     void takeDamage(int damage);
     void heal(int heal);

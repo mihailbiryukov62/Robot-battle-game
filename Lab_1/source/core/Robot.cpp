@@ -27,6 +27,7 @@ Robot::Robot(Faction faction, Rank initRank) {
 int Robot::getID() const { return ID; }
 Faction Robot::getFaction() const { return faction; }
 Rank Robot::getRank() const { return rank; }
+const Point& Robot::getPosition() const { return currentPosition; }
 int Robot::getCurrentXP() const { return currentXP; }
 int Robot::getRequiredXP() const { return requiredXP; }
 int Robot::getRewardXP() const { return rewardXP; }
@@ -77,6 +78,10 @@ void Robot::gainXP(int bonusXP) {
     if (currentXP >= requiredXP) {
         rankUp();
     }
+}
+
+void Robot::setPosition(const Point& newPosition) {
+    currentPosition = newPosition;
 }
 
 void Robot::takeDamage(int damage) {

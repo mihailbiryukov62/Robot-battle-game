@@ -24,3 +24,41 @@ void Cell::setMovementCost(int movementCost) {
     }
     this->movementCost = movementCost;
 }
+
+void Cell::setRobot(Robot* robot) {
+    this->robot = robot;
+}
+
+void Cell::setFactory(Factory* factory) {
+    this->factory = factory;
+}
+
+void Cell::clearRobot() {
+    this->robot = nullptr;
+}
+
+//возможно позже будет добавлена логика уничтожения заводов
+
+Robot* Cell::getRobot() const {
+    return robot;
+}
+
+Factory* Cell::getFactory() const {
+    return factory;
+}
+
+bool Cell::hasRobot() const {
+    return robot != nullptr;
+}
+
+bool Cell::hasFactory() const {
+    return factory != nullptr;
+}
+
+bool Cell::isOccupied() const {
+    /*
+    if (robot != nullptr && factory != nullptr) {}
+    Можно обработать этот ошибочный случай
+    */
+   return robot != nullptr || factory != nullptr;
+}
