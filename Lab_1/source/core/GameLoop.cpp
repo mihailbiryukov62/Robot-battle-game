@@ -1,0 +1,220 @@
+#include "core/GameLoop.hpp"
+#include <iostream>
+#include <thread>
+#include <cmath>
+#include <random>
+
+constexpr int RESTORING_ENERGY = 2;
+constexpr int MIN_DISTANCE_BETWEEN_ROBOTS = 5;
+constexpr int VISION_RADIUS = 5;
+constexpr int INTERACT_ENERGY_COST = 3;
+
+Game::Game() :
+    field(20, 20),
+    renderer(field, lastMessage),
+    gameRunning(true)
+{
+    placeEntities();    
+}
+
+void Game::run() {
+    updatePlayerVision();
+    renderer.render();
+
+    while (gameRunning) {
+        for (Robot* robot : field.getAllRobots()) {
+            if (!robot->isAlive()) continue;
+            robotTurn(*robot);
+            if (!gameRunning) break;
+        }
+
+        spawnRobotsFromFactory();
+        restroreEnergyAndSpeed();
+        updatePlayerVision();
+        renderer.render();
+        checkGameEnd();
+    }
+}
+
+void Game::robotTurn(Robot& robot) {
+    int attempt = 0;
+    while (robot.getCurrentSpeed() > 0) {
+        if (attempt > 15) break;
+        Command command = robot.makeTurn(field);
+        if (command.type == Action::Move) {
+            bool success = handleMove(robot, command.direction);
+            if (success) {
+                clearMessage();
+            }
+        } else if (command.type == Action::Wait) {
+            break;
+        } else if (command.type == Action::Exit) {
+            gameRunning = false;
+            break;
+        } else {
+            break;
+        }
+
+        attempt++;
+        updatePlayerVision();
+        renderer.render();
+
+        if (robot.getFaction() != Faction::Player) {
+            std::this_thread::sleep_for(std::chrono::milliseconds(200));
+        }
+    }
+}
+
+bool Game::handleMove(Robot& robot, Direction direction) {
+    Point currentPos = field.getRobotPosition(robot.getID());
+
+    if (currentPos.x == -1 && currentPos.y == -1) {
+        return false;
+    }
+
+    Point targetPos;
+    switch (direction) {
+        case Direction::Up: 
+            targetPos = Point{currentPos.x, currentPos.y - 1};
+            break;
+        case Direction::Down:
+            targetPos = Point{currentPos.x, currentPos.y + 1};
+            break;
+        case Direction::Right: 
+            targetPos = Point{currentPos.x + 1, currentPos.y};
+            break;
+        case Direction::Left:
+            targetPos = Point{currentPos.x - 1, currentPos.y};
+            break;
+        case Direction::Stop:
+            break;
+        default:
+            return false;
+    }
+
+    Robot* other = field.getRobotAtPoint(targetPos);
+    if (other != nullptr && other->isAlive()) {
+        if (robot.spendEnergy(INTERACT_ENERGY_COST)) {
+            robot.interactWith(*other);
+        } else {
+            if (robot.getFaction() == Faction::Player) {
+                setMessage("Не хватает энергии для взаимодействия");
+            }
+        }
+        return false;
+    }
+
+    if (!field.isPassable(targetPos)) {
+        return false;
+    }
+
+    int cellCost = field.getCell(targetPos).getMovementCost();
+    if (!robot.spendSpeed(cellCost)) {
+        if (robot.getFaction() == Faction::Player) {
+            setMessage("Недостаточно скорости: нужно: " + 
+                       std::to_string(cellCost) + ", осталось: " + 
+                       std::to_string(robot.getCurrentSpeed()));
+        }
+        return false;
+    }
+    field.moveRobot(robot.getID(), targetPos);
+    return true;
+}
+
+void Game::restroreEnergyAndSpeed() {
+    for (Robot* robot : field.getAllRobots()) {
+        robot->restoreEnergy(RESTORING_ENERGY);
+        robot->restoreSpeed();
+    }
+}
+
+void Game::placeEntities() {
+    Point factoryPos = field.findFactoryPlacement();
+    if (factoryPos != Point{-1, -1}) {
+        auto factory = std::make_unique<Factory>(factoryPos, 15);
+        field.addFactory(std::move(factory));
+    }
+
+    Point playerStartPosition = field.findRobotPlacement();
+    auto player = std::make_unique<Robot>(Faction::Player, Rank::Scrapper);
+    player->setController(std::make_unique<PlayerController>());
+    field.addRobot(std::move(player), playerStartPosition);
+
+    Point firstEnemyStartPosition = field.findRobotPlacement();
+    auto fEnemy = std::make_unique<Robot>(Faction::Enemy, Rank::Scrapper);
+    fEnemy->setController(std::make_unique<RandomController>());
+    field.addRobot(std::move(fEnemy), firstEnemyStartPosition);
+
+    Point secondEnemyStartPosition = field.findRobotPlacement();
+    auto sEnemy = std::make_unique<Robot>(Faction::Enemy, Rank::Scrapper);
+    sEnemy->setController(std::make_unique<RandomController>());
+    field.addRobot(std::move(sEnemy), secondEnemyStartPosition);
+
+    Point teammateStartPosition = field.findRobotPlacement();
+    auto teammate = std::make_unique<Robot>(Faction::Teammate, Rank::Scrapper);
+    teammate->setController(std::make_unique<RandomController>());
+    field.addRobot(std::move(teammate), teammateStartPosition);
+}
+
+void Game::spawnRobotsFromFactory() {
+    Factory* factory = field.getFactory();
+    if (factory == nullptr) return;
+    factory->spawnRobot(field);
+}
+
+void Game::updatePlayerVision() {
+    const Robot* player = field.getPlayer();
+    if (player == nullptr || !player->isAlive()) {
+        return;
+    }
+    
+    Point playerPos = field.getRobotPosition(player->getID());
+    if (playerPos.x != -1 && playerPos.y != -1) {
+        field.updateVisibility(playerPos, VISION_RADIUS);
+    }
+}
+
+void Game::setMessage(const std::string& message) {
+    lastMessage = message;
+}
+
+const std::string& Game::getMessage() const {
+    return lastMessage;
+}
+
+void Game::clearMessage() {
+    lastMessage = "";
+}
+
+bool Game::playerIsDead() const {
+    auto robots = field.getAllRobots();
+    Robot* player = nullptr;
+    for (const auto& robot : robots) {
+        if (robot->getFaction() == Faction::Player) {
+            player = robot;
+            break;
+        }
+    }
+    return player && !player->isAlive();
+}
+
+bool Game::allEnemiesIsDead() const {
+    auto robots = field.getAllRobots();
+    bool flag = true;
+    for (const auto& robot : robots) {
+        if (robot->getFaction() == Faction::Enemy && robot->isAlive()) {
+            flag = false;
+        }
+    }
+    return flag;
+}
+
+void Game::checkGameEnd() {
+    if (playerIsDead()) {
+        std::cout << "Поражение" << std::endl;
+        gameRunning = false;
+    } else if (allEnemiesIsDead()) {
+        std::cout << "Победа" << std::endl;
+        gameRunning = false;
+    }
+}

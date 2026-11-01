@@ -1,0 +1,69 @@
+#pragma once
+#include "RankConfig.hpp"
+#include "Faction.hpp"
+#include "Command.hpp"
+#include "Controller.hpp"
+#include <memory>
+
+class Field;
+
+class Robot {
+private:
+    int ID;
+    static int nextID;
+
+    Faction faction;
+    Rank rank;
+
+    int currentHP, maxHP;
+    int attackPower;
+    int currentEnergy, maxEnergy;
+    int currentXP, requiredXP, rewardXP;
+    int maxSpeed, currentSpeed;
+
+    std::unique_ptr<Controller> controller;
+    bool is_alive;
+
+    void gainXP(int bonus);
+    void rankUp();
+    int countXPforNewRank();
+    bool isEnemyOf(const Robot& other) const;
+    bool isTeammateOf(const Robot& other) const;
+
+public:
+    Robot(Faction faction, Rank initRank = Rank::Scrapper);
+
+    int getID() const;
+    Faction getFaction() const;
+    Rank getRank() const;
+
+    int getCurrentHP() const;
+    int getMaxHP() const;
+
+    int getAttackPower() const;
+
+    int getCurrentEnergy() const;
+    int getMaxEnergy() const;
+
+    int getCurrentXP() const;
+    int getRequiredXP() const;
+    int getRewardXP() const;
+
+    int getCurrentSpeed() const;
+    int getMaxSpeed() const;
+
+    bool isAlive() const;
+
+    void takeDamage(int damage);
+    void heal(int heal);
+
+    bool spendEnergy(int cost);
+    void restoreEnergy(int restoreValue);
+
+    bool spendSpeed(int cost);
+    void restoreSpeed();
+
+    void interactWith(Robot& otherRobot);
+    void setController(std::unique_ptr<Controller> newController);
+    Command makeTurn(const Field& field);
+};

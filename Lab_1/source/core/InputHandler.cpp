@@ -1,0 +1,64 @@
+#include "core/InputHandler.hpp"
+#include <stdexcept>
+#include <iostream>
+#include <termios.h>
+
+InputHandler::InputHandler() : terminalModified(false) {
+    disableBuffering();
+}
+
+InputHandler::~InputHandler() {
+    restoreTerminalSetting();
+}
+
+void InputHandler::disableBuffering() {
+    struct termios newSettings;
+    
+    if (tcgetattr(STDIN_FILENO, &originalTerminalSettings) != 0) {
+        throw std::runtime_error("Failed to get terminal settings");
+    }
+
+    newSettings = originalTerminalSettings;
+    newSettings.c_lflag &= ~(ICANON | ECHO);
+
+    if (tcsetattr(STDIN_FILENO, TCSANOW, &newSettings) != 0) {
+        throw std::runtime_error("Failed to set terminal settings");
+    }
+
+    terminalModified = true;
+}
+
+void InputHandler::restoreTerminalSetting() {
+    if (terminalModified) {
+        tcsetattr(STDIN_FILENO,TCSANOW, &originalTerminalSettings);
+        terminalModified = false;
+    }
+}
+
+Command InputHandler::getNextCommand() {
+    char c = getchar();
+    return charToCommand(c);
+}
+
+Command InputHandler::charToCommand(char c) {
+    switch (c) {
+        case 'w': case 'W':
+            return Command{Action::Move, Direction::Up};
+        case 's': case 'S':
+            return Command{Action::Move, Direction::Down};
+        case 'd': case 'D':
+            return Command{Action::Move, Direction::Right};
+        case 'a': case 'A':
+            return Command{Action::Move, Direction::Left};
+        case ' ':
+            return Command{Action::Wait, Direction::Stop};
+        case 'q': case 'Q':
+            return Command{Action::Exit, Direction::Stop};
+        default:
+            return Command{Action::Wait, Direction::Stop};
+    }
+}
+
+void InputHandler::clearInputBuffer() {
+    tcflush(STDIN_FILENO, TCIFLUSH);
+}

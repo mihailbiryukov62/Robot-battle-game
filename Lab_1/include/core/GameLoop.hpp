@@ -1,0 +1,43 @@
+#pragma once
+#include "Field.hpp"
+#include "Robot.hpp"
+#include "Factory.hpp"
+#include "PlayerController.hpp"
+#include "RandomController.hpp"
+#include "CLIRenderer.hpp"
+#include "InputHandler.hpp"
+#include "RandomGenerator.hpp"
+#include <vector>
+#include <string>
+
+class Game {
+private:
+    Field field;
+    CLIRenderer renderer;
+    std::string lastMessage;
+    bool gameRunning;
+
+    void setMessage(const std::string& message);
+    const std::string& getMessage() const;
+    void clearMessage();
+
+    void updatePlayerVision();
+
+    void placeEntities();
+
+    void spawnRobotsFromFactory();
+
+    void robotTurn(Robot& robot);
+    void executeCommand(const Command& command, Robot& robot);
+    bool handleMove(Robot& robot, Direction direction);
+
+    void checkGameEnd();
+    bool playerIsDead() const;
+    bool allEnemiesIsDead() const;
+
+    void restroreEnergyAndSpeed();
+
+public:
+    Game();
+    void run();
+};

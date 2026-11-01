@@ -1,0 +1,62 @@
+[
+{
+  "directory": "/home/mihail/OOP/build",
+  "command": "/usr/bin/g++  -I/home/mihail/OOP/Lab_1/include -g -Wall -Wextra -Wpedantic -std=gnu++20 -o CMakeFiles/RobotBattleGame.dir/source/core/CLIRenderer.cpp.o -c /home/mihail/OOP/Lab_1/source/core/CLIRenderer.cpp",
+  "file": "/home/mihail/OOP/Lab_1/source/core/CLIRenderer.cpp",
+  "output": "CMakeFiles/RobotBattleGame.dir/source/core/CLIRenderer.cpp.o"
+},
+{
+  "directory": "/home/mihail/OOP/build",
+  "command": "/usr/bin/g++  -I/home/mihail/OOP/Lab_1/include -g -Wall -Wextra -Wpedantic -std=gnu++20 -o CMakeFiles/RobotBattleGame.dir/source/core/Cell.cpp.o -c /home/mihail/OOP/Lab_1/source/core/Cell.cpp",
+  "file": "/home/mihail/OOP/Lab_1/source/core/Cell.cpp",
+  "output": "CMakeFiles/RobotBattleGame.dir/source/core/Cell.cpp.o"
+},
+{
+  "directory": "/home/mihail/OOP/build",
+  "command": "/usr/bin/g++  -I/home/mihail/OOP/Lab_1/include -g -Wall -Wextra -Wpedantic -std=gnu++20 -o CMakeFiles/RobotBattleGame.dir/source/core/Factory.cpp.o -c /home/mihail/OOP/Lab_1/source/core/Factory.cpp",
+  "file": "/home/mihail/OOP/Lab_1/source/core/Factory.cpp",
+  "output": "CMakeFiles/RobotBattleGame.dir/source/core/Factory.cpp.o"
+},
+{
+  "directory": "/home/mihail/OOP/build",
+  "command": "/usr/bin/g++  -I/home/mihail/OOP/Lab_1/include -g -Wall -Wextra -Wpedantic -std=gnu++20 -o CMakeFiles/RobotBattleGame.dir/source/core/Field.cpp.o -c /home/mihail/OOP/Lab_1/source/core/Field.cpp",
+  "file": "/home/mihail/OOP/Lab_1/source/core/Field.cpp",
+  "output": "CMakeFiles/RobotBattleGame.dir/source/core/Field.cpp.o"
+},
+{
+  "directory": "/home/mihail/OOP/build",
+  "command": "/usr/bin/g++  -I/home/mihail/OOP/Lab_1/include -g -Wall -Wextra -Wpedantic -std=gnu++20 -o CMakeFiles/RobotBattleGame.dir/source/core/GameLoop.cpp.o -c /home/mihail/OOP/Lab_1/source/core/GameLoop.cpp",
+  "file": "/home/mihail/OOP/Lab_1/source/core/GameLoop.cpp",
+  "output": "CMakeFiles/RobotBattleGame.dir/source/core/GameLoop.cpp.o"
+},
+{
+  "directory": "/home/mihail/OOP/build",
+  "command": "/usr/bin/g++  -I/home/mihail/OOP/Lab_1/include -g -Wall -Wextra -Wpedantic -std=gnu++20 -o CMakeFiles/RobotBattleGame.dir/source/core/InputHandler.cpp.o -c /home/mihail/OOP/Lab_1/source/core/InputHandler.cpp",
+  "file": "/home/mihail/OOP/Lab_1/source/core/InputHandler.cpp",
+  "output": "CMakeFiles/RobotBattleGame.dir/source/core/InputHandler.cpp.o"
+},
+{
+  "directory": "/home/mihail/OOP/build",
+  "command": "/usr/bin/g++  -I/home/mihail/OOP/Lab_1/include -g -Wall -Wextra -Wpedantic -std=gnu++20 -o CMakeFiles/RobotBattleGame.dir/source/core/PlayerController.cpp.o -c /home/mihail/OOP/Lab_1/source/core/PlayerController.cpp",
+  "file": "/home/mihail/OOP/Lab_1/source/core/PlayerController.cpp",
+  "output": "CMakeFiles/RobotBattleGame.dir/source/core/PlayerController.cpp.o"
+},
+{
+  "directory": "/home/mihail/OOP/build",
+  "command": "/usr/bin/g++  -I/home/mihail/OOP/Lab_1/include -g -Wall -Wextra -Wpedantic -std=gnu++20 -o CMakeFiles/RobotBattleGame.dir/source/core/RandomController.cpp.o -c /home/mihail/OOP/Lab_1/source/core/RandomController.cpp",
+  "file": "/home/mihail/OOP/Lab_1/source/core/RandomController.cpp",
+  "output": "CMakeFiles/RobotBattleGame.dir/source/core/RandomController.cpp.o"
+},
+{
+  "directory": "/home/mihail/OOP/build",
+  "command": "/usr/bin/g++  -I/home/mihail/OOP/Lab_1/include -g -Wall -Wextra -Wpedantic -std=gnu++20 -o CMakeFiles/RobotBattleGame.dir/source/core/Robot.cpp.o -c /home/mihail/OOP/Lab_1/source/core/Robot.cpp",
+  "file": "/home/mihail/OOP/Lab_1/source/core/Robot.cpp",
+  "output": "CMakeFiles/RobotBattleGame.dir/source/core/Robot.cpp.o"
+},
+{
+  "directory": "/home/mihail/OOP/build",
+  "command": "/usr/bin/g++  -I/home/mihail/OOP/Lab_1/include -g -Wall -Wextra -Wpedantic -std=gnu++20 -o CMakeFiles/RobotBattleGame.dir/source/core/main.cpp.o -c /home/mihail/OOP/Lab_1/source/core/main.cpp",
+  "file": "/home/mihail/OOP/Lab_1/source/core/main.cpp",
+  "output": "CMakeFiles/RobotBattleGame.dir/source/core/main.cpp.o"
+}
+]
