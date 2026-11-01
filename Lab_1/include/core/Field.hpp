@@ -16,12 +16,8 @@ private:
     std::vector<std::vector<bool>> visible;
     std::vector<std::vector<bool>> explored;
 
-    std::vector<std::vector<int>> robotID_grid;
-    std::unordered_map<int, std::unique_ptr<Robot>> robots;
-    std::unordered_map<int, Point> robotPositions;
-    
-    std::unique_ptr<Factory> factory;
-    std::vector<std::vector<Factory*>> factoryGrid;
+    std::vector<std::unique_ptr<Robot>> robots;
+    std::vector<std::unique_ptr<Factory>> factories;
 
     bool insideField(const Point& position) const;
     void validatePoint(const Point& position) const; //надо ли?
@@ -34,7 +30,7 @@ private:
     void carvePath(const Point& from, const Point& to);
 
 public:
-    Field(size_t width, size_t height);
+    Field(size_t width, size_t height); // исправлено
 
     size_t getWidth() const;
     size_t getHeight() const;
@@ -43,11 +39,12 @@ public:
     std::vector<Point> findPassableCells();
 
     Point getRobotPosition(int robotID) const;
-    Robot* getRobotByID(int ID) const;
+    
+    Robot* getRobotByID(int ID) const; //возможно не нужен
     Robot* getRobotAtPoint(const Point& point) const;
     const std::vector<Robot*> getAllRobots() const;
-    bool addRobot(std::unique_ptr<Robot> newRobot, const Point& position);
-    bool moveRobot(int robotID, const Point& to);
+    bool addRobot(std::unique_ptr<Robot> newRobot, const Point& position); // исправлено
+    bool moveRobot(Robot* robot, const Point& to); // исправлено
     const Robot* getPlayer() const;
     bool canRobotReach(int currentSpeed, const Point& targetPosition);
     Point findRobotPlacement();
@@ -62,4 +59,19 @@ public:
     void updateVisibility(const Point& playerPosition, int radius);
     bool isVisible(const Point& point) const;
     bool isExplored(const Point& point) const;
+
+
+    //новые методы, лишнее потом будет убрано
+    // Robot* getRobotAt(const Point& point) const;
+    // Building* getBuildingAt(const Point& point) const;
+    // bool isCellOccupied(const Point& point) const;
+    
+    // Размещение/удаление
+    //bool addRobot(std::unique_ptr<Robot> robot);
+    //bool addBuilding(std::unique_ptr<Building> building);
+    void removeRobot(Robot* robot); //???
+    // void removeBuilding(Building* building); пока такая логика не предумотрена
+    
+    // Перемещение
+    //bool moveRobot(Robot* robot, const Point& to);
 };

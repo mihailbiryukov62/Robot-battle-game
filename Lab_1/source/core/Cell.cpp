@@ -7,7 +7,7 @@ Cell::Cell(bool passable, int movementCost) {
 }
 
 bool Cell::isPassable() const {
-    return is_passable;
+    return is_passable && robot == nullptr && factory == nullptr;
 }
 
 void Cell::setPassable(bool passable) {
@@ -48,17 +48,20 @@ Factory* Cell::getFactory() const {
 }
 
 bool Cell::hasRobot() const {
-    return robot != nullptr;
+    return robot != nullptr; // проверку на жизнь
 }
 
 bool Cell::hasFactory() const {
     return factory != nullptr;
 }
 
+/*
+Скорее всего нет необходимости при наличии isPassable()
 bool Cell::isOccupied() const {
-    /*
-    if (robot != nullptr && factory != nullptr) {}
-    Можно обработать этот ошибочный случай
-    */
+    
+    i//f (robot != nullptr && factory != nullptr) {}
+    //Можно обработать этот ошибочный случай
+
    return robot != nullptr || factory != nullptr;
 }
+*/

@@ -7,8 +7,6 @@
 constexpr int MIN_FIELD_SIZE = 20;
 constexpr int MAX_FIELD_SIZE = 50;
 
-constexpr int ID_EMPTY_CELL = -1;
-
 Field::Field(size_t width, size_t height) {
     if (width < MIN_FIELD_SIZE || width > MAX_FIELD_SIZE || height < MIN_FIELD_SIZE ||
         height > MAX_FIELD_SIZE) {
@@ -22,8 +20,6 @@ Field::Field(size_t width, size_t height) {
     grid.assign(this->height, std::vector<Cell>(this->width, Cell(true)));
     visible.assign(this->height, std::vector<bool>(this->width, false));
     explored.assign(this->height, std::vector<bool>(this->width, false));
-    robotID_grid.assign(this->height, std::vector<int>(this->width, ID_EMPTY_CELL));
-    factoryGrid.assign(this->height, std::vector<Factory*>(this->width, nullptr));
     
     generateObstacles();
     ensureConnectivity();
@@ -51,19 +47,6 @@ const Cell Field::getCell(const Point& point) const{
 bool Field::isPassable(const Point& point) const {
     if (!insideField(point)) return false;
     if (!grid[point.y][point.x].isPassable()) return false;
-
-    int ID = robotID_grid[point.y][point.x];
-    if (ID != ID_EMPTY_CELL) {
-        auto iter = robots.find(ID);
-        if (iter != robots.end() && iter->second->isAlive()) {
-            return false;
-        }
-    }
-
-    if (factoryGrid[point.y][point.x] != nullptr) {
-        return false;
-    }
-
     return true;
 }
 
@@ -79,6 +62,9 @@ std::vector<Point> Field::findPassableCells() {
     }
     return passableCells;
 }
+
+/*
+Возможножно этот функционал даже не понадобится
 
 Point Field::getRobotPosition(int robotID) const {
     auto iter = robotPositions.find(robotID);
@@ -96,19 +82,15 @@ Robot* Field::getRobotByID(int ID) const {
         return nullptr;
     }
 }
+*/
 
 Robot* Field::getRobotAtPoint(const Point& point) const {
     if (!insideField(point)) return nullptr;
-    
-    int ID = robotID_grid[point.y][point.x];
-    if (ID == ID_EMPTY_CELL) return nullptr;
-
-    auto iter = robots.find(ID);
-    if (iter != robots.end() && iter->second->isAlive()) {
-        return iter->second.get();
-    }
-    return nullptr;
+    return grid[point.y][point.x].getRobot();
 }
+
+/*
+Пересмотрю функционал, возможно это больше не нужно
 
 const std::vector<Robot*> Field::getAllRobots() const {
     std::vector<Robot*> result;
@@ -117,43 +99,38 @@ const std::vector<Robot*> Field::getAllRobots() const {
     }
     return result;
 }
+*/
 
 bool Field::addRobot(std::unique_ptr<Robot> newRobot, const Point& position) {
     validatePoint(position);
     if (!isPassable(position)) return false;
 
-    int ID = newRobot->getID();
-    robots[ID] = std::move(newRobot);
-    robotPositions[ID] = position;
-    robotID_grid[position.y][position.x] = ID;
+    robots.push_back(newRobot);
+    //стоит ли передать точку, или просто брать ее из робота? Пока буду передавать
+    grid[position.y][position.x].setRobot(newRobot.get());
     return true;
 }
 
-bool Field::moveRobot(int robotID, const Point& to) {
-    auto robotIter = robots.find(robotID);
-    if (robotIter == robots.end() || !robotIter->second->isAlive()) {
+bool Field::moveRobot(Robot* robot, const Point& to) {
+    if (!robot->isAlive()) {
         return false;
     }
 
-    auto positionIter = robotPositions.find(robotID);
-    if (positionIter == robotPositions.end()) {
-        return false; //возможно стоит заменить на исключение
-    }
-    const Point from = positionIter->second;
     if (!insideField(to) || !isPassable(to)) {
         return false;
     }
 
-    robotID_grid[from.y][from.x] = ID_EMPTY_CELL;
-    robotID_grid[to.y][to.x] = robotID;
-    robotPositions[robotID] = to;
+    Point from = robot->getPosition();
+    grid[from.y][from.x].clearRobot();
+    robot->setPosition(to);
+    grid[to.y][to.x].setRobot(robot);
     return true;
 }
 
 const Robot* Field::getPlayer() const {
     for (const auto& robot : robots) {
-        if (robot.second->getFaction() == Faction::Player) {
-            return robot.second.get();
+        if (robot->getFaction() == Faction::Player) {
+            return robot.get();
         }
     }
     throw std::runtime_error("Player robot not found on the field");
@@ -342,6 +319,8 @@ Point Field::findFactoryPlacement() const {
         return {-1, -1};
     }
     
+
+    //сюда добавить синглтон
     std::random_device rd;
     std::mt19937 gen(rd());
     std::uniform_int_distribution<> dist(0, potencialPoints.size() - 1);
@@ -355,19 +334,23 @@ bool Field::addFactory(std::unique_ptr<Factory> factory) {
 
     Factory* tmpFactory = factory.get();
     for (const Point& point : factory->getOccupiedPoints()) {
-        factoryGrid[point.y][point.x] = tmpFactory;
+        grid[point.y][point.x].setFactory(tmpFactory);
     }
-    this->factory = std::move(factory);
+    
+    factories.push_back(std::move(factory));
     return true;
 }
 
+/*
+Скорее всего уже не понадобится
 Factory* Field::getFactory() const {
     return factory.get();
 }
+*/
 
 Factory* Field::getFactoryAt(const Point& point) const {
-    validatePoint(point);
-    return factoryGrid[point.y][point.x];
+    if (!insideField(point)) return nullptr;
+    return grid[point.y][point.x].getFactory();
 }
 
 Point Field::findSpawnPointForFactory(const Factory& factory) const {
@@ -382,6 +365,7 @@ Point Field::findSpawnPointForFactory(const Factory& factory) const {
         return {-1, -1};
     }
 
+    //сюда также добавить синглтон
     std::random_device rd;
     std::mt19937 gen(rd());
     std::uniform_int_distribution<> dist(0, passablePoints.size() - 1);

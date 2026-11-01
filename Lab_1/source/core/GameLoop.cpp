@@ -117,7 +117,7 @@ bool Game::handleMove(Robot& robot, Direction direction) {
         }
         return false;
     }
-    field.moveRobot(robot.getID(), targetPos);
+    field.moveRobot(&robot, targetPos);
     return true;
 }
 
