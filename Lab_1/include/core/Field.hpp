@@ -42,6 +42,8 @@ public:
     const std::vector<Robot*> getAllRobots() const;
     bool addRobot(std::unique_ptr<Robot> newRobot);
     bool moveRobot(Robot* robot, const Point& to);
+    void removeRobot(Robot* robot);
+
     const Robot* getPlayer() const;
     bool canRobotReach(int currentSpeed, const Point& targetPosition);
     Point findRobotPlacement();
@@ -59,7 +61,6 @@ public:
     
     // Размещение/удаление
     //bool addBuilding(std::unique_ptr<Building> building);
-    //void removeRobot(Robot* robot); //???
     // void removeBuilding(Building* building); пока такая логика не предумотрена
     
     // Перемещение

@@ -68,6 +68,7 @@ void Game::robotTurn(Robot& robot) {
 bool Game::handleMove(Robot& robot, Direction direction) {
     Point currentPos = robot.getPosition();
 
+    // странная проверка, такой ситуации вообще быть не должно
     if (currentPos.x == -1 && currentPos.y == -1) {
         return false;
     }
@@ -96,6 +97,9 @@ bool Game::handleMove(Robot& robot, Direction direction) {
     if (other != nullptr && other->isAlive()) {
         if (robot.spendEnergy(INTERACT_ENERGY_COST)) {
             robot.interactWith(*other);
+            if (!other->isAlive()) {
+                field.removeRobot(other);
+            }
         } else {
             if (robot.getFaction() == Faction::Player) {
                 setMessage("Не хватает энергии для взаимодействия");

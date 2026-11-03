@@ -19,7 +19,7 @@ const std::string PLAYER_COLOR = "\033[36m";
 const std::string ENEMY_COLOR = "\033[31m";
 const std::string TEAMMATE_COLOR = "\033[32m";
 const std::string FACTORY_COLOR = "\033[35m";
-const std::string DEAD_COLOR = "\033[90m";
+//const std::string DEAD_COLOR = "\033[90m";
 
 const std::string PASSABLE_CELL_COLOR = "\033[37m";
 const std::string IMPASSABLE_CELL_COLOR = "\033[33m";
@@ -95,7 +95,7 @@ void CLIRenderer::drawCell(size_t y, size_t x) {
         const Robot* robot = thisField.getRobotAtPoint(position);
         if (robot != nullptr) {
             char robotSymbol = getRobotSymbol(robot);
-            std::string color = robot->isAlive() ? getRobotColor(robot) : DEAD_COLOR;
+            std::string color = getRobotColor(robot); //robot->isAlive() ? : DEAD_COLOR;
             drawColoredSymbol(color, robotSymbol);
             return;
         }

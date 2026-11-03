@@ -3,6 +3,7 @@
 #include <random>
 #include <queue>
 #include <cmath>
+#include <algorithm>
 
 constexpr int MIN_FIELD_SIZE = 20;
 constexpr int MAX_FIELD_SIZE = 50;
@@ -99,6 +100,20 @@ bool Field::moveRobot(Robot* robot, const Point& to) {
     robot->setPosition(to);
     grid[to.y][to.x].setRobot(robot);
     return true;
+}
+
+void Field::removeRobot(Robot* robot) {
+    if (!robot) return;
+
+    Point position = robot->getPosition();
+    grid[position.y][position.x].clearRobot();
+
+    for (auto iter = robots.begin(); iter != robots.end(); ++iter) {
+        if (iter->get() == robot) {
+            robots.erase(iter);
+            break;
+        }
+    }
 }
 
 const Robot* Field::getPlayer() const {
