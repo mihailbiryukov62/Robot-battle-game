@@ -7,10 +7,11 @@ constexpr int MOVE_ENERGY_COST = 1;
 
 int Robot::nextID = 0;
 
-Robot::Robot(Faction faction, Rank initRank) {
+Robot::Robot(Faction faction, Point position, Rank initRank) {
     ID = nextID++;
     this->faction = faction;
     this->rank = initRank;
+    currentPosition = position;
 
     const RankData& initRankData = RANK_TABLE[static_cast<size_t>(initRank)];
 

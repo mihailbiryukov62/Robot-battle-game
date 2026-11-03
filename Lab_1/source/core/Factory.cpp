@@ -66,10 +66,10 @@ bool Factory::spawnRobot(Field& field) {
         return false;
     }
 
-    auto newRobot = std::make_unique<Robot>(Faction::Enemy, initRankForSpawn);
+    auto newRobot = std::make_unique<Robot>(Faction::Enemy, spawnPoint, initRankForSpawn);
     newRobot->setController(std::make_unique<RandomController>());
 
-    if (!field.addRobot(std::move(newRobot), spawnPoint)) {
+    if (!field.addRobot(std::move(newRobot))) {
         return false;
     }
 

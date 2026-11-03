@@ -34,7 +34,7 @@ private:
     bool isTeammateOf(const Robot& other) const;
 
 public:
-    Robot(Faction faction, Rank initRank = Rank::Scrapper);
+    Robot(Faction faction, Point position, Rank initRank = Rank::Scrapper);
 
     int getID() const;
     Faction getFaction() const;

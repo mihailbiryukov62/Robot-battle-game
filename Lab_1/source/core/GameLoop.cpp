@@ -66,7 +66,7 @@ void Game::robotTurn(Robot& robot) {
 }
 
 bool Game::handleMove(Robot& robot, Direction direction) {
-    Point currentPos = field.getRobotPosition(robot.getID());
+    Point currentPos = robot.getPosition();
 
     if (currentPos.x == -1 && currentPos.y == -1) {
         return false;
@@ -136,24 +136,24 @@ void Game::placeEntities() {
     }
 
     Point playerStartPosition = field.findRobotPlacement();
-    auto player = std::make_unique<Robot>(Faction::Player, Rank::Scrapper);
+    auto player = std::make_unique<Robot>(Faction::Player, playerStartPosition, Rank::Scrapper);
     player->setController(std::make_unique<PlayerController>());
-    field.addRobot(std::move(player), playerStartPosition);
+    field.addRobot(std::move(player));
 
     Point firstEnemyStartPosition = field.findRobotPlacement();
-    auto fEnemy = std::make_unique<Robot>(Faction::Enemy, Rank::Scrapper);
+    auto fEnemy = std::make_unique<Robot>(Faction::Enemy, firstEnemyStartPosition, Rank::Scrapper);
     fEnemy->setController(std::make_unique<RandomController>());
-    field.addRobot(std::move(fEnemy), firstEnemyStartPosition);
+    field.addRobot(std::move(fEnemy));
 
     Point secondEnemyStartPosition = field.findRobotPlacement();
-    auto sEnemy = std::make_unique<Robot>(Faction::Enemy, Rank::Scrapper);
+    auto sEnemy = std::make_unique<Robot>(Faction::Enemy, secondEnemyStartPosition, Rank::Scrapper);
     sEnemy->setController(std::make_unique<RandomController>());
-    field.addRobot(std::move(sEnemy), secondEnemyStartPosition);
+    field.addRobot(std::move(sEnemy));
 
     Point teammateStartPosition = field.findRobotPlacement();
-    auto teammate = std::make_unique<Robot>(Faction::Teammate, Rank::Scrapper);
+    auto teammate = std::make_unique<Robot>(Faction::Teammate, teammateStartPosition, Rank::Scrapper);
     teammate->setController(std::make_unique<RandomController>());
-    field.addRobot(std::move(teammate), teammateStartPosition);
+    field.addRobot(std::move(teammate));
 }
 
 void Game::spawnRobotsFromFactory() {
@@ -168,7 +168,7 @@ void Game::updatePlayerVision() {
         return;
     }
     
-    Point playerPos = field.getRobotPosition(player->getID());
+    Point playerPos = player->getPosition();
     if (playerPos.x != -1 && playerPos.y != -1) {
         field.updateVisibility(playerPos, VISION_RADIUS);
     }

@@ -20,7 +20,7 @@ private:
     std::vector<std::unique_ptr<Factory>> factories;
 
     bool insideField(const Point& position) const;
-    void validatePoint(const Point& position) const; //надо ли?
+    void validatePoint(const Point& position) const;
 
     void generateObstacles();
     void ensureConnectivity();
@@ -37,14 +37,11 @@ public:
     const Cell getCell(const Point& point) const;
     bool isPassable(const Point& point) const;
     std::vector<Point> findPassableCells();
-
-    Point getRobotPosition(int robotID) const;
     
-    Robot* getRobotByID(int ID) const; //возможно не нужен
     Robot* getRobotAtPoint(const Point& point) const;
     const std::vector<Robot*> getAllRobots() const;
-    bool addRobot(std::unique_ptr<Robot> newRobot, const Point& position); // исправлено
-    bool moveRobot(Robot* robot, const Point& to); // исправлено
+    bool addRobot(std::unique_ptr<Robot> newRobot);
+    bool moveRobot(Robot* robot, const Point& to);
     const Robot* getPlayer() const;
     bool canRobotReach(int currentSpeed, const Point& targetPosition);
     Point findRobotPlacement();
@@ -59,17 +56,10 @@ public:
     void updateVisibility(const Point& playerPosition, int radius);
     bool isVisible(const Point& point) const;
     bool isExplored(const Point& point) const;
-
-
-    //новые методы, лишнее потом будет убрано
-    // Robot* getRobotAt(const Point& point) const;
-    // Building* getBuildingAt(const Point& point) const;
-    // bool isCellOccupied(const Point& point) const;
     
     // Размещение/удаление
-    //bool addRobot(std::unique_ptr<Robot> robot);
     //bool addBuilding(std::unique_ptr<Building> building);
-    void removeRobot(Robot* robot); //???
+    //void removeRobot(Robot* robot); //???
     // void removeBuilding(Building* building); пока такая логика не предумотрена
     
     // Перемещение

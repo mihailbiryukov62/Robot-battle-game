@@ -47,6 +47,8 @@ const Cell Field::getCell(const Point& point) const{
 bool Field::isPassable(const Point& point) const {
     if (!insideField(point)) return false;
     if (!grid[point.y][point.x].isPassable()) return false;
+    if (grid[point.y][point.x].getRobot() != nullptr) return false;
+    if (grid[point.y][point.x].getFactory() != nullptr) return false;
     return true;
 }
 
@@ -63,51 +65,23 @@ std::vector<Point> Field::findPassableCells() {
     return passableCells;
 }
 
-/*
-Возможножно этот функционал даже не понадобится
-
-Point Field::getRobotPosition(int robotID) const {
-    auto iter = robotPositions.find(robotID);
-    if (iter != robotPositions.end()) {
-        return iter->second;
-    }
-    return Point{-1, -1};
-}
-
-Robot* Field::getRobotByID(int ID) const {
-    auto iter = robots.find(ID);
-    if (iter != robots.end()) {
-        return iter->second.get();
-    } else {
-        return nullptr;
-    }
-}
-*/
-
 Robot* Field::getRobotAtPoint(const Point& point) const {
     if (!insideField(point)) return nullptr;
     return grid[point.y][point.x].getRobot();
 }
 
-/*
-Пересмотрю функционал, возможно это больше не нужно
-
 const std::vector<Robot*> Field::getAllRobots() const {
     std::vector<Robot*> result;
     for (const auto& iter : robots) {
-        result.push_back(iter.second.get());
+        result.push_back(iter.get());
     }
     return result;
 }
-*/
 
-bool Field::addRobot(std::unique_ptr<Robot> newRobot, const Point& position) {
-    validatePoint(position);
-    if (!isPassable(position)) return false;
-
-    robots.push_back(newRobot);
-    //стоит ли передать точку, или просто брать ее из робота? Пока буду передавать
+bool Field::addRobot(std::unique_ptr<Robot> newRobot) {
+    Point position = newRobot->getPosition();
     grid[position.y][position.x].setRobot(newRobot.get());
+    robots.push_back(std::move(newRobot));
     return true;
 }
 
@@ -148,7 +122,7 @@ Point Field::findRobotPlacement() {
     for (const Point& point : allFreePoints) {
         bool tooClose = false;
         for (const Robot* robot : robots) {
-            const Point robotPos = getRobotPosition(robot->getID());
+            const Point robotPos = robot->getPosition();
             int distance = std::abs(robotPos.x - point.x) + std::abs(robotPos.y - point.y);
             if (distance < 5) {
                 tooClose = true;
@@ -341,12 +315,10 @@ bool Field::addFactory(std::unique_ptr<Factory> factory) {
     return true;
 }
 
-/*
-Скорее всего уже не понадобится
+
 Factory* Field::getFactory() const {
-    return factory.get();
+    return factories[0].get();
 }
-*/
 
 Factory* Field::getFactoryAt(const Point& point) const {
     if (!insideField(point)) return nullptr;
