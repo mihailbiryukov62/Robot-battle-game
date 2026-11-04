@@ -34,7 +34,6 @@ private:
 
     std::map<Abilities, std::unique_ptr<IAbility>> abilities;
 
-    void gainXP(int bonus);
     void rankUp();
     int countXPforNewRank();
     bool isEnemyOf(const Robot& other) const;
@@ -46,6 +45,7 @@ public:
     int getID() const;
     Faction getFaction() const;
     Rank getRank() const;
+    void gainXP(int bonus);
 
     const Point& getPosition() const;
 
@@ -89,6 +89,7 @@ public:
 
     void addAbility(Abilities ability);
     void useAbility(Abilities ability);
+    void useAbility(Abilities ability, Field& field);
     void useAbility(Abilities ability, Field* field, Robot* other, const Point& point);
     std::vector<Abilities> getAbilities() const;
 };

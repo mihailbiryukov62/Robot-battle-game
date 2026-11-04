@@ -1,5 +1,6 @@
 #include "core/Robot.hpp"
 #include "core/Heal.hpp"
+#include "core/AOE_Hit.hpp"
 #include <stdexcept>
 #include <string>
 
@@ -205,6 +206,8 @@ void Robot::putOnCooldown() {
 void Robot::addAbility(Abilities ability) {
     if (ability == Abilities::Heal) {
         abilities.insert({ability, std::make_unique<Heal>()});
+    } else if (ability == Abilities::AOE_Hit) {
+        abilities.insert({ability, std::make_unique<AOE_Hit>()});
     }
 }
 
@@ -214,6 +217,14 @@ void Robot::useAbility(Abilities ability) {
 
     auto usingAbility = abilities.find(ability);
     usingAbility->second->useAbility(*this);
+}
+
+void Robot::useAbility(Abilities ability, Field& field) {
+    if (ability == Abilities::None) return;
+    if (!abilities.contains(ability)) return;
+
+    auto usingAbility = abilities.find(ability);
+    usingAbility->second->useAbility(*this, field);
 }
 
 std::vector<Abilities> Robot::getAbilities() const {

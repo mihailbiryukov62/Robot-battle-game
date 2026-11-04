@@ -12,8 +12,9 @@ public:
     virtual std::string getName() const = 0;
     virtual int getEnergyCost() const = 0;
     virtual int getBaseCooldown() const = 0;
-    // virtual int getRange() const = 0; нужно не для всего, так что можно вынести в конкретную реализацию
 
+    //возможно метод рудимент, потому что у меня есть уже корректный способ обработки
+    //через bool трату энергии
     virtual bool canUse(const Robot& self) const = 0;
 
     virtual void useAbility(Robot& self) = 0; //для хилла
