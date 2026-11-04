@@ -12,6 +12,7 @@ private:
     void drawLegend();
     void drawHelp();
     void drawPlayerInfo();
+    void drawPlayerAbilities();
     void drawMessage() const;
 
     char getRobotSymbol(const Robot* robot) const;

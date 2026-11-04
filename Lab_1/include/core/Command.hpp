@@ -1,9 +1,11 @@
 #pragma once
+#include "AbilityTarget.hpp"
 
 enum class Action {
     Move,
     Attack,
     Wait,
+    UseAbility,
     Exit
 };
 
@@ -18,4 +20,5 @@ enum class Direction {
 struct Command {
     Action type;
     Direction direction;
+    Abilities ability = Abilities::None;
 };

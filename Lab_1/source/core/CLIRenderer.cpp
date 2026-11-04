@@ -51,6 +51,8 @@ void CLIRenderer::render() {
     drawMessage();
     std::cout << "\n";
     drawPlayerInfo();
+    std::cout << "\n";
+    drawPlayerAbilities();
 }
 
 void CLIRenderer::clearScreen() {
@@ -150,6 +152,20 @@ void CLIRenderer::drawPlayerInfo() {
     " Energy: " << player->getCurrentEnergy() << "|" << player->getMaxEnergy() <<
     " Speed: " << player->getCurrentSpeed() << "|" << player->getMaxSpeed() <<
     " Attack: " << player->getAttackPower() << "\n";
+}
+
+void CLIRenderer::drawPlayerAbilities() {
+    const Robot* player = thisField.getPlayer();
+    if (!player) {
+        throw std::runtime_error("Player robot not found in the field");
+    }
+
+    std::cout << "Изученные способности ";
+
+    std::vector<Abilities> abilities = player->getAbilities();
+    for (const auto& ability : abilities) {
+        std::cout << to_string(ability) << " ";
+    }
 }
 
 void CLIRenderer::drawMessage() const {

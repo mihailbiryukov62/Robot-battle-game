@@ -1,4 +1,5 @@
 #include "core/Robot.hpp"
+#include "core/Heal.hpp"
 #include <stdexcept>
 #include <string>
 
@@ -23,6 +24,8 @@ Robot::Robot(Faction faction, Point position, Rank initRank) {
     rewardXP = initRankData.rewardXP;
     maxSpeed = currentSpeed = initRankData.speed;
     is_alive = true;
+
+    baseAbilityCooldown = currentAbilityCooldown = 5;
 }
 
 int Robot::getID() const { return ID; }
@@ -40,6 +43,8 @@ int Robot::getCurrentEnergy() const { return currentEnergy; }
 bool Robot::isAlive() const { return is_alive; }
 int Robot::getCurrentSpeed() const { return currentSpeed; }
 int Robot::getMaxSpeed() const { return maxSpeed; }
+int Robot::getBaseAbilityCooldown() const { return baseAbilityCooldown; }
+int Robot::getCurrentAbilityCooldown() const { return currentAbilityCooldown; }
 
 int Robot::countXPforNewRank() {
     return currentXP - requiredXP;
@@ -185,4 +190,37 @@ Command Robot::makeTurn(const Field& field) {
         return Command{Action::Wait, Direction::Stop};
     }
     return controller->getCommand(*this, field);
+}
+
+void Robot::decreaseCooldown() {
+    if (currentAbilityCooldown > 0) {
+        currentAbilityCooldown--;
+    }
+}
+
+void Robot::putOnCooldown() {
+    currentAbilityCooldown = baseAbilityCooldown;
+}
+
+void Robot::addAbility(Abilities ability) {
+    if (ability == Abilities::Heal) {
+        abilities.insert({ability, std::make_unique<Heal>()});
+    }
+}
+
+void Robot::useAbility(Abilities ability) {
+    if (ability == Abilities::None) return;
+    if (!abilities.contains(ability)) return;
+
+    auto usingAbility = abilities.find(ability);
+    usingAbility->second->useAbility(*this);
+}
+
+std::vector<Abilities> Robot::getAbilities() const {
+    std::vector<Abilities> result;
+
+    for (const auto& [abil, ptr] : abilities) {
+        result.push_back(abil);
+    }
+    return result;
 }

@@ -51,7 +51,12 @@ void Game::robotTurn(Robot& robot) {
         } else if (command.type == Action::Exit) {
             gameRunning = false;
             break;
-        } else {
+        } else if (command.type == Action::UseAbility){
+            if (command.ability == Abilities::Heal) {
+                robot.useAbility(Abilities::Heal);
+            }
+        } 
+        else {
             break;
         }
 
@@ -142,6 +147,7 @@ void Game::placeEntities() {
     Point playerStartPosition = field.findRobotPlacement();
     auto player = std::make_unique<Robot>(Faction::Player, playerStartPosition, Rank::Scrapper);
     player->setController(std::make_unique<PlayerController>());
+    player->addAbility(Abilities::Heal); // костыль для первых тестов
     field.addRobot(std::move(player));
 
     Point firstEnemyStartPosition = field.findRobotPlacement();

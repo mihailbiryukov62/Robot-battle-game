@@ -5,6 +5,8 @@
 #include "Controller.hpp"
 #include "Point.hpp"
 #include <memory>
+#include <map>
+#include "Ability.hpp"
 
 class Field;
 
@@ -26,6 +28,11 @@ private:
 
     std::unique_ptr<Controller> controller;
     bool is_alive;
+
+    int baseAbilityCooldown;
+    int currentAbilityCooldown;
+
+    std::map<Abilities, std::unique_ptr<IAbility>> abilities;
 
     void gainXP(int bonus);
     void rankUp();
@@ -61,6 +68,9 @@ public:
 
     void setPosition(const Point& newPosition);
 
+    int getBaseAbilityCooldown() const;
+    int getCurrentAbilityCooldown() const;
+
     void takeDamage(int damage);
     void heal(int heal);
 
@@ -73,4 +83,12 @@ public:
     void interactWith(Robot& otherRobot);
     void setController(std::unique_ptr<Controller> newController);
     Command makeTurn(const Field& field);
+
+    void decreaseCooldown();
+    void putOnCooldown();
+
+    void addAbility(Abilities ability);
+    void useAbility(Abilities ability);
+    void useAbility(Abilities ability, Field* field, Robot* other, const Point& point);
+    std::vector<Abilities> getAbilities() const;
 };
