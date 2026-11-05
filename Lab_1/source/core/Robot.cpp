@@ -2,6 +2,7 @@
 #include "core/Heal.hpp"
 #include "core/AOE_Hit.hpp"
 #include "core/LongHit.hpp"
+#include "core/Teleportation.hpp"
 #include <stdexcept>
 #include <string>
 
@@ -215,6 +216,8 @@ void Robot::addAbility(Abilities ability) {
         abilities.insert({ability, std::make_unique<AOE_Hit>()});
     } else if (ability == Abilities::LongHit) {
         abilities.insert({ability, std::make_unique<LongHit>()});
+    } else if (ability == Abilities::Teleportation) {
+        abilities.insert({ability, std::make_unique<Teleportation>()});
     }
 }
 

@@ -60,6 +60,8 @@ Command InputHandler::charToCommand(char c) {
             return Command{Action::UseAbility, Direction::Stop, Abilities::LongHit};
         case '3':
             return Command{Action::UseAbility, Direction::Stop, Abilities::Heal};
+        case '4':
+            return Command{Action::UseAbility, Direction::Stop, Abilities::Teleportation};
         case '\n':
             return Command{Action::ComfirmTarget, Direction::Stop};
         default:

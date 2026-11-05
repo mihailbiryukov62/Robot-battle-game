@@ -65,6 +65,9 @@ void Game::robotTurn(Robot& robot) {
             if (command.ability == Abilities::Heal) {
                 robot.useAbility(Abilities::Heal);
             }
+            if (command.ability == Abilities::Teleportation) {
+                robot.useAbility(Abilities::Teleportation, field, command.target);
+            }
         } 
         else {
             break;
@@ -160,6 +163,7 @@ void Game::placeEntities() {
     player->addAbility(Abilities::Heal); // костыль для первых тестов
     player->addAbility(Abilities::AOE_Hit);
     player->addAbility(Abilities::LongHit);
+    player->addAbility(Abilities::Teleportation);
     field.addRobot(std::move(player));
 
     Point firstEnemyStartPosition = field.findRobotPlacement();
