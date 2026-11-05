@@ -184,3 +184,29 @@ void CLIRenderer::drawMessage() const {
         std::cout << gameMessage;
     }
 }
+
+void CLIRenderer::drawAbilityMenu(const Robot* robot) {
+    // пока что кривой косой вывод без логики прокачки абилки
+    clearScreen();
+    std::cout << "!!! Выбор способности для изучения/улучшения !!!\n\n";
+
+    std::vector<std::pair<Abilities, std::string>> abilityList = {
+        {Abilities::AOE_Hit, "(1) Круговой удар"},
+        {Abilities::LongHit, "(2) Дальний удар"},
+        {Abilities::Heal, "(3) Лечение"},
+        {Abilities::Teleportation, "(4) Телепортация"}
+    };
+
+    for (const auto& [id, title] : abilityList) {
+        int level = 0;
+        std::cout << title << " -- ";
+        if (level == 0) {
+            std::cout << "(не изучено)";
+        } else {
+            std::cout << "уровень " << level;
+        }
+        std::cout << "\n";
+    }
+
+    std::cout << "\nНажмите 1-4 для выбора способности";
+}

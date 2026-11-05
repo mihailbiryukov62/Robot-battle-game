@@ -44,7 +44,7 @@ public:
     bool moveRobot(Robot* robot, const Point& to);
     void removeRobot(Robot* robot);
 
-    const Robot* getPlayer() const;
+    Robot* getPlayer() const;
     bool canRobotReach(int currentSpeed, const Point& targetPosition);
     Point findRobotPlacement();
 

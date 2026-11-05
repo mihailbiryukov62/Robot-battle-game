@@ -22,6 +22,8 @@ void Game::run() {
     renderer.render();
 
     while (gameRunning) {
+        processAbilityChoises();
+
         for (Robot* robot : field.getAllRobots()) {
             if (!robot->isAlive()) continue;
             robotTurn(*robot);
@@ -160,10 +162,6 @@ void Game::placeEntities() {
     Point playerStartPosition = field.findRobotPlacement();
     auto player = std::make_unique<Robot>(Faction::Player, playerStartPosition, Rank::Scrapper);
     player->setController(std::make_unique<PlayerController>());
-    player->addAbility(Abilities::Heal); // костыль для первых тестов
-    player->addAbility(Abilities::AOE_Hit);
-    player->addAbility(Abilities::LongHit);
-    player->addAbility(Abilities::Teleportation);
     field.addRobot(std::move(player));
 
     Point firstEnemyStartPosition = field.findRobotPlacement();
@@ -243,4 +241,33 @@ void Game::checkGameEnd() {
         std::cout << "Победа" << std::endl;
         gameRunning = false;
     }
+}
+
+void Game::processAbilityChoises() {
+    Robot* player = field.getPlayer();
+    if (!player || !player->isAlive()) return;
+
+    while (player->hasAbilityChoise() && gameRunning) {
+        renderer.drawAbilityMenu(player);
+
+        Command cmd = readMenuInput(player);
+        if (cmd.type == Action::Exit) {
+            gameRunning = false;
+            return;
+        }
+        if (cmd.type != Action::UseAbility || cmd.ability == Abilities::None) {
+            continue;
+        }
+
+        player->learnOrUpgradeAbility(cmd.ability);
+        setMessage("Изучено: " + std::string(to_string(cmd.ability)));
+    }
+    renderer.render();
+    //сюда также можно будет докрутить способности для союзных и вражеских роботов
+}
+
+Command Game::readMenuInput(const Robot* player) {
+    auto playerCtrl = static_cast<const PlayerController*>(player->getController());
+    if (!playerCtrl) return {Action::Wait, Direction::Stop};
+    return playerCtrl->readMenuInput();
 }

@@ -19,4 +19,6 @@ public:
     virtual void useAbility(Robot& self) = 0; //для хилла
     virtual void useAbility(Robot& self, Field& field) = 0;
     virtual void useAbility(Robot& self, Field& field, const Point& point) = 0;
+
+    // немножко поиграться с уровнями способностей
 };

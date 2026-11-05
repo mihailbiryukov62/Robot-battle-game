@@ -37,6 +37,9 @@ private:
 
     void restroreEnergyAndSpeed();
 
+    void processAbilityChoises();
+    Command readMenuInput(const Robot* player);
+
 public:
     Game();
     void run();

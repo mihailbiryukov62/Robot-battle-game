@@ -11,7 +11,7 @@ int Heal::getEnergyCost() const {
 }
 
 bool Heal::canUse(const Robot& self) const {
-    return self.getCurrentAbilityCooldown() == 0 && self.getCurrentEnergy() >= 5;
+    self.getCurrentEnergy() >= 5;
 }
 
 void Heal::useAbility(Robot& self) {

@@ -19,6 +19,7 @@ private:
 public:
     PlayerController();
     Command getCommand(const Robot& self, const Field& field);
+    Command readMenuInput() const;
 
     bool isTargetting() const;
     Point getCursorPosition() const;

@@ -116,7 +116,7 @@ void Field::removeRobot(Robot* robot) {
     }
 }
 
-const Robot* Field::getPlayer() const {
+Robot* Field::getPlayer() const {
     for (const auto& robot : robots) {
         if (robot->getFaction() == Faction::Player) {
             return robot.get();

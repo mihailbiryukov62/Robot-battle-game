@@ -29,10 +29,8 @@ private:
     std::unique_ptr<Controller> controller;
     bool is_alive;
 
-    int baseAbilityCooldown;
-    int currentAbilityCooldown;
-
     std::map<Abilities, std::unique_ptr<IAbility>> abilities;
+    bool abilityChoise;
 
     void rankUp();
     int countXPforNewRank();
@@ -68,9 +66,6 @@ public:
 
     void setPosition(const Point& newPosition);
 
-    int getBaseAbilityCooldown() const;
-    int getCurrentAbilityCooldown() const;
-
     void takeDamage(int damage);
     void heal(int heal);
 
@@ -85,12 +80,14 @@ public:
     const Controller* getController() const;
     Command makeTurn(const Field& field);
 
-    void decreaseCooldown();
-    void putOnCooldown();
-
     void addAbility(Abilities ability);
     void useAbility(Abilities ability);
     void useAbility(Abilities ability, Field& field);
     void useAbility(Abilities ability, Field& field, const Point& point);
     std::vector<Abilities> getAbilities() const;
+
+    bool hasAbilityChoise() const;
+
+    void learnOrUpgradeAbility(Abilities ability);
+    //int getAbilityLevel(Abilities ability); затравка на требование с повышением уровня способностей
 };

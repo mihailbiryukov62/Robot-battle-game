@@ -10,12 +10,12 @@ private:
 
     void disableBuffering();
     void restoreTerminalSetting();
-    Command charToCommand(char c);
+    Command charToCommand(char c) const;
 
 public:
     InputHandler();
     ~InputHandler();
 
     void clearInputBuffer();
-    Command getNextCommand();
+    Command getNextCommand() const;
 };

@@ -20,4 +20,5 @@ private:
 public:
     CLIRenderer(const Field& field, const std::string& message);
     void render();
+    void drawAbilityMenu(const Robot* robot);
 };

@@ -28,7 +28,7 @@ Robot::Robot(Faction faction, Point position, Rank initRank) {
     maxSpeed = currentSpeed = initRankData.speed;
     is_alive = true;
 
-    baseAbilityCooldown = currentAbilityCooldown = 5;
+    abilityChoise = true;
 }
 
 int Robot::getID() const { return ID; }
@@ -46,8 +46,6 @@ int Robot::getCurrentEnergy() const { return currentEnergy; }
 bool Robot::isAlive() const { return is_alive; }
 int Robot::getCurrentSpeed() const { return currentSpeed; }
 int Robot::getMaxSpeed() const { return maxSpeed; }
-int Robot::getBaseAbilityCooldown() const { return baseAbilityCooldown; }
-int Robot::getCurrentAbilityCooldown() const { return currentAbilityCooldown; }
 
 int Robot::countXPforNewRank() {
     return currentXP - requiredXP;
@@ -76,6 +74,8 @@ void Robot::rankUp() {
 
     attackPower = newRankData.attackPower;
     requiredXP = newRankData.requiredXP;
+
+    abilityChoise = true;
 }
 
 void Robot::gainXP(int bonusXP) {
@@ -199,16 +199,6 @@ Command Robot::makeTurn(const Field& field) {
     return controller->getCommand(*this, field);
 }
 
-void Robot::decreaseCooldown() {
-    if (currentAbilityCooldown > 0) {
-        currentAbilityCooldown--;
-    }
-}
-
-void Robot::putOnCooldown() {
-    currentAbilityCooldown = baseAbilityCooldown;
-}
-
 void Robot::addAbility(Abilities ability) {
     if (ability == Abilities::Heal) {
         abilities.insert({ability, std::make_unique<Heal>()});
@@ -252,4 +242,18 @@ std::vector<Abilities> Robot::getAbilities() const {
         result.push_back(abil);
     }
     return result;
+}
+
+bool Robot::hasAbilityChoise() const {
+    return abilityChoise;
+}
+
+void Robot::learnOrUpgradeAbility(Abilities ability) {
+    if (!abilities.contains(ability)) {
+        addAbility(ability);
+    }
+
+    abilityChoise = false;
+
+    //прокачка абилки потом
 }

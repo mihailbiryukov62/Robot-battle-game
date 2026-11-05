@@ -35,12 +35,12 @@ void InputHandler::restoreTerminalSetting() {
     }
 }
 
-Command InputHandler::getNextCommand() {
+Command InputHandler::getNextCommand() const {
     char c = getchar();
     return charToCommand(c);
 }
 
-Command InputHandler::charToCommand(char c) {
+Command InputHandler::charToCommand(char c) const {
     switch (c) {
         case 'w': case 'W':
             return Command{Action::Move, Direction::Up};

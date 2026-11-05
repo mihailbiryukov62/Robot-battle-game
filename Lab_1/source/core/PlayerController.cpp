@@ -51,3 +51,7 @@ int PlayerController::getCursorRadius() const {
     }
     return 0;
 }
+
+Command PlayerController::readMenuInput() const {
+    return inputHandler.getNextCommand();
+}
