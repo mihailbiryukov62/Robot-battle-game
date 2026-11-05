@@ -19,7 +19,6 @@ private:
     std::vector<std::unique_ptr<Robot>> robots;
     std::vector<std::unique_ptr<Factory>> factories;
 
-    bool insideField(const Point& position) const;
     void validatePoint(const Point& position) const;
 
     void generateObstacles();
@@ -36,6 +35,7 @@ public:
     size_t getHeight() const;
     const Cell getCell(const Point& point) const;
     bool isPassable(const Point& point) const;
+    bool insideField(const Point& position) const; //перемещена из private, возможно стоит вернуть обратно
     std::vector<Point> findPassableCells();
     
     Robot* getRobotAtPoint(const Point& point) const;

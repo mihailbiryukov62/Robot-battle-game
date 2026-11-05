@@ -1,6 +1,7 @@
 #include "core/Robot.hpp"
 #include "core/Heal.hpp"
 #include "core/AOE_Hit.hpp"
+#include "core/LongHit.hpp"
 #include <stdexcept>
 #include <string>
 
@@ -183,6 +184,10 @@ void Robot::setController(std::unique_ptr<Controller> newController) {
     controller = std::move(newController);
 }
 
+const Controller* Robot::getController() const {
+    return controller.get();
+}
+
 Command Robot::makeTurn(const Field& field) {
     if (!controller) {
         throw std::runtime_error("Robot has not controller");
@@ -208,6 +213,8 @@ void Robot::addAbility(Abilities ability) {
         abilities.insert({ability, std::make_unique<Heal>()});
     } else if (ability == Abilities::AOE_Hit) {
         abilities.insert({ability, std::make_unique<AOE_Hit>()});
+    } else if (ability == Abilities::LongHit) {
+        abilities.insert({ability, std::make_unique<LongHit>()});
     }
 }
 
@@ -225,6 +232,14 @@ void Robot::useAbility(Abilities ability, Field& field) {
 
     auto usingAbility = abilities.find(ability);
     usingAbility->second->useAbility(*this, field);
+}
+
+void Robot::useAbility(Abilities ability, Field& field, const Point& target) {
+    if (ability == Abilities::None) return;
+    if (!abilities.contains(ability)) return;
+
+    auto usingAbility = abilities.find(ability);
+    usingAbility->second->useAbility(*this, field, target);
 }
 
 std::vector<Abilities> Robot::getAbilities() const {

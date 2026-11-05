@@ -51,11 +51,17 @@ void Game::robotTurn(Robot& robot) {
         } else if (command.type == Action::Exit) {
             gameRunning = false;
             break;
-        } else if (command.type == Action::UseAbility){
+        } else if (command.type == Action::CursorMove) {
+            renderer.render();
+        }
+        
+        else if (command.type == Action::UseAbility){
             if (command.ability == Abilities::AOE_Hit) {
                 robot.useAbility(Abilities::AOE_Hit, field);
             }
-
+            if (command.ability == Abilities::LongHit) {
+                robot.useAbility(Abilities::LongHit, field, command.target);
+            }
             if (command.ability == Abilities::Heal) {
                 robot.useAbility(Abilities::Heal);
             }
@@ -152,7 +158,8 @@ void Game::placeEntities() {
     auto player = std::make_unique<Robot>(Faction::Player, playerStartPosition, Rank::Scrapper);
     player->setController(std::make_unique<PlayerController>());
     player->addAbility(Abilities::Heal); // костыль для первых тестов
-    player->addAbility(Abilities::AOE_Hit); 
+    player->addAbility(Abilities::AOE_Hit);
+    player->addAbility(Abilities::LongHit);
     field.addRobot(std::move(player));
 
     Point firstEnemyStartPosition = field.findRobotPlacement();

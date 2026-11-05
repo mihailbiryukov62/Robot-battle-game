@@ -1,4 +1,6 @@
 #include "core/CLIRenderer.hpp"
+#include "core/Controller.hpp"
+#include "core/PlayerController.hpp"
 #include <iostream>
 
 constexpr char PLAYER_SYMBOL = '@';
@@ -19,7 +21,7 @@ const std::string PLAYER_COLOR = "\033[36m";
 const std::string ENEMY_COLOR = "\033[31m";
 const std::string TEAMMATE_COLOR = "\033[32m";
 const std::string FACTORY_COLOR = "\033[35m";
-//const std::string DEAD_COLOR = "\033[90m";
+const std::string CURSOR_COLOR = "\033[90m";
 
 const std::string PASSABLE_CELL_COLOR = "\033[37m";
 const std::string IMPASSABLE_CELL_COLOR = "\033[33m";
@@ -88,6 +90,15 @@ void CLIRenderer::drawColoredSymbol(const std::string& color, char symbol) {
 void CLIRenderer::drawCell(size_t y, size_t x) {
     Point position = {static_cast<int>(x), static_cast<int>(y)};
 
+    const Robot* player = thisField.getPlayer();
+    if (player) {
+        auto controller = static_cast<const PlayerController*>(player->getController());
+        if (controller->isTargetting() && controller->getCursorPosition() == position) {
+            drawColoredSymbol(CURSOR_COLOR, 'X');
+            return;
+        }
+    }
+
     if (!thisField.isExplored(position)) {
         drawColoredSymbol(FOG_COLOR, FOG_SYMBOL);
         return;
@@ -95,7 +106,7 @@ void CLIRenderer::drawCell(size_t y, size_t x) {
 
     if (thisField.isVisible(position)) {
         const Robot* robot = thisField.getRobotAtPoint(position);
-        if (robot != nullptr) {
+        if (robot) {
             char robotSymbol = getRobotSymbol(robot);
             std::string color = getRobotColor(robot); //robot->isAlive() ? : DEAD_COLOR;
             drawColoredSymbol(color, robotSymbol);

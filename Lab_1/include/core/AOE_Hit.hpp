@@ -7,8 +7,6 @@ public:
 
     std::string getName() const;
     int getEnergyCost() const;
-    int getBaseCooldown() const {}; // уже не нужно, так как способности не имеют кд
-    
     int getCurrentRange() const;
 
     // сюда можно добавить сеттер для range, чтобы увеличивать уровень способности
@@ -16,4 +14,5 @@ public:
     bool canUse(const Robot& self) const;
     void useAbility(Robot& self) {}
     void useAbility(Robot& self, Field& field);
+    void useAbility(Robot& self, Field& field, const Point& target) {}
 };

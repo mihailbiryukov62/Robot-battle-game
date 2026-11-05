@@ -56,8 +56,12 @@ Command InputHandler::charToCommand(char c) {
             return Command{Action::Exit, Direction::Stop};
         case '1':
             return Command{Action::UseAbility, Direction::Stop, Abilities::AOE_Hit};
+        case '2':
+            return Command{Action::UseAbility, Direction::Stop, Abilities::LongHit};
         case '3':
             return Command{Action::UseAbility, Direction::Stop, Abilities::Heal};
+        case '\n':
+            return Command{Action::ComfirmTarget, Direction::Stop};
         default:
             return Command{Action::Wait, Direction::Stop};
     }

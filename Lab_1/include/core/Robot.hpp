@@ -82,6 +82,7 @@ public:
 
     void interactWith(Robot& otherRobot);
     void setController(std::unique_ptr<Controller> newController);
+    const Controller* getController() const;
     Command makeTurn(const Field& field);
 
     void decreaseCooldown();
@@ -90,6 +91,6 @@ public:
     void addAbility(Abilities ability);
     void useAbility(Abilities ability);
     void useAbility(Abilities ability, Field& field);
-    void useAbility(Abilities ability, Field* field, Robot* other, const Point& point);
+    void useAbility(Abilities ability, Field& field, const Point& point);
     std::vector<Abilities> getAbilities() const;
 };

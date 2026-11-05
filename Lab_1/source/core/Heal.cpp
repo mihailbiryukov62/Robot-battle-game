@@ -10,10 +10,6 @@ int Heal::getEnergyCost() const {
     return 5;
 }
 
-int Heal::getBaseCooldown() const {
-    return 8;
-}
-
 bool Heal::canUse(const Robot& self) const {
     return self.getCurrentAbilityCooldown() == 0 && self.getCurrentEnergy() >= 5;
 }
