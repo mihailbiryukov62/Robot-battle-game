@@ -88,6 +88,6 @@ public:
 
     bool hasAbilityChoise() const;
 
-    void learnOrUpgradeAbility(Abilities ability);
-    //int getAbilityLevel(Abilities ability); затравка на требование с повышением уровня способностей
+    IAbility* getAbility(Abilities ability) const;
+    bool learnOrUpgradeAbility(Abilities ability);
 };

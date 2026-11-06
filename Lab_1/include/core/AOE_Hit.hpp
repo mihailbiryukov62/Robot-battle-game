@@ -2,14 +2,18 @@
 #include "Ability.hpp"
 
 class AOE_Hit : public IAbility {
+private:
+    int range;
 public:
-    AOE_Hit() {} //чуть позже он может быть уже не по умолчанию
-
+    AOE_Hit();
     std::string getName() const;
+    std::string getCurrentState() const;
     int getEnergyCost() const;
-    int getCurrentRange() const;
 
-    // сюда можно добавить сеттер для range, чтобы увеличивать уровень способности
+    int getModifiedValue() const;
+
+    bool levelUp();
+    int getCurrentLevel() const;
 
     bool canUse(const Robot& self) const;
     void useAbility(Robot& self) {}

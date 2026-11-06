@@ -1,23 +1,46 @@
 #include "core/Heal.hpp"
 #include "core/Robot.hpp"
 #include "core/Field.hpp"
+#include <format>
+
+constexpr int ENERGY_RATE = 5;
+constexpr int BASE_HEAL = 3;
+
+Heal::Heal() : HP(BASE_HEAL) { level = 1; }
 
 std::string Heal::getName() const {
     return std::string("Heal");
 }
 
+std::string Heal::getCurrentState() const {
+    return std::format("Уровень: {}/3  Стоимость: {}  Размер лечения: {}", level, ENERGY_RATE, HP);
+}
+
 int Heal::getEnergyCost() const {
-    return 5;
+    return ENERGY_RATE;
+}
+
+int Heal::getModifiedValue() const {
+    return HP;
+}
+
+bool Heal::levelUp() {
+    if (level == 3) return false;
+    level++;
+    HP++;
+    return true;
+}
+
+int Heal::getCurrentLevel() const {
+    return level;
 }
 
 bool Heal::canUse(const Robot& self) const {
-    self.getCurrentEnergy() >= 5;
+    self.getCurrentEnergy() >= ENERGY_RATE;
 }
 
 void Heal::useAbility(Robot& self) {
-    if (self.spendEnergy(5)) {
-        self.heal(4);
+    if (self.spendEnergy(ENERGY_RATE)) {
+        self.heal(HP);
     }
 }
-
-//понятное дело, что вынести константы еще надо

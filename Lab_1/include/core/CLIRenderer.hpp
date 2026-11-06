@@ -13,7 +13,6 @@ private:
     void drawHelp();
     void drawPlayerInfo();
     void drawPlayerAbilities();
-    void drawMessage() const;
 
     char getRobotSymbol(const Robot* robot) const;
     std::string getRobotColor(const Robot* robot) const;
@@ -21,4 +20,5 @@ public:
     CLIRenderer(const Field& field, const std::string& message);
     void render();
     void drawAbilityMenu(const Robot* robot);
+    void drawMessage() const;
 };

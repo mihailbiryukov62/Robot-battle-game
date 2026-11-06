@@ -186,7 +186,6 @@ void CLIRenderer::drawMessage() const {
 }
 
 void CLIRenderer::drawAbilityMenu(const Robot* robot) {
-    // пока что кривой косой вывод без логики прокачки абилки
     clearScreen();
     std::cout << "!!! Выбор способности для изучения/улучшения !!!\n\n";
 
@@ -198,15 +197,17 @@ void CLIRenderer::drawAbilityMenu(const Robot* robot) {
     };
 
     for (const auto& [id, title] : abilityList) {
-        int level = 0;
         std::cout << title << " -- ";
-        if (level == 0) {
-            std::cout << "(не изучено)";
+        auto abilityPtr = robot->getAbility(id);
+        if (abilityPtr) {
+            std::cout << abilityPtr->getCurrentState();
         } else {
-            std::cout << "уровень " << level;
+            std::cout << "Не изучен";
         }
+
         std::cout << "\n";
     }
 
-    std::cout << "\nНажмите 1-4 для выбора способности";
+    std::cout << "\nНажмите 1-4 для выбора способности\n";
+    drawMessage();
 }

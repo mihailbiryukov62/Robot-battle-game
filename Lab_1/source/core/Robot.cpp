@@ -248,12 +248,27 @@ bool Robot::hasAbilityChoise() const {
     return abilityChoise;
 }
 
-void Robot::learnOrUpgradeAbility(Abilities ability) {
-    if (!abilities.contains(ability)) {
+bool Robot::learnOrUpgradeAbility(Abilities ability) {
+    auto abilPtr = getAbility(ability);
+    if (!abilPtr) {
         addAbility(ability);
+        abilityChoise = false;
+        return true;
     }
 
-    abilityChoise = false;
+    if (abilPtr->levelUp()) {
+        abilityChoise = false;
+        return true;
+    }
 
-    //прокачка абилки потом
+    return false;
+}
+
+IAbility* Robot::getAbility(Abilities ability) const {
+    auto iter = abilities.find(ability);
+    if (iter != abilities.end()) {
+        return iter->second.get();
+    } else {
+        return nullptr;
+    }
 }

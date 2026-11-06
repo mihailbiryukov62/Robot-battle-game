@@ -2,11 +2,19 @@
 #include "Ability.hpp"
 
 class LongHit : public IAbility {
+private:
+    int damage;
 public:
-    LongHit() {}
+    LongHit();
 
     std::string getName() const;
+    std::string getCurrentState() const;
     int getEnergyCost() const;
+
+    int getModifiedValue() const;
+
+    bool levelUp();
+    int getCurrentLevel() const;
     
     bool canUse(const Robot& self) const;
     void useAbility(Robot& self) {}

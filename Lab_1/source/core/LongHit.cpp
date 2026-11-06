@@ -1,29 +1,53 @@
 #include "core/LongHit.hpp"
 #include "core/Robot.hpp"
 #include "core/Field.hpp"
+#include <format>
+
+constexpr int RANGE = 3;
+constexpr int ENERGY_RATE = 4;
+constexpr int DAMAGE = 3;
+
+LongHit::LongHit() : damage(DAMAGE) { level = 1; }
 
 std::string LongHit::getName() const {
     return std::string("LongHit");
 }
 
+std::string LongHit::getCurrentState() const {
+    return std::format("Уровень: {}/3  Стоимость: {}  Радиус: {}  Урон: {}", level, ENERGY_RATE, RANGE, damage);
+}
+
 int LongHit::getEnergyCost() const {
-    return 5;
+    return ENERGY_RATE;
+}
+
+int LongHit::getModifiedValue() const {
+    return damage;
+}
+
+bool LongHit::levelUp() {
+    if (level == 3) return false;
+    level++;
+    damage++;
+    return true;
+}
+
+int LongHit::getCurrentLevel() const {
+    return level;
 }
 
 bool LongHit::canUse(const Robot& self) const {
-    return self.getCurrentEnergy() >= 5;
+    return self.getCurrentEnergy() >= ENERGY_RATE;
 }
 
 void LongHit::useAbility(Robot& self, Field& field, const Point& point) {
     Robot* other = field.getRobotAtPoint(point);
     if (!other || other->getFaction() != Faction::Enemy) return;
-    if (!self.spendEnergy(5)) return;
+    if (!self.spendEnergy(ENERGY_RATE)) return;
 
-    other->takeDamage(10);
+    other->takeDamage(damage);
     if (!other->isAlive()) {
         field.removeRobot(other);
         self.gainXP(other->getRewardXP());
     }
 }
-
-//константы также будут вынесены попозже

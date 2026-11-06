@@ -249,6 +249,7 @@ void Game::processAbilityChoises() {
 
     while (player->hasAbilityChoise() && gameRunning) {
         renderer.drawAbilityMenu(player);
+        clearMessage();
 
         Command cmd = readMenuInput(player);
         if (cmd.type == Action::Exit) {
@@ -258,9 +259,11 @@ void Game::processAbilityChoises() {
         if (cmd.type != Action::UseAbility || cmd.ability == Abilities::None) {
             continue;
         }
-
-        player->learnOrUpgradeAbility(cmd.ability);
-        setMessage("Изучено: " + std::string(to_string(cmd.ability)));
+        if (player->learnOrUpgradeAbility(cmd.ability)) {
+            setMessage("Изучено: " + std::string(to_string(cmd.ability)));
+        } else {
+            setMessage("Эта способность имеет максимальный уровень, выберите другую!");
+        }
     }
     renderer.render();
     //сюда также можно будет докрутить способности для союзных и вражеских роботов

@@ -2,11 +2,19 @@
 #include "Ability.hpp"
 
 class Teleportation : public IAbility {
+private:
+    int energyRate;
 public:
-    Teleportation() {}
+    Teleportation();
 
     std::string getName() const;
+    std::string getCurrentState() const;
     int getEnergyCost() const;
+
+    int getModifiedValue() const;
+
+    bool levelUp();
+    int getCurrentLevel() const;
 
     bool canUse(const Robot& self) const;
 
