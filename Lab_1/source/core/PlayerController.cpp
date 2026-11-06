@@ -24,10 +24,16 @@ Command PlayerController::getCommand(const Robot& self, const Field& field) {
 
     } else {
         if (raw.type == Action::UseAbility && (raw.ability == Abilities::LongHit || raw.ability == Abilities::Teleportation)) {
-            currentMode = Mode::Targetting;
-            usingAbility = raw.ability;
-            cursor = std::make_unique<Cursor>(self.getPosition(), 3, raw.ability); // сделать отдельную функцию выбора расстояния в зависимости от абилки
-            return {Action::CursorMove, Direction::Stop};
+            IAbility* abil = self.getAbility(raw.ability);
+
+            int range = raw.ability == Abilities::LongHit ? 3 : 5;
+
+            if (abil && abil->canUse(self)) {
+                currentMode = Mode::Targetting;
+                usingAbility = raw.ability;
+                cursor = std::make_unique<Cursor>(self.getPosition(), range, raw.ability);
+                return {Action::CursorMove, Direction::Stop};
+            }
         }
     }
 

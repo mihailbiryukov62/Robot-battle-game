@@ -171,12 +171,14 @@ void CLIRenderer::drawPlayerAbilities() {
         throw std::runtime_error("Player robot not found in the field");
     }
 
-    std::cout << "Изученные способности ";
+    std::cout << "Изученные способности:\n";
 
     std::vector<Abilities> abilities = player->getAbilities();
     for (const auto& ability : abilities) {
-        std::cout << to_string(ability) << " ";
+        auto ptr = player->getAbility(ability);
+        std::cout << "(" << static_cast<int>(ability) + 1 << ") " << ptr->getName() << "  " << ptr->getCurrentState() << "\n";
     }
+    std::cout << "\n";
 }
 
 void CLIRenderer::drawMessage() const {

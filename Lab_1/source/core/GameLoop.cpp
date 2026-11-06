@@ -1,4 +1,5 @@
 #include "core/GameLoop.hpp"
+#include "core/RandomGenerator.hpp"
 #include <iostream>
 #include <thread>
 #include <cmath>
@@ -22,11 +23,22 @@ void Game::run() {
     renderer.render();
 
     while (gameRunning) {
-        processAbilityChoises();
+        addingAbilities();
 
         for (Robot* robot : field.getAllRobots()) {
             if (!robot->isAlive()) continue;
+
+            bool isPlayer = robot->getFaction() == Faction::Player;
+
+            if (isPlayer) {
+                setMessage("Твой ход!");
+                renderer.render();
+            }
+
             robotTurn(*robot);
+
+            if (isPlayer) clearMessage();
+
             if (!gameRunning) break;
         }
 
@@ -55,20 +67,28 @@ void Game::robotTurn(Robot& robot) {
             break;
         } else if (command.type == Action::CursorMove) {
             renderer.render();
+            continue;
         }
         
         else if (command.type == Action::UseAbility){
-            if (command.ability == Abilities::AOE_Hit) {
-                robot.useAbility(Abilities::AOE_Hit, field);
-            }
-            if (command.ability == Abilities::LongHit) {
-                robot.useAbility(Abilities::LongHit, field, command.target);
-            }
-            if (command.ability == Abilities::Heal) {
-                robot.useAbility(Abilities::Heal);
-            }
-            if (command.ability == Abilities::Teleportation) {
-                robot.useAbility(Abilities::Teleportation, field, command.target);
+            IAbility* abil = robot.getAbility(command.ability);
+            if (abil && !abil->canUse(robot)) {
+                if (robot.getFaction() == Faction::Player) {
+                    setMessage("Недостаточно энергии для применения способности");
+                }
+            } else {
+                if (command.ability == Abilities::AOE_Hit) {
+                    robot.useAbility(Abilities::AOE_Hit, field);
+                }
+                if (command.ability == Abilities::LongHit) {
+                    robot.useAbility(Abilities::LongHit, field, command.target);
+                }
+                if (command.ability == Abilities::Heal) {
+                    robot.useAbility(Abilities::Heal);
+                }
+                if (command.ability == Abilities::Teleportation) {
+                    robot.useAbility(Abilities::Teleportation, field, command.target);
+                }
             }
         } 
         else {
@@ -80,7 +100,7 @@ void Game::robotTurn(Robot& robot) {
         renderer.render();
 
         if (robot.getFaction() != Faction::Player) {
-            std::this_thread::sleep_for(std::chrono::milliseconds(200));
+            std::this_thread::sleep_for(std::chrono::milliseconds(100));
         }
     }
 }
@@ -243,9 +263,23 @@ void Game::checkGameEnd() {
     }
 }
 
-void Game::processAbilityChoises() {
-    Robot* player = field.getPlayer();
-    if (!player || !player->isAlive()) return;
+void Game::addingAbilities() {
+    for (Robot* robot : field.getAllRobots()) {
+        if (!robot->hasAbilityChoise()) continue;
+        if (robot->getFaction() == Faction::Player) {
+            processAbilityChoises(robot);
+            continue;
+        }
+
+        Abilities ability = static_cast<Abilities>(RandomGenerator::getInstance().getInt(
+            static_cast<int>(Abilities::Heal), static_cast<int>(Abilities::Teleportation)));
+        while (robot->hasAbilityChoise()) {
+            robot->learnOrUpgradeAbility(ability);
+        }
+    }
+}
+
+void Game::processAbilityChoises(Robot* player) {
 
     while (player->hasAbilityChoise() && gameRunning) {
         renderer.drawAbilityMenu(player);

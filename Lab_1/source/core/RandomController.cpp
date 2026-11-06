@@ -1,8 +1,42 @@
 #include "core/RandomController.hpp"
 
+constexpr int TELEPORT_RANGE = 5;
+
 RandomController::RandomController() {}
 
-Command RandomController::getCommand(const Robot&, const Field&) {
-    int randomIndex = RandomGenerator::getInstance().getInt(0, 4);
-    return Command{Action::Move, static_cast<Direction>(randomIndex)};
+Command RandomController::getCommand(const Robot& robot, const Field& field) {
+    int chance = RandomGenerator::getInstance().getInt(0, 99);
+
+    if (chance < 15) { 
+        return Command{Action::Wait, Direction::Stop}; 
+    }
+    else if (chance < 85) {
+        Direction dir = static_cast<Direction>(RandomGenerator::getInstance().getInt(
+            static_cast<int>(Direction::Up), static_cast<int>(Direction::Stop)));
+        return Command{Action::Move, dir};
+    }
+    else {
+        Abilities abil = static_cast<Abilities>(RandomGenerator::getInstance().getInt(
+            static_cast<int>(Abilities::Heal), static_cast<int>(Abilities::Teleportation)));
+        
+        if (abil == Abilities::Heal) {
+            return Command{Action::UseAbility, Direction::Stop, abil};
+        } else {
+            const Point currentPos = robot.getPosition();
+            bool isValidPoint = false;
+            Point newPos;
+            int tries = 0;
+
+            while (!isValidPoint && tries < 15) {
+                int dx = RandomGenerator::getInstance().getInt(currentPos.x - TELEPORT_RANGE, currentPos.x + TELEPORT_RANGE);
+                int dy = RandomGenerator::getInstance().getInt(currentPos.y - TELEPORT_RANGE, currentPos.y + TELEPORT_RANGE);
+                newPos = Point{dx, dy};
+                isValidPoint = field.isPassable(newPos);
+            }
+
+            if (!isValidPoint) return Command{Action::Wait, Direction::Stop};
+
+            return Command{Action::UseAbility, Direction::Stop, abil, newPos};
+        }
+    }
 }

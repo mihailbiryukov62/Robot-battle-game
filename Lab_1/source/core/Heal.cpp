@@ -36,7 +36,7 @@ int Heal::getCurrentLevel() const {
 }
 
 bool Heal::canUse(const Robot& self) const {
-    self.getCurrentEnergy() >= ENERGY_RATE;
+    return self.getCurrentEnergy() >= ENERGY_RATE;
 }
 
 void Heal::useAbility(Robot& self) {

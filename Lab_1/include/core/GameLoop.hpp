@@ -37,7 +37,8 @@ private:
 
     void restroreEnergyAndSpeed();
 
-    void processAbilityChoises();
+    void addingAbilities();
+    void processAbilityChoises(Robot* player);
     Command readMenuInput(const Robot* player);
 
 public:
