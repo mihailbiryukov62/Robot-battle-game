@@ -24,8 +24,8 @@ Command PlayerController::getCommand(const Robot& self, const Field& field) {
 
     } else {
         if (raw.type == Action::UseAbility && (raw.ability == Abilities::LongHit || raw.ability == Abilities::Teleportation)) {
+            if (!self.canUseAbility()) { return raw; }
             IAbility* abil = self.getAbility(raw.ability);
-
             int range = raw.ability == Abilities::LongHit ? 3 : 5;
 
             if (abil && abil->canUse(self)) {

@@ -7,6 +7,7 @@
 #include <memory>
 #include <map>
 #include "Ability.hpp"
+#include "Statuses/Status.hpp"
 
 class Field;
 
@@ -31,6 +32,8 @@ private:
 
     std::map<Abilities, std::unique_ptr<IAbility>> abilities;
     bool abilityChoise;
+
+    std::vector<std::unique_ptr<IStatus>> statuses;
 
     void rankUp();
     int countXPforNewRank();
@@ -90,4 +93,16 @@ public:
 
     IAbility* getAbility(Abilities ability) const;
     bool learnOrUpgradeAbility(Abilities ability);
+
+    void addStatus(std::unique_ptr<IStatus> newStatus);
+    bool canMove() const;
+    bool canUseAbility() const;
+
+    void tickStatusesStart();
+    void tickStatusesEnd();
+    void removeExpiredStatuses();
+
+    const std::vector<std::unique_ptr<IStatus>>& getStatuses() const;
+    void onAbilityAttempt();
+    int applyStatusesToDamage(int damage);
 };

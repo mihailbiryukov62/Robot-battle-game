@@ -94,16 +94,14 @@ void Robot::setPosition(const Point& newPosition) {
 }
 
 void Robot::takeDamage(int damage) {
-    if (damage < 0) {
-        throw std::invalid_argument("Damage cannot be negative");
-    }
-    if (!is_alive) {
-        return; 
-    }
+    if (damage < 0) throw std::invalid_argument("Damage cannot be negative");
+    if (!is_alive) return;
+
+    damage = applyStatusesToDamage(damage);
+    if (damage <= 0) return;
+
     currentHP = std::max(0, currentHP - damage);
-    if (currentHP == 0) {
-        is_alive = false;
-    }
+    if (currentHP == 0) is_alive = false;
 }
 
 void Robot::heal(int heal) {
@@ -175,6 +173,7 @@ void Robot::interactWith(Robot& other) {
         other.heal(attackPower);
     } else if (isEnemyOf(other)) {
         other.takeDamage(attackPower);
+        other.removeExpiredStatuses();
         if (!other.isAlive()) {
             gainXP(other.getRewardXP());
         }
@@ -271,4 +270,61 @@ IAbility* Robot::getAbility(Abilities ability) const {
     } else {
         return nullptr;
     }
+}
+
+void Robot::addStatus(std::unique_ptr<IStatus> newStatus) {
+    if (!newStatus) return;
+
+    for (auto& s : statuses) {
+        if (s->getStatusType() == newStatus->getStatusType()) {
+            s->merge(*newStatus);
+            return;
+        }
+    }
+    statuses.push_back(std::move(newStatus));
+}
+
+bool Robot::canMove() const {
+    for (const auto& s : statuses) {
+        if (!s->canMove()) return false;
+    }
+    return true;
+}
+
+bool Robot::canUseAbility() const {
+    for (const auto& s: statuses) {
+        if (!s->canUseAbility()) return false;
+    }
+    return true;
+}
+
+void Robot::tickStatusesStart() {
+    for (auto& s : statuses) {
+        if (!this->isAlive()) break;
+        s->onTurnStart(*this);
+    }
+    removeExpiredStatuses();
+}
+
+void Robot::tickStatusesEnd() {
+    for (auto& s : statuses) s->onTurnEnd(*this);
+}
+
+void Robot::removeExpiredStatuses() {
+    std::erase_if(statuses, [](const auto& s) { 
+        return s->isExpired();
+    });
+}
+
+void Robot::onAbilityAttempt() {
+    for (auto& s : statuses) s->onAbilityAttempt(*this);
+    removeExpiredStatuses();
+}
+
+int Robot::applyStatusesToDamage(int damage) {
+    for (auto& s : statuses) {
+        damage = s->modifyIncomingDamage(damage);
+        if (damage <= 0) break;
+    }
+    return damage;
 }

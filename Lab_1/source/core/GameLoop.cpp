@@ -27,18 +27,7 @@ void Game::run() {
 
         for (Robot* robot : field.getAllRobots()) {
             if (!robot->isAlive()) continue;
-
-            bool isPlayer = robot->getFaction() == Faction::Player;
-
-            if (isPlayer) {
-                setMessage("Твой ход!");
-                renderer.render();
-            }
-
             robotTurn(*robot);
-
-            if (isPlayer) clearMessage();
-
             if (!gameRunning) break;
         }
 
@@ -51,15 +40,30 @@ void Game::run() {
 }
 
 void Game::robotTurn(Robot& robot) {
+    bool isPlayer = robot.getFaction() == Faction::Player;
+
+    robot.tickStatusesStart();
+
+    if (!robot.isAlive()) {
+        robot.tickStatusesEnd();
+        robot.removeExpiredStatuses();
+        return;
+    }
+
+    if (isPlayer) {
+        setMessage("Твой ход!");
+    }
+    updatePlayerVision();
+    renderer.render();
+
     int attempt = 0;
     while (robot.getCurrentSpeed() > 0) {
         if (attempt > 15) break;
         Command command = robot.makeTurn(field);
+
         if (command.type == Action::Move) {
             bool success = handleMove(robot, command.direction);
-            if (success) {
-                clearMessage();
-            }
+            if (success) { clearMessage(); }
         } else if (command.type == Action::Wait) {
             break;
         } else if (command.type == Action::Exit) {
@@ -72,10 +76,29 @@ void Game::robotTurn(Robot& robot) {
         
         else if (command.type == Action::UseAbility){
             IAbility* abil = robot.getAbility(command.ability);
+
+            if (!robot.canUseAbility()) {
+                if (!abil) {
+                    if (robot.getFaction() == Faction::Player)
+                    setMessage("Способность не изучена");
+                    continue;
+                }
+                robot.spendEnergy(abil->getEnergyCost());
+                robot.onAbilityAttempt();
+
+                if (robot.getFaction() == Faction::Player) {
+                    setMessage("Перегрузка! Способность не сработала!");
+                }
+                updatePlayerVision();
+                renderer.render();
+                continue;
+
+            }
             if (abil && !abil->canUse(robot)) {
                 if (robot.getFaction() == Faction::Player) {
                     setMessage("Недостаточно энергии для применения способности");
                 }
+                continue;
             } else {
                 if (command.ability == Abilities::AOE_Hit) {
                     robot.useAbility(Abilities::AOE_Hit, field);
@@ -103,15 +126,21 @@ void Game::robotTurn(Robot& robot) {
             std::this_thread::sleep_for(std::chrono::milliseconds(100));
         }
     }
+
+    robot.tickStatusesEnd();
+    robot.removeExpiredStatuses();
+    if (isPlayer) clearMessage();
 }
 
 bool Game::handleMove(Robot& robot, Direction direction) {
-    Point currentPos = robot.getPosition();
-
-    // странная проверка, такой ситуации вообще быть не должно
-    if (currentPos.x == -1 && currentPos.y == -1) {
+    if (!robot.canMove()) {
+        if (robot.getFaction() == Faction::Player) {
+            setMessage("Замедлнение: движение заблокировано");
+        }
         return false;
     }
+
+    Point currentPos = robot.getPosition();
 
     Point targetPos;
     switch (direction) {
