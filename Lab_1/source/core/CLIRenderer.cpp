@@ -29,8 +29,11 @@ const std::string IMPASSABLE_CELL_COLOR = "\033[33m";
 const std::string FOG_COLOR = "\033[90m";
 const std::string EXPLORED_DIM_COLOR = "\033[2m\033[90m";
 
+const std::string STATUS_CELL_COLOR = "\033[38;2;255;102;0m";
+const std::string STATUSES_CELL_COLOR = "\033[38;2;244;164;96m";
 
-CLIRenderer::CLIRenderer(const Field& field, const std::string& message) : 
+
+CLIRenderer::CLIRenderer(Field& field, const std::string& message) : 
     thisField(field), 
     gameMessage(message) 
     {}
@@ -53,6 +56,8 @@ void CLIRenderer::render() {
     drawMessage();
     std::cout << "\n";
     drawPlayerInfo();
+    std::cout << "\n";
+    drawPlayerStatuses();
     std::cout << "\n";
     drawPlayerAbilities();
 }
@@ -108,7 +113,7 @@ void CLIRenderer::drawCell(size_t y, size_t x) {
         const Robot* robot = thisField.getRobotAtPoint(position);
         if (robot) {
             char robotSymbol = getRobotSymbol(robot);
-            std::string color = getRobotColor(robot); //robot->isAlive() ? : DEAD_COLOR;
+            std::string color = getRobotColor(robot);
             drawColoredSymbol(color, robotSymbol);
             return;
         }
@@ -121,15 +126,21 @@ void CLIRenderer::drawCell(size_t y, size_t x) {
 
         const Cell& cell = thisField.getCell(position);
         if (cell.isPassable()) {
-
-            drawColoredSymbol(PASSABLE_CELL_COLOR, cell.getMovementCost() + '0');
+            if (cell.hasStatuses()) {
+                std::string color = (cell.getStatusCount() >= 2)
+                ? STATUSES_CELL_COLOR
+                : STATUS_CELL_COLOR;
+                drawColoredSymbol(color, cell.getMovementCost() + '0');
+            } else {
+                drawColoredSymbol(PASSABLE_CELL_COLOR, cell.getMovementCost() + '0');
+            }
         } else {
             drawColoredSymbol(IMPASSABLE_CELL_COLOR, IMPASSABLE_CELL_SYMBOL);
         }
         return;
     }
 
-    const Cell& cell = thisField.getCell(position);
+    Cell& cell = thisField.getCell(position);
     if (cell.isPassable()) {
         drawColoredSymbol(EXPLORED_DIM_COLOR, EXPLORED_SYMBOL);
     } else {
@@ -212,4 +223,20 @@ void CLIRenderer::drawAbilityMenu(const Robot* robot) {
 
     std::cout << "\nНажмите 1-4 для выбора способности\n";
     drawMessage();
+}
+
+void CLIRenderer::drawPlayerStatuses() {
+    const Robot* player = thisField.getPlayer();
+    if (!player) return;
+
+    const auto& statuses = player->getStatuses();
+    if (statuses.empty()) {
+        std::cout << "Статусы: нет\n";
+        return;
+    }
+
+    std::cout << "Статусы:\n";
+    for (const auto& s : statuses) {
+        std::cout << "  - " << s->getName() << ": " << s->getDescription() << "\n";
+    }
 }

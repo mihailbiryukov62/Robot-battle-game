@@ -7,6 +7,7 @@
 #include "Robot.hpp"
 #include "Factory.hpp"
 #include "RandomGenerator.hpp"
+#include "Statuses/StatusType.hpp"
 
 class Field {
 private:
@@ -27,13 +28,14 @@ private:
                                 const std::vector<std::vector<bool>> visited);
     Point findNearestPassable(const Point& from, const std::vector<std::vector<bool>>& visited);
     void carvePath(const Point& from, const Point& to);
+    void generateStatuses();
 
 public:
     Field(size_t width, size_t height); // исправлено
 
     size_t getWidth() const;
     size_t getHeight() const;
-    const Cell getCell(const Point& point) const;
+    Cell& getCell(const Point& point);
     bool isPassable(const Point& point) const;
     bool insideField(const Point& position) const; //перемещена из private, возможно стоит вернуть обратно
     std::vector<Point> findPassableCells();

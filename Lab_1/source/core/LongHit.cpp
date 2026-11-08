@@ -1,11 +1,13 @@
 #include "core/LongHit.hpp"
 #include "core/Robot.hpp"
 #include "core/Field.hpp"
+#include "Statuses/Burning.hpp"
 #include <format>
 
 constexpr int RANGE = 3;
 constexpr int ENERGY_RATE = 4;
 constexpr int DAMAGE = 3;
+constexpr int BURNING_TURNS = 2;
 
 LongHit::LongHit() : damage(DAMAGE) { level = 1; }
 
@@ -46,7 +48,9 @@ void LongHit::useAbility(Robot& self, Field& field, const Point& point) {
     if (!self.spendEnergy(ENERGY_RATE)) return;
 
     other->takeDamage(damage);
-    if (!other->isAlive()) {
+    if (other->isAlive()) {
+        other->addStatus(std::make_unique<Burning>(BURNING_TURNS));
+    } else {
         field.removeRobot(other);
         self.gainXP(other->getRewardXP());
     }

@@ -1,6 +1,7 @@
 #include "core/AOE_Hit.hpp"
 #include "core/Robot.hpp"
 #include "core/Field.hpp"
+#include "Statuses/Overload.hpp"
 #include <format>
 
 constexpr int BASE_RANGE = 1;
@@ -51,7 +52,9 @@ void AOE_Hit::useAbility(Robot& self, Field& field) {
 
             other->takeDamage(DAMAGE);
 
-            if (!other->isAlive()) {
+            if (other->isAlive()) {
+                other->addStatus(std::make_unique<Overload>());
+            } else {
                 field.removeRobot(other);
                 self.gainXP(other->getRewardXP());
             }

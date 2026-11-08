@@ -1,6 +1,7 @@
 #include "core/Heal.hpp"
 #include "core/Robot.hpp"
 #include "core/Field.hpp"
+#include "Statuses/Shield.hpp"
 #include <format>
 
 constexpr int ENERGY_RATE = 5;
@@ -40,7 +41,15 @@ bool Heal::canUse(const Robot& self) const {
 }
 
 void Heal::useAbility(Robot& self) {
-    if (self.spendEnergy(ENERGY_RATE)) {
-        self.heal(HP);
+    if (!self.spendEnergy(ENERGY_RATE)) return;
+
+    int missing = self.getMaxHP() - self.getCurrentHP();
+    int actualHeal = std::min(HP, missing);
+    int excess = HP - actualHeal;
+
+    self.heal(HP);
+
+    if (excess > 0) {
+        self.addStatus(std::make_unique<Shield>(excess));
     }
 }

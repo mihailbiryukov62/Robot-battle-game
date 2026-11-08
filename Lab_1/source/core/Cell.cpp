@@ -1,4 +1,5 @@
 #include "core/Cell.hpp"
+#include "core/RandomGenerator.hpp"
 #include <stdexcept>
 
 Cell::Cell(bool passable, int movementCost) {
@@ -61,4 +62,26 @@ bool Cell::isOccupied() const {
     //Можно обработать этот ошибочный случай
 
    return robot != nullptr || factory != nullptr;
+}
+
+bool Cell::hasStatuses() const {
+    return !statusTypes.empty();
+}
+
+int Cell::getStatusCount() const {
+    return static_cast<int>(statusTypes.size());
+}
+
+const std::vector<StatusType>& Cell::getStatusTypes() const {
+    return statusTypes;
+}
+
+void Cell::addStatusType(StatusType type) {
+    statusTypes.push_back(type);
+}
+
+void Cell::removeStatusTypeAt(int index) {
+    if (index >= 0 && index < static_cast<int>(statusTypes.size())) {
+        statusTypes.erase(statusTypes.begin() + index);
+    }
 }

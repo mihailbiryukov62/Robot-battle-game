@@ -1,5 +1,6 @@
 #include "core/GameLoop.hpp"
 #include "core/RandomGenerator.hpp"
+#include "Statuses/StatusCreator.hpp"
 #include <iostream>
 #include <thread>
 #include <cmath>
@@ -111,6 +112,7 @@ void Game::robotTurn(Robot& robot) {
                 }
                 if (command.ability == Abilities::Teleportation) {
                     robot.useAbility(Abilities::Teleportation, field, command.target);
+                    applyCellStatuses(robot, robot.getPosition());
                 }
             }
         } 
@@ -191,6 +193,7 @@ bool Game::handleMove(Robot& robot, Direction direction) {
         return false;
     }
     field.moveRobot(&robot, targetPos);
+    applyCellStatuses(robot, targetPos);
     return true;
 }
 
@@ -336,4 +339,22 @@ Command Game::readMenuInput(const Robot* player) {
     auto playerCtrl = static_cast<const PlayerController*>(player->getController());
     if (!playerCtrl) return {Action::Wait, Direction::Stop};
     return playerCtrl->readMenuInput();
+}
+
+void Game::applyCellStatuses(Robot& robot, const Point& position) {
+    Cell& cell = field.getCell(position);
+    if (!cell.hasStatuses()) return;
+
+    const auto& types = cell.getStatusTypes();
+    int index = RandomGenerator::getInstance().getInt(0, types.size() - 1);
+    StatusType chosen = types[index];
+
+    auto status = createDefaultStatus(chosen);
+    if (status) robot.addStatus(std::move(status));
+
+    cell.removeStatusTypeAt(index);
+
+    if (robot.getFaction() == Faction::Player) {
+        setMessage("Вы получили статус: " + statusName(chosen));
+    }
 }

@@ -11,7 +11,7 @@ StatusType Burning::getStatusType() const { return StatusType::Burning; }
 std::string Burning::getName() const { return "Горение"; }
 
 std::string Burning::getDescription() const {
-    return std::format("Урон горения: {}  Ходов осталось: {}", BURN_DAMAGE, turns);
+    return std::format("Урон горения: {}  Ходов осталось: {}", damage, turns);
 }
 
 void Burning::merge(const IStatus& other) {
@@ -19,12 +19,12 @@ void Burning::merge(const IStatus& other) {
 }
 
 void Burning::onTurnStart(Robot& target) {
+    if (turns <= 0) return;
     target.takeDamage(damage);
+    turns--;
 }
 
-void Burning::onTurnEnd(Robot&) {
-    if (turns > 0) turns--;
-}
+void Burning::onTurnEnd(Robot&) {}
 
 bool Burning::isExpired() const {
     return turns <= 0;

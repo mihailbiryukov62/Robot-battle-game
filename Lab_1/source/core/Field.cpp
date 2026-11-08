@@ -24,6 +24,7 @@ Field::Field(size_t width, size_t height) {
     
     generateObstacles();
     ensureConnectivity();
+    generateStatuses();
 }
 
 size_t Field::getWidth() const { return width; }
@@ -40,7 +41,7 @@ void Field::validatePoint(const Point& position) const {
     }
 }
 
-const Cell Field::getCell(const Point& point) const{
+Cell& Field::getCell(const Point& point) {
     validatePoint(point);
     return grid[point.y][point.x];
 }
@@ -270,6 +271,30 @@ void Field::carvePath(const Point& from, const Point& to) {
         
         if (insideField({x, y})) {
             grid[y][x] = Cell(true, 1);
+        }
+    }
+}
+
+void Field::generateStatuses() {
+    auto& rndg = RandomGenerator::getInstance();
+
+    for (size_t y = 0; y < height; ++y) {
+        for (size_t x = 0; x < width; ++x) {
+            Cell& cell = grid[y][x];
+            if (!cell.isPassable()) continue;
+
+            int roll = rndg.getInt(0, 99);
+            int count = 0;
+            if (roll < 3) count = 2;
+            else if (roll < 18) count = 1;
+
+            for (int i = 0; i < count; ++i) {
+                StatusType t = static_cast<StatusType>(
+                    rndg.getInt(
+                    static_cast<int>(StatusType::Slowdown),
+                    static_cast<int>(StatusType::Shield)));
+                cell.addStatusType(t);
+            }
         }
     }
 }

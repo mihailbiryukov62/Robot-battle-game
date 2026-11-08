@@ -41,6 +41,8 @@ private:
     void processAbilityChoises(Robot* player);
     Command readMenuInput(const Robot* player);
 
+    void applyCellStatuses(Robot& robot, const Point& position);
+
 public:
     Game();
     void run();

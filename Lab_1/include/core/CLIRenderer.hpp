@@ -3,7 +3,7 @@
 
 class CLIRenderer {
 private:
-    const Field& thisField;
+    Field& thisField;
     const std::string& gameMessage;
 
     void clearScreen();
@@ -13,11 +13,12 @@ private:
     void drawHelp();
     void drawPlayerInfo();
     void drawPlayerAbilities();
+    void drawPlayerStatuses();
 
     char getRobotSymbol(const Robot* robot) const;
     std::string getRobotColor(const Robot* robot) const;
 public:
-    CLIRenderer(const Field& field, const std::string& message);
+    CLIRenderer(Field& field, const std::string& message);
     void render();
     void drawAbilityMenu(const Robot* robot);
     void drawMessage() const;

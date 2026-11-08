@@ -1,4 +1,7 @@
 #pragma once
+#include "Statuses/Status.hpp"
+#include <vector>
+
 class Robot;
 class Factory;
 
@@ -8,6 +11,7 @@ private:
     int movementCost;
     Robot* robot = nullptr;
     Factory* factory = nullptr;
+    std::vector<StatusType> statusTypes;
 
 public:
     Cell(bool passable, int movementCost = 1);
@@ -20,8 +24,6 @@ public:
     void setRobot(Robot* robot);
     void setFactory(Factory* factory);
     void clearRobot();
-    //void clearFactory(); может не понадобиться, потому что заводы в моей реализации
-    //не убиваемы
 
     Robot* getRobot() const;
     Factory* getFactory() const;
@@ -29,4 +31,10 @@ public:
     bool hasRobot() const;
     bool hasFactory() const;
     bool isOccupied() const;
+
+    bool hasStatuses() const;
+    int getStatusCount() const;
+    const std::vector<StatusType>& getStatusTypes() const;
+    void addStatusType(StatusType type);
+    void removeStatusTypeAt(int index);
 };

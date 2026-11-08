@@ -328,3 +328,7 @@ int Robot::applyStatusesToDamage(int damage) {
     }
     return damage;
 }
+
+const std::vector<std::unique_ptr<IStatus>>& Robot::getStatuses() const {
+    return statuses;
+}
