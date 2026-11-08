@@ -51,54 +51,54 @@ void Game::robotTurn(Robot& robot) {
         return;
     }
 
-    if (isPlayer) {
-        setMessage("Твой ход!");
-    }
+    if (isPlayer) setMessage("Твой ход!");
     updatePlayerVision();
     renderer.render();
 
     int attempt = 0;
     while (robot.getCurrentSpeed() > 0) {
         if (attempt > 15) break;
-        Command command = robot.makeTurn(field);
+
+        Command command = robot.makeTurn(field, inputHandler);
+
+        if (command.type == Action::Exit) {
+            gameRunning = false;
+            break;
+        }
+
+        if (command.type == Action::CycleRenderMode) {
+            renderer.cycleRenderMode();
+            renderer.render();
+            continue;
+        }
 
         if (command.type == Action::Move) {
             bool success = handleMove(robot, command.direction);
-            if (success) { clearMessage(); }
+            if (success) clearMessage();
         } else if (command.type == Action::Wait) {
-            break;
-        } else if (command.type == Action::Exit) {
-            gameRunning = false;
             break;
         } else if (command.type == Action::CursorMove) {
             renderer.render();
             continue;
-        }
-        
-        else if (command.type == Action::UseAbility){
+        } else if (command.type == Action::UseAbility){
             IAbility* abil = robot.getAbility(command.ability);
 
             if (!robot.canUseAbility()) {
                 if (!abil) {
-                    if (robot.getFaction() == Faction::Player)
-                    setMessage("Способность не изучена");
+                    if (isPlayer) setMessage("Способность не изучена");
                     continue;
                 }
                 robot.spendEnergy(abil->getEnergyCost());
                 robot.onAbilityAttempt();
-
-                if (robot.getFaction() == Faction::Player) {
-                    setMessage("Перегрузка! Способность не сработала!");
-                }
+                if (isPlayer) setMessage("Перегрузка! Способность не сработала!");
+                
                 updatePlayerVision();
                 renderer.render();
                 continue;
 
             }
             if (abil && !abil->canUse(robot)) {
-                if (robot.getFaction() == Faction::Player) {
-                    setMessage("Недостаточно энергии для применения способности");
-                }
+                if (isPlayer) setMessage("Недостаточно энергии для применения способности");
                 continue;
             } else {
                 if (command.ability == Abilities::AOE_Hit) {
@@ -312,19 +312,20 @@ void Game::addingAbilities() {
 }
 
 void Game::processAbilityChoises(Robot* player) {
-
     while (player->hasAbilityChoise() && gameRunning) {
         renderer.drawAbilityMenu(player);
         clearMessage();
 
-        Command cmd = readMenuInput(player);
+        inputHandler.clearInputBuffer();
+        Command cmd = inputHandler.getNextCommand();
+
         if (cmd.type == Action::Exit) {
             gameRunning = false;
             return;
         }
-        if (cmd.type != Action::UseAbility || cmd.ability == Abilities::None) {
-            continue;
-        }
+        
+        if (cmd.type != Action::UseAbility || cmd.ability == Abilities::None) continue;
+
         if (player->learnOrUpgradeAbility(cmd.ability)) {
             setMessage("Изучено: " + std::string(to_string(cmd.ability)));
         } else {
@@ -332,13 +333,6 @@ void Game::processAbilityChoises(Robot* player) {
         }
     }
     renderer.render();
-    //сюда также можно будет докрутить способности для союзных и вражеских роботов
-}
-
-Command Game::readMenuInput(const Robot* player) {
-    auto playerCtrl = static_cast<const PlayerController*>(player->getController());
-    if (!playerCtrl) return {Action::Wait, Direction::Stop};
-    return playerCtrl->readMenuInput();
 }
 
 void Game::applyCellStatuses(Robot& robot, const Point& position) {

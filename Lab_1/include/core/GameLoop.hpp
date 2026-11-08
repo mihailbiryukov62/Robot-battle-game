@@ -2,8 +2,8 @@
 #include "Field.hpp"
 #include "Robot.hpp"
 #include "Factory.hpp"
-#include "PlayerController.hpp"
-#include "RandomController.hpp"
+#include "Controllers/PlayerController.hpp"
+#include "Controllers/RandomController.hpp"
 #include "CLIRenderer.hpp"
 #include "InputHandler.hpp"
 #include "RandomGenerator.hpp"
@@ -14,6 +14,7 @@ class Game {
 private:
     Field field;
     CLIRenderer renderer;
+    InputHandler inputHandler;
     std::string lastMessage;
     bool gameRunning;
 
@@ -28,7 +29,6 @@ private:
     void spawnRobotsFromFactory();
 
     void robotTurn(Robot& robot);
-    void executeCommand(const Command& command, Robot& robot);
     bool handleMove(Robot& robot, Direction direction);
 
     void checkGameEnd();
@@ -39,8 +39,7 @@ private:
 
     void addingAbilities();
     void processAbilityChoises(Robot* player);
-    Command readMenuInput(const Robot* player);
-
+    //Command readMenuInput(const Robot* player);
     void applyCellStatuses(Robot& robot, const Point& position);
 
 public:

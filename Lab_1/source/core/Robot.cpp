@@ -3,6 +3,8 @@
 #include "core/AOE_Hit.hpp"
 #include "core/LongHit.hpp"
 #include "core/Teleportation.hpp"
+#include "core/InputHandler.hpp"
+#include <vector>
 #include <stdexcept>
 #include <string>
 
@@ -188,14 +190,14 @@ const Controller* Robot::getController() const {
     return controller.get();
 }
 
-Command Robot::makeTurn(const Field& field) {
+Command Robot::makeTurn(const Field& field, InputHandler& input) {
     if (!controller) {
         throw std::runtime_error("Robot has not controller");
     }
     if (!is_alive) {
         return Command{Action::Wait, Direction::Stop};
     }
-    return controller->getCommand(*this, field);
+    return controller->getCommand(*this, field, input);
 }
 
 void Robot::addAbility(Abilities ability) {

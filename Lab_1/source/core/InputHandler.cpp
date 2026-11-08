@@ -54,6 +54,8 @@ Command InputHandler::charToCommand(char c) const {
             return Command{Action::Wait, Direction::Stop};
         case 'q': case 'Q':
             return Command{Action::Exit, Direction::Stop};
+        case 'r': case 'R':
+            return Command{Action::CycleRenderMode, Direction::Stop};
         case '1':
             return Command{Action::UseAbility, Direction::Stop, Abilities::AOE_Hit};
         case '2':

@@ -8,6 +8,7 @@ enum class Action {
     UseAbility,
     CursorMove,
     ComfirmTarget,
+    CycleRenderMode,
     Exit
 };
 

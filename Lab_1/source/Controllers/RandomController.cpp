@@ -1,10 +1,13 @@
-#include "core/RandomController.hpp"
+#include "Controllers/RandomController.hpp"
+#include "core/RandomGenerator.hpp"
+#include "core/Robot.hpp"
+#include "core/Field.hpp"
 
 constexpr int TELEPORT_RANGE = 5;
 
 RandomController::RandomController() {}
 
-Command RandomController::getCommand(const Robot& robot, const Field& field) {
+Command RandomController::getCommand(const Robot& robot, const Field& field, InputHandler&) {
     int chance = RandomGenerator::getInstance().getInt(0, 99);
 
     if (chance < 15) { 

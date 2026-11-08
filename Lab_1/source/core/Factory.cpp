@@ -1,5 +1,7 @@
 #include "core/Factory.hpp"
-#include "core/RandomController.hpp"
+#include "core/Robot.hpp"
+#include "core/Field.hpp"
+#include "Controllers/RandomController.hpp"
 
 Factory::Factory(const Point& position, int cooldown, int spawnsPerUpgrade) :
     topLeftPosition(position),

@@ -1,10 +1,18 @@
 #pragma once
 #include "Field.hpp"
 
+enum class RenderMode {
+    Normal,
+    HighlightEnemies,
+    HighlightImpassable,
+    HighlightStatusCells
+};
+
 class CLIRenderer {
 private:
     Field& thisField;
     const std::string& gameMessage;
+    RenderMode currentMode;
 
     void clearScreen();
     void drawCell(size_t y, size_t x);
@@ -22,4 +30,7 @@ public:
     void render();
     void drawAbilityMenu(const Robot* robot);
     void drawMessage() const;
+
+    void cycleRenderMode();
+    RenderMode getRenderMode() const;
 };

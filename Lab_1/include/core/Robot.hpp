@@ -2,14 +2,17 @@
 #include "RankConfig.hpp"
 #include "Faction.hpp"
 #include "Command.hpp"
-#include "Controller.hpp"
+#include "Controllers/Controller.hpp"
 #include "Point.hpp"
+#include <vector>
 #include <memory>
 #include <map>
 #include "Ability.hpp"
 #include "Statuses/Status.hpp"
+#include "Items/Item.hpp"
 
 class Field;
+class InputHandler;
 
 class Robot {
 private:
@@ -34,6 +37,7 @@ private:
     bool abilityChoise;
 
     std::vector<std::unique_ptr<IStatus>> statuses;
+    std::vector<std::unique_ptr<IItem>> inventory;
 
     void rankUp();
     int countXPforNewRank();
@@ -81,7 +85,7 @@ public:
     void interactWith(Robot& otherRobot);
     void setController(std::unique_ptr<Controller> newController);
     const Controller* getController() const;
-    Command makeTurn(const Field& field);
+    Command makeTurn(const Field& field, InputHandler& input);
 
     void addAbility(Abilities ability);
     void useAbility(Abilities ability);
@@ -105,4 +109,8 @@ public:
     const std::vector<std::unique_ptr<IStatus>>& getStatuses() const;
     void onAbilityAttempt();
     int applyStatusesToDamage(int damage);
+
+    void addItem(std::unique_ptr<IItem> item);
+    const std::vector<std::unique_ptr<IItem>>& getInventory() const;
+    bool useItemByType(ItemType type);
 };
