@@ -42,12 +42,19 @@ int Robot::getRequiredXP() const { return requiredXP; }
 int Robot::getRewardXP() const { return rewardXP; }
 int Robot::getMaxHP() const { return maxHP; }
 int Robot::getCurrentHP() const { return currentHP; }
-int Robot::getAttackPower() const { return attackPower; }
 int Robot::getMaxEnergy() const { return maxEnergy; }
 int Robot::getCurrentEnergy() const { return currentEnergy; }
 bool Robot::isAlive() const { return is_alive; }
 int Robot::getCurrentSpeed() const { return currentSpeed; }
 int Robot::getMaxSpeed() const { return maxSpeed; }
+
+int Robot::getAttackPower() const {
+    int result = attackPower;
+    for (const auto& s : statuses) {
+        result = s->modifyAttackPower(result);
+    }
+    return result;
+}
 
 int Robot::countXPforNewRank() {
     return currentXP - requiredXP;
@@ -172,9 +179,9 @@ bool Robot::isTeammateOf(const Robot& other) const {
 
 void Robot::interactWith(Robot& other) {
     if (isTeammateOf(other)) {
-        other.heal(attackPower);
+        other.heal(getAttackPower());
     } else if (isEnemyOf(other)) {
-        other.takeDamage(attackPower);
+        other.takeDamage(getAttackPower());
         other.removeExpiredStatuses();
         if (!other.isAlive()) {
             gainXP(other.getRewardXP());
@@ -333,4 +340,24 @@ int Robot::applyStatusesToDamage(int damage) {
 
 const std::vector<std::unique_ptr<IStatus>>& Robot::getStatuses() const {
     return statuses;
+}
+
+void Robot::addItem(std::unique_ptr<IItem> item) {
+    if (!item) return;
+    inventory.push_back(std::move(item));
+}
+
+const std::vector<std::unique_ptr<IItem>>& Robot::getInventory() const {
+    return inventory;
+}
+
+std::unique_ptr<IItem> Robot::takeItem(ItemType type) {
+    for (auto it = inventory.begin(); it != inventory.end(); ++it) {
+        if ((*it)->getType() == type) {
+            auto item = std::move(*it);
+            inventory.erase(it);
+            return item;
+        }
+    }
+    return nullptr;
 }

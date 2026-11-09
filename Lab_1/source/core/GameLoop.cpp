@@ -1,6 +1,8 @@
 #include "core/GameLoop.hpp"
 #include "core/RandomGenerator.hpp"
 #include "Statuses/StatusCreator.hpp"
+#include "Items/ItemCreator.hpp"
+#include "Statuses/ItemDrop.hpp"
 #include <iostream>
 #include <thread>
 #include <cmath>
@@ -115,8 +117,21 @@ void Game::robotTurn(Robot& robot) {
                     applyCellStatuses(robot, robot.getPosition());
                 }
             }
-        } 
-        else {
+        } else if (command.type == Action::UseItem) {
+            if (robot.getFaction() == Faction::Player) {
+            auto item = robot.takeItem(command.item);
+            if (item) {
+                std::string name = item->getName();
+                item->apply(robot);
+                setMessage("Использован: " + name);
+            } else {
+                setMessage("Нет такого предмета в инвентаре");
+            }
+        }
+        updatePlayerVision();
+        renderer.render();
+        continue;
+        } else {
             break;
         }
 
@@ -340,15 +355,29 @@ void Game::applyCellStatuses(Robot& robot, const Point& position) {
     if (!cell.hasStatuses()) return;
 
     const auto& types = cell.getStatusTypes();
-    int index = RandomGenerator::getInstance().getInt(0, types.size() - 1);
+    int index = RandomGenerator::getInstance().getInt(0, static_cast<int>(types.size()) - 1);
     StatusType chosen = types[index];
 
-    auto status = createDefaultStatus(chosen);
-    if (status) robot.addStatus(std::move(status));
+    if (chosen == StatusType::ItemDrop && robot.getFaction() != Faction::Player) {
+        return;
+    }
 
+    std::unique_ptr<IStatus> status;
+
+    if (chosen == StatusType::ItemDrop) {
+        auto item = itemCreator.createItem(itemCreator.randomItemType());
+        status = std::make_unique<ItemDrop>(std::move(item));
+    } else {
+        status = statusCreator.createStatus(chosen);
+    }
+
+    if (!status) return;
+
+    std::string name = status->getName();
+    robot.addStatus(std::move(status));
     cell.removeStatusTypeAt(index);
 
     if (robot.getFaction() == Faction::Player) {
-        setMessage("Вы получили статус: " + statusName(chosen));
+        setMessage("Вы получили статус: " + name);
     }
 }

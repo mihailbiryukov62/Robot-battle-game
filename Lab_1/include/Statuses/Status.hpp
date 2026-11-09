@@ -21,6 +21,7 @@ public:
     virtual void onMoveAttempt(Robot& target) {}
     virtual void onAbilityAttempt(Robot& target) {}
     virtual int modifyIncomingDamage(int damage) { return damage; }
+    virtual int modifyAttackPower(int base) const { return base; }
 
     virtual bool isExpired() const = 0;
 };

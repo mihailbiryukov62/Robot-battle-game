@@ -7,6 +7,8 @@
 #include "CLIRenderer.hpp"
 #include "InputHandler.hpp"
 #include "RandomGenerator.hpp"
+#include "Items/ItemCreator.hpp"
+#include "Statuses/StatusCreator.hpp"
 #include <vector>
 #include <string>
 
@@ -15,6 +17,8 @@ private:
     Field field;
     CLIRenderer renderer;
     InputHandler inputHandler;
+    ItemCreator itemCreator;
+    StatusCreator statusCreator;
     std::string lastMessage;
     bool gameRunning;
 

@@ -2,5 +2,8 @@
 #include "Item.hpp"
 #include <memory>
 
-std::unique_ptr<IItem> createItem(ItemType type);
-std::string itemName(ItemType type);
+class ItemCreator {
+public:
+    std::unique_ptr<IItem> createItem(ItemType type) const;
+    ItemType randomItemType() const;
+};

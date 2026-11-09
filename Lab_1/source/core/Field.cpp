@@ -283,14 +283,16 @@ void Field::generateStatuses() {
             Cell& cell = grid[y][x];
             if (!cell.isPassable()) continue;
 
+            if (rndg.getInt(0, 99) < 2) {
+                cell.addStatusType(StatusType::ItemDrop);
+                continue;
+            }
+
             int roll = rndg.getInt(0, 99);
-            int count = 0;
-            if (roll < 3) count = 2;
-            else if (roll < 18) count = 1;
+            int count = (roll < 3) ? 2 : (roll < 18) ? 1 : 0;
 
             for (int i = 0; i < count; ++i) {
-                StatusType t = static_cast<StatusType>(
-                    rndg.getInt(
+                StatusType t = static_cast<StatusType>(rndg.getInt(
                     static_cast<int>(StatusType::Slowdown),
                     static_cast<int>(StatusType::Shield)));
                 cell.addStatusType(t);

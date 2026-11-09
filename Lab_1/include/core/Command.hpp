@@ -1,5 +1,6 @@
 #pragma once
 #include "AbilityTarget.hpp"
+#include "Items/Item.hpp"
 #include "Point.hpp"
 
 enum class Action {
@@ -9,6 +10,7 @@ enum class Action {
     CursorMove,
     ComfirmTarget,
     CycleRenderMode,
+    UseItem,
     Exit
 };
 
@@ -25,4 +27,5 @@ struct Command {
     Direction direction;
     Abilities ability = Abilities::None;
     Point target = Point{-1, -1};
+    ItemType item = ItemType::None;
 };

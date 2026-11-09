@@ -22,6 +22,7 @@ private:
     void drawPlayerInfo();
     void drawPlayerAbilities();
     void drawPlayerStatuses();
+    void drawPlayerInventory();
 
     char getRobotSymbol(const Robot* robot) const;
     std::string getRobotColor(const Robot* robot) const;

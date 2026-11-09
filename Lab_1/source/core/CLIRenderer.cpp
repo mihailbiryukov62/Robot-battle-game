@@ -1,6 +1,8 @@
 #include "core/CLIRenderer.hpp"
 #include "Controllers/Controller.hpp"
 #include "Controllers/PlayerController.hpp"
+#include "Items/ItemCreator.hpp"
+#include <map>
 #include <iostream>
 
 constexpr char PLAYER_SYMBOL = '@';
@@ -61,6 +63,8 @@ void CLIRenderer::render() {
     drawPlayerInfo();
     std::cout << "\n";
     drawPlayerStatuses();
+    std::cout << "\n";
+    drawPlayerInventory();
     std::cout << "\n";
     drawPlayerAbilities();
     std::cout << "\n";
@@ -291,5 +295,21 @@ void CLIRenderer::cycleRenderMode() {
         case RenderMode::HighlightStatusCells:
             currentMode = RenderMode::Normal;
             break;
+    }
+}
+
+void CLIRenderer::drawPlayerInventory() {
+    const Robot* player = thisField.getPlayer();
+    if (!player) return;
+
+    const auto& inv = player->getInventory();
+    if (inv.empty()) {
+        std::cout << "Инвентарь: пуст\n";
+        return;
+    }
+
+    std::cout << "Инвентарь:\n";
+    for (const auto& item : inv) {
+        std::cout << "  (" << item->getHotkey() << ") " << item->getName() << "\n";
     }
 }

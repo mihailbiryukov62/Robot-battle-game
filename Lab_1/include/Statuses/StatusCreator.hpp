@@ -2,5 +2,7 @@
 #include "Status.hpp"
 #include <memory>
 
-std::unique_ptr<IStatus> createDefaultStatus(StatusType type);
-std::string statusName(StatusType type);
+class StatusCreator {
+public:
+    std::unique_ptr<IStatus> createStatus(StatusType type) const;
+};

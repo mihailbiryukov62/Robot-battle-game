@@ -64,6 +64,12 @@ Command InputHandler::charToCommand(char c) const {
             return Command{Action::UseAbility, Direction::Stop, Abilities::Heal};
         case '4':
             return Command{Action::UseAbility, Direction::Stop, Abilities::Teleportation};
+        case '5':
+            return Command{Action::UseItem, Direction::Stop, Abilities::None, {-1, -1}, ItemType::HealthPotion};
+        case '6':
+            return Command{Action::UseItem, Direction::Stop, Abilities::None, {-1, -1}, ItemType::EnergyPotion};
+        case '7':
+            return Command{Action::UseItem, Direction::Stop, Abilities::None, {-1, -1}, ItemType::AttackBoost};
         case '\n':
             return Command{Action::ComfirmTarget, Direction::Stop};
         default:

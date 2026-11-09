@@ -112,5 +112,5 @@ public:
 
     void addItem(std::unique_ptr<IItem> item);
     const std::vector<std::unique_ptr<IItem>>& getInventory() const;
-    bool useItemByType(ItemType type);
+    std::unique_ptr<IItem> takeItem(ItemType type);
 };
