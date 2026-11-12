@@ -2,7 +2,9 @@
 #include "core/Robot.hpp"
 #include <format>
 
-constexpr int BURN_DAMAGE = 1;
+namespace {
+    constexpr int BURN_DAMAGE = 1;
+}
 
 Burning::Burning(int turns) : turns(turns), damage(BURN_DAMAGE) {}
 

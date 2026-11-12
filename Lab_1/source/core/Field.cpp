@@ -2,11 +2,12 @@
 #include <stdexcept>
 #include <random>
 #include <queue>
-#include <cmath>
 #include <algorithm>
 
-constexpr int MIN_FIELD_SIZE = 20;
-constexpr int MAX_FIELD_SIZE = 50;
+namespace {
+    constexpr int MIN_FIELD_SIZE = 20;
+    constexpr int MAX_FIELD_SIZE = 50;
+}
 
 Field::Field(size_t width, size_t height) {
     if (width < MIN_FIELD_SIZE || width > MAX_FIELD_SIZE || height < MIN_FIELD_SIZE ||
@@ -283,7 +284,7 @@ void Field::generateStatuses() {
             Cell& cell = grid[y][x];
             if (!cell.isPassable()) continue;
 
-            if (rndg.getInt(0, 99) < 2) {
+            if (rndg.getInt(0, 99) < 15) {
                 cell.addStatusType(StatusType::ItemDrop);
                 continue;
             }

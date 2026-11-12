@@ -4,8 +4,10 @@
 #include "Statuses/Shield.hpp"
 #include <format>
 
-constexpr int ENERGY_RATE = 5;
-constexpr int BASE_HEAL = 3;
+namespace {
+    constexpr int ENERGY_RATE = 5;
+    constexpr int BASE_HEAL = 3;
+}
 
 Heal::Heal() : HP(BASE_HEAL) { level = 1; }
 

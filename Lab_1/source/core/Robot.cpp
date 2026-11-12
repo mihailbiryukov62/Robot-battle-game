@@ -8,8 +8,10 @@
 #include <stdexcept>
 #include <string>
 
-constexpr int INTERACT_ENERGY_COST = 3;
-constexpr int MOVE_ENERGY_COST = 1;
+namespace {
+    constexpr int INTERACT_ENERGY_COST = 3;
+    constexpr int MOVE_ENERGY_COST = 1;
+}
 
 int Robot::nextID = 0;
 

@@ -5,13 +5,14 @@
 #include "Statuses/ItemDrop.hpp"
 #include <iostream>
 #include <thread>
-#include <cmath>
 #include <random>
 
-constexpr int RESTORING_ENERGY = 2;
-constexpr int MIN_DISTANCE_BETWEEN_ROBOTS = 5;
-constexpr int VISION_RADIUS = 5;
-constexpr int INTERACT_ENERGY_COST = 3;
+namespace {
+    constexpr int RESTORING_ENERGY = 2;
+    constexpr int MIN_DISTANCE_BETWEEN_ROBOTS = 5;
+    constexpr int VISION_RADIUS = 5;
+    constexpr int INTERACT_ENERGY_COST = 3;
+}
 
 Game::Game() :
     field(20, 20),

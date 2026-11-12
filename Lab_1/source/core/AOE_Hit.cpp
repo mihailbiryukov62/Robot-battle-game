@@ -4,9 +4,11 @@
 #include "Statuses/Overload.hpp"
 #include <format>
 
-constexpr int BASE_RANGE = 1;
-constexpr int ENERGY_RATE = 3;
-constexpr int DAMAGE = 2;
+namespace {
+    constexpr int BASE_RANGE = 1;
+    constexpr int ENERGY_RATE = 3;
+    constexpr int DAMAGE = 2;
+}
 
 AOE_Hit::AOE_Hit() : range(BASE_RANGE) { level = 1; }
 

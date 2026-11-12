@@ -31,8 +31,8 @@ const std::string IMPASSABLE_CELL_COLOR = "\033[33m";
 const std::string FOG_COLOR = "\033[90m";
 const std::string EXPLORED_DIM_COLOR = "\033[2m\033[90m";
 
-const std::string STATUS_CELL_COLOR = "\033[38;2;255;102;0m";
-const std::string STATUSES_CELL_COLOR = "\033[38;2;244;164;96m";
+const std::string STATUS_CELL_COLOR = "\033[38;2;244;164;96m";
+const std::string STATUSES_CELL_COLOR = "\033[38;2;255;102;0m";
 
 const std::string ENEMY_HIGHLIGHT_COLOR = "\033[1;97;41m";
 const std::string IMPASSABLE_HIGHLIGHT_COLOR = "\033[1;30;103m";
@@ -153,7 +153,7 @@ void CLIRenderer::drawCell(size_t y, size_t x) {
             if (currentMode == RenderMode::HighlightStatusCells) {
                 color = STATUS_CELL_HIGHLIGHT_COLOR;
             }
-            drawColoredSymbol(color, '*');
+            drawColoredSymbol(color, cell.getMovementCost() + '0');
             return;
         }
 
@@ -170,16 +170,26 @@ void CLIRenderer::drawCell(size_t y, size_t x) {
 }
 
 void CLIRenderer::drawLegend() {
-    drawColoredSymbol(PLAYER_COLOR, PLAYER_SYMBOL);
-    std::cout << "- Игрок\n";
-    drawColoredSymbol(ENEMY_COLOR, ENEMY_SYMBOL);
-    std::cout << "- Противник\n";
+    drawColoredSymbol(PLAYER_COLOR,   PLAYER_SYMBOL);
+    std::cout << "- Игрок   ";
+    drawColoredSymbol(ENEMY_COLOR,    ENEMY_SYMBOL);
+    std::cout << "- Противник   ";
     drawColoredSymbol(TEAMMATE_COLOR, TEAMMATE_SYMBOL);
-    std::cout << "- Союзник\n";
+    std::cout << "- Союзник   ";
+    drawColoredSymbol(FACTORY_COLOR,  FACTORY_SYMBOL);
+    std::cout << "- Завод\n";
+
     drawColoredSymbol(PASSABLE_CELL_COLOR, PASSABLE_CELL_SYMBOL);
-    std::cout << "- Проходимая клетка\n";
+    std::cout << "- Проходимая (цифра — цена хода)   ";
     drawColoredSymbol(IMPASSABLE_CELL_COLOR, IMPASSABLE_CELL_SYMBOL);
-    std::cout << "- Непроходимая клетка\n";
+    std::cout << "- Непроходимая\n";
+
+    drawColoredSymbol(STATUS_CELL_COLOR, '*');
+    std::cout << "- Клетка с 1 статусом   ";
+    drawColoredSymbol(STATUSES_CELL_COLOR, '*');
+    std::cout << "- Клетка с 2 статусами   ";
+    drawColoredSymbol(CURSOR_COLOR, 'X');
+    std::cout << "- Курсор прицеливания\n";
 }
 
 void CLIRenderer::drawHelp() {

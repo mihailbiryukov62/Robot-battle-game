@@ -3,8 +3,10 @@
 #include "core/Robot.hpp"
 #include <format>
 
-constexpr int BASE_ENERGY_RATE = 5;
-constexpr int RANGE = 5;
+namespace {
+    constexpr int BASE_ENERGY_RATE = 5;
+    constexpr int RANGE = 5;
+}
 
 Teleportation::Teleportation() : energyRate(BASE_ENERGY_RATE) { level = 1; }
 

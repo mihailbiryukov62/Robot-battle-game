@@ -4,10 +4,12 @@
 #include "Statuses/Burning.hpp"
 #include <format>
 
-constexpr int RANGE = 3;
-constexpr int ENERGY_RATE = 4;
-constexpr int DAMAGE = 3;
-constexpr int BURNING_TURNS = 2;
+namespace {
+    constexpr int RANGE = 3;
+    constexpr int ENERGY_RATE = 4;
+    constexpr int DAMAGE = 3;
+    constexpr int BURNING_TURNS = 2;
+}
 
 LongHit::LongHit() : damage(DAMAGE) { level = 1; }
 
