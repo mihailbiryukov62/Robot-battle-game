@@ -31,9 +31,17 @@ void Game::run() {
         addingAbilities();
 
         for (Robot* robot : field.getAllRobots()) {
-            if (!robot->isAlive()) continue;
-            robotTurn(*robot);
             if (!gameRunning) break;
+            if (!robot->isAlive()) continue;
+
+            robotTurn(*robot);
+
+            if (!gameRunning) break;
+
+            if (playerIsDead()) {
+                checkGameEnd();
+                break;
+            }
         }
 
         field.clearRemovedRobots();
@@ -42,9 +50,12 @@ void Game::run() {
 
         spawnRobotsFromFactory();
         restroreEnergyAndSpeed();
+
+        checkGameEnd();
+        if (!gameRunning) break;
+
         updatePlayerVision();
         renderer.render();
-        checkGameEnd();
     }
 }
 
@@ -56,6 +67,7 @@ void Game::robotTurn(Robot& robot) {
     if (!robot.isAlive()) {
         robot.tickStatusesEnd();
         robot.removeExpiredStatuses();
+        field.removeRobot(&robot);
         return;
     }
 
@@ -142,6 +154,7 @@ void Game::robotTurn(Robot& robot) {
         }
 
         attempt++;
+        if (playerIsDead()) break;
         updatePlayerVision();
         renderer.render();
 
@@ -180,7 +193,7 @@ bool Game::handleMove(Robot& robot, Direction direction) {
             targetPos = Point{currentPos.x - 1, currentPos.y};
             break;
         case Direction::Stop:
-            break;
+            return false;
         default:
             return false;
     }

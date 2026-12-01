@@ -214,7 +214,8 @@ void CLIRenderer::drawHelp() {
 void CLIRenderer::drawPlayerInfo() {
     const Robot* player = thisField.getPlayer();
     if (!player) {
-        throw std::runtime_error("Player robot not found in the field");
+        //возможно стоит дополнительно обработать этот момент и продумать вывод получше
+        return;
     }
     std::cout << "Игрок HP:  " << player->getCurrentHP() << "|" << player->getMaxHP() <<
     " Energy: " << player->getCurrentEnergy() << "|" << player->getMaxEnergy() <<
@@ -225,7 +226,7 @@ void CLIRenderer::drawPlayerInfo() {
 void CLIRenderer::drawPlayerAbilities() {
     const Robot* player = thisField.getPlayer();
     if (!player) return;
-    
+
     std::cout << "Изученные способности:\n";
 
     std::vector<Abilities> abilities = player->getAbilities();
