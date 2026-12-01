@@ -82,22 +82,27 @@ const std::vector<Robot*> Field::getAllRobots() const {
 }
 
 bool Field::addRobot(std::unique_ptr<Robot> newRobot) {
+    if (newRobot == nullptr) return false;
+
     Point position = newRobot->getPosition();
-    grid[position.y][position.x].setRobot(newRobot.get());
+    if (!isPassable(position)) return false;
+
     robots.push_back(std::move(newRobot));
+    grid[position.y][position.x].setRobot(robots.back().get());
     return true;
 }
 
 bool Field::moveRobot(Robot* robot, const Point& to) {
-    if (!robot->isAlive()) {
-        return false;
-    }
+    if (robot == nullptr) return false;
 
-    if (!insideField(to) || !isPassable(to)) {
-        return false;
-    }
+    const auto movingRobot = std::find_if(robots.begin(), robots.end(),
+        [robot](const auto& entry) { return entry.get() == robot; }
+    );
+    if (movingRobot == robots.end() || !robot->isAlive()) return false;
 
-    Point from = robot->getPosition();
+    const Point from = robot->getPosition();
+    if (getRobotAtPoint(from) != robot || !isPassable(to)) return false;
+
     grid[from.y][from.x].clearRobot();
     robot->setPosition(to);
     grid[to.y][to.x].setRobot(robot);
@@ -107,24 +112,33 @@ bool Field::moveRobot(Robot* robot, const Point& to) {
 void Field::removeRobot(Robot* robot) {
     if (!robot) return;
 
-    Point position = robot->getPosition();
-    grid[position.y][position.x].clearRobot();
+    const auto owner = std::find_if(robots.begin(), robots.end(),
+    [robot](const auto& entry) { return entry.get() == robot; }
+    );
 
-    for (auto iter = robots.begin(); iter != robots.end(); ++iter) {
-        if (iter->get() == robot) {
-            robots.erase(iter);
-            break;
-        }
+    if (owner == robots.end()) return;
+    const Point position = robot->getPosition();
+
+    removedRobots.push_back(std::move(*owner));
+    robots.erase(owner);
+
+    if (getRobotAtPoint(position) == robot) {
+        grid[position.y][position.x].clearRobot();
     }
+}
+
+void Field::clearRemovedRobots() {
+    removedRobots.clear();
 }
 
 Robot* Field::getPlayer() const {
     for (const auto& robot : robots) {
-        if (robot->getFaction() == Faction::Player) {
+        if (robot->getFaction() == Faction::Player) { 
             return robot.get();
         }
     }
-    throw std::runtime_error("Player robot not found on the field");
+
+    return nullptr;
 }
 
 bool Field::canRobotReach(int currentSpeed, const Point& targetPosition) {
@@ -336,31 +350,35 @@ Point Field::findFactoryPlacement() const {
         return {-1, -1};
     }
     
-
-    //сюда добавить синглтон
-    std::random_device rd;
-    std::mt19937 gen(rd());
-    std::uniform_int_distribution<> dist(0, potencialPoints.size() - 1);
-    return potencialPoints[dist(gen)];
+    const int lastIndex = static_cast<int>(potencialPoints.size()) - 1;
+    const int index = RandomGenerator::getInstance().getInt(0, lastIndex);
+    return potencialPoints[index];
 }
 
 bool Field::addFactory(std::unique_ptr<Factory> factory) {
-    for (const Point& point : factory->getOccupiedPoints()) {
+    if (!factory) return false;
+
+    const auto occupiedPoints = factory->getOccupiedPoints();
+
+    for (const Point& point : occupiedPoints) {
         if (!isPassable(point)) return false;
     }
 
-    Factory* tmpFactory = factory.get();
-    for (const Point& point : factory->getOccupiedPoints()) {
-        grid[point.y][point.x].setFactory(tmpFactory);
-    }
-    
     factories.push_back(std::move(factory));
+    Factory* placedFactory = factories.back().get();
+
+    for (const Point& point : occupiedPoints) {
+        grid[point.y][point.x].setFactory(placedFactory);
+    }
+
     return true;
 }
 
 
 Factory* Field::getFactory() const {
-    return factories[0].get();
+    if (factories.empty()) return nullptr;
+
+    return factories.front().get();
 }
 
 Factory* Field::getFactoryAt(const Point& point) const {
@@ -380,11 +398,9 @@ Point Field::findSpawnPointForFactory(const Factory& factory) const {
         return {-1, -1};
     }
 
-    //сюда также добавить синглтон
-    std::random_device rd;
-    std::mt19937 gen(rd());
-    std::uniform_int_distribution<> dist(0, passablePoints.size() - 1);
-    return passablePoints[dist(gen)];
+    const int lastIndex = static_cast<int>(passablePoints.size()) - 1;
+    const int index = RandomGenerator::getInstance().getInt(0, lastIndex);
+    return passablePoints[index];
 }
 
 void Field::updateVisibility(const Point& playerPosition, int radius) {

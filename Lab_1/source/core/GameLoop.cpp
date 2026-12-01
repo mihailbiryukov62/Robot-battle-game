@@ -3,6 +3,7 @@
 #include "Statuses/StatusCreator.hpp"
 #include "Items/ItemCreator.hpp"
 #include "Statuses/ItemDrop.hpp"
+#include "core/Spawner.hpp"
 #include <iostream>
 #include <thread>
 #include <random>
@@ -19,7 +20,7 @@ Game::Game() :
     renderer(field, lastMessage),
     gameRunning(true)
 {
-    placeEntities();    
+    Spawner::populate(field, LevelConfig{});
 }
 
 void Game::run() {
@@ -34,6 +35,10 @@ void Game::run() {
             robotTurn(*robot);
             if (!gameRunning) break;
         }
+
+        field.clearRemovedRobots();
+
+        if (!gameRunning) break;
 
         spawnRobotsFromFactory();
         restroreEnergyAndSpeed();
@@ -199,16 +204,22 @@ bool Game::handleMove(Robot& robot, Direction direction) {
         return false;
     }
 
-    int cellCost = field.getCell(targetPos).getMovementCost();
-    if (!robot.spendSpeed(cellCost)) {
+    const int cellCost = field.getCell(targetPos).getMovementCost();
+
+    if (robot.getCurrentSpeed() < cellCost) {
         if (robot.getFaction() == Faction::Player) {
-            setMessage("Недостаточно скорости: нужно: " + 
-                       std::to_string(cellCost) + ", осталось: " + 
-                       std::to_string(robot.getCurrentSpeed()));
+            setMessage("Недостаточно скорости: нужно: " +
+                    std::to_string(cellCost) + ", осталось: " +
+                    std::to_string(robot.getCurrentSpeed()));
         }
         return false;
     }
-    field.moveRobot(&robot, targetPos);
+
+    if (!field.moveRobot(&robot, targetPos)) {
+        return false;
+    }
+
+    robot.spendSpeed(cellCost);
     applyCellStatuses(robot, targetPos);
     return true;
 }
@@ -218,34 +229,6 @@ void Game::restroreEnergyAndSpeed() {
         robot->restoreEnergy(RESTORING_ENERGY);
         robot->restoreSpeed();
     }
-}
-
-void Game::placeEntities() {
-    Point factoryPos = field.findFactoryPlacement();
-    if (factoryPos != Point{-1, -1}) {
-        auto factory = std::make_unique<Factory>(factoryPos, 15);
-        field.addFactory(std::move(factory));
-    }
-
-    Point playerStartPosition = field.findRobotPlacement();
-    auto player = std::make_unique<Robot>(Faction::Player, playerStartPosition, Rank::Scrapper);
-    player->setController(std::make_unique<PlayerController>());
-    field.addRobot(std::move(player));
-
-    Point firstEnemyStartPosition = field.findRobotPlacement();
-    auto fEnemy = std::make_unique<Robot>(Faction::Enemy, firstEnemyStartPosition, Rank::Scrapper);
-    fEnemy->setController(std::make_unique<RandomController>());
-    field.addRobot(std::move(fEnemy));
-
-    Point secondEnemyStartPosition = field.findRobotPlacement();
-    auto sEnemy = std::make_unique<Robot>(Faction::Enemy, secondEnemyStartPosition, Rank::Scrapper);
-    sEnemy->setController(std::make_unique<RandomController>());
-    field.addRobot(std::move(sEnemy));
-
-    Point teammateStartPosition = field.findRobotPlacement();
-    auto teammate = std::make_unique<Robot>(Faction::Teammate, teammateStartPosition, Rank::Scrapper);
-    teammate->setController(std::make_unique<RandomController>());
-    field.addRobot(std::move(teammate));
 }
 
 void Game::spawnRobotsFromFactory() {
@@ -279,15 +262,8 @@ void Game::clearMessage() {
 }
 
 bool Game::playerIsDead() const {
-    auto robots = field.getAllRobots();
-    Robot* player = nullptr;
-    for (const auto& robot : robots) {
-        if (robot->getFaction() == Faction::Player) {
-            player = robot;
-            break;
-        }
-    }
-    return player && !player->isAlive();
+    const Robot* player = field.getPlayer();
+    return player == nullptr || !player->isAlive();
 }
 
 bool Game::allEnemiesIsDead() const {

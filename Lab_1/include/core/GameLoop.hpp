@@ -28,8 +28,6 @@ private:
 
     void updatePlayerVision();
 
-    void placeEntities();
-
     void spawnRobotsFromFactory();
 
     void robotTurn(Robot& robot);

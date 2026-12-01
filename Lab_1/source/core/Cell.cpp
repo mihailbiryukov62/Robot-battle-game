@@ -57,9 +57,6 @@ bool Cell::hasFactory() const {
 }
 
 bool Cell::isOccupied() const {
-    
-    //if (robot != nullptr && factory != nullptr) {}
-    //Можно обработать этот ошибочный случай
 
    return robot != nullptr || factory != nullptr;
 }

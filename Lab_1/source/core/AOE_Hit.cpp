@@ -57,8 +57,9 @@ void AOE_Hit::useAbility(Robot& self, Field& field) {
             if (other->isAlive()) {
                 other->addStatus(std::make_unique<Overload>());
             } else {
+                const auto reward = other->getRewardXP();
                 field.removeRobot(other);
-                self.gainXP(other->getRewardXP());
+                self.gainXP(reward);
             }
         }
     }

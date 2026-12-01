@@ -322,7 +322,7 @@ void Robot::tickStatusesEnd() {
 }
 
 void Robot::removeExpiredStatuses() {
-    std::erase_if(statuses, [](const auto& s) { 
+    std::erase_if(statuses, [](const auto& s) {
         return s->isExpired();
     });
 }

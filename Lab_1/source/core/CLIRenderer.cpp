@@ -224,10 +224,8 @@ void CLIRenderer::drawPlayerInfo() {
 
 void CLIRenderer::drawPlayerAbilities() {
     const Robot* player = thisField.getPlayer();
-    if (!player) {
-        throw std::runtime_error("Player robot not found in the field");
-    }
-
+    if (!player) return;
+    
     std::cout << "Изученные способности:\n";
 
     std::vector<Abilities> abilities = player->getAbilities();

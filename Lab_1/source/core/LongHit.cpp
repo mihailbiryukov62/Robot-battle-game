@@ -53,7 +53,8 @@ void LongHit::useAbility(Robot& self, Field& field, const Point& point) {
     if (other->isAlive()) {
         other->addStatus(std::make_unique<Burning>(BURNING_TURNS));
     } else {
+        const auto reward = other->getRewardXP();
         field.removeRobot(other);
-        self.gainXP(other->getRewardXP());
+        self.gainXP(reward);
     }
 }

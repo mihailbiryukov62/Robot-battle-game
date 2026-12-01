@@ -18,6 +18,7 @@ private:
     std::vector<std::vector<bool>> explored;
 
     std::vector<std::unique_ptr<Robot>> robots;
+    std::vector<std::unique_ptr<Robot>> removedRobots;
     std::vector<std::unique_ptr<Factory>> factories;
 
     void validatePoint(const Point& position) const;
@@ -45,6 +46,7 @@ public:
     bool addRobot(std::unique_ptr<Robot> newRobot);
     bool moveRobot(Robot* robot, const Point& to);
     void removeRobot(Robot* robot);
+    void clearRemovedRobots();
 
     Robot* getPlayer() const;
     bool canRobotReach(int currentSpeed, const Point& targetPosition);
