@@ -161,7 +161,7 @@ void CLIRenderer::drawCell(size_t y, size_t x) {
         return;
     }
 
-    Cell& cell = thisField.getCell(position);
+    const Cell& cell = thisField.getCell(position);
     if (cell.isPassable()) {
         drawColoredSymbol(EXPLORED_DIM_COLOR, EXPLORED_SYMBOL);
     } else {

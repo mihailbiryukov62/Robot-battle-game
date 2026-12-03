@@ -1,5 +1,5 @@
 #pragma once
-#include "Statuses/Status.hpp"
+#include "Statuses/StatusType.hpp"
 #include <vector>
 
 class Robot;

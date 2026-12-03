@@ -1,10 +1,11 @@
 #include "core/Cell.hpp"
-#include "core/RandomGenerator.hpp"
 #include <stdexcept>
 
-Cell::Cell(bool passable, int movementCost) {
-    this->is_passable = passable;
-    this->movementCost = movementCost;
+Cell::Cell(bool passable, int movementCost) : is_passable(passable), movementCost(movementCost)
+{
+    if (movementCost < 1) {
+        throw std::invalid_argument("Movement cost must be positive");
+    }
 }
 
 bool Cell::isPassable() const {

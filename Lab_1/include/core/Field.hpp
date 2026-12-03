@@ -36,7 +36,8 @@ public:
 
     size_t getWidth() const;
     size_t getHeight() const;
-    Cell& getCell(const Point& point);
+    const Cell& getCell(const Point& point);
+    void removeCellStatusAt(const Point& point, int index);
     bool isPassable(const Point& point) const;
     bool insideField(const Point& position) const; //перемещена из private, возможно стоит вернуть обратно
     std::vector<Point> findPassableCells();
@@ -49,7 +50,6 @@ public:
     void clearRemovedRobots();
 
     Robot* getPlayer() const;
-    bool canRobotReach(int currentSpeed, const Point& targetPosition);
     Point findRobotPlacement();
 
     bool addFactory(std::unique_ptr<Factory> factory);

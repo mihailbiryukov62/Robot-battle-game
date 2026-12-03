@@ -42,17 +42,21 @@ void Field::validatePoint(const Point& position) const {
     }
 }
 
-Cell& Field::getCell(const Point& point) {
+const Cell& Field::getCell(const Point& point) {
     validatePoint(point);
     return grid[point.y][point.x];
 }
 
+void Field::removeCellStatusAt(const Point& point, int index) {
+    validatePoint(point);
+    grid[point.y][point.x].removeStatusTypeAt(index);
+}
+
 bool Field::isPassable(const Point& point) const {
     if (!insideField(point)) return false;
-    if (!grid[point.y][point.x].isPassable()) return false;
-    if (grid[point.y][point.x].getRobot() != nullptr) return false;
-    if (grid[point.y][point.x].getFactory() != nullptr) return false;
-    return true;
+
+    const Cell& cell = grid[point.y][point.x];
+    return cell.isPassable() && !cell.isOccupied();
 }
 
 std::vector<Point> Field::findPassableCells() {
@@ -150,11 +154,6 @@ Robot* Field::getPlayer() const {
     }
 
     return nullptr;
-}
-
-bool Field::canRobotReach(int currentSpeed, const Point& targetPosition) {
-    const Cell cell = getCell(targetPosition);
-    return currentSpeed >= cell.getMovementCost();
 }
 
 Point Field::findRobotPlacement() {

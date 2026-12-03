@@ -341,7 +341,7 @@ void Game::processAbilityChoises(Robot* player) {
 }
 
 void Game::applyCellStatuses(Robot& robot, const Point& position) {
-    Cell& cell = field.getCell(position);
+    const Cell& cell = field.getCell(position);
     if (!cell.hasStatuses()) return;
 
     const auto& types = cell.getStatusTypes();
@@ -365,7 +365,7 @@ void Game::applyCellStatuses(Robot& robot, const Point& position) {
 
     std::string name = status->getName();
     robot.addStatus(std::move(status));
-    cell.removeStatusTypeAt(index);
+    field.removeCellStatusAt(position, index);
 
     if (robot.getFaction() == Faction::Player) {
         setMessage("Вы получили статус: " + name);
