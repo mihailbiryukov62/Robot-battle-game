@@ -73,23 +73,35 @@ Robot* Field::getRobotAtPoint(const Point& point) const {
     return grid[point.y][point.x].getRobot();
 }
 
-const std::vector<Robot*> Field::getAllRobots() const {
+std::vector<Robot*> Field::getAllRobots() const {
     std::vector<Robot*> result;
-    for (const auto& iter : robots) {
-        result.push_back(iter.get());
+    result.reserve(robots.size());
+
+    for (const auto& robot : robots) {
+        result.push_back(robot.get());
     }
     return result;
 }
 
 bool Field::addRobot(std::unique_ptr<Robot> newRobot) {
-    if (newRobot == nullptr) return false;
+    if (!newRobot || !newRobot->isAlive()) {
+        return false;
+    }
 
-    Point position = newRobot->getPosition();
-    if (!isPassable(position)) return false;
+    if (newRobot->getFaction() == Faction::Player && getPlayer() != nullptr) {
+        return false;
+    }
+
+    const Point position = newRobot->getPosition();
+
+    if (!isPassable(position)) {
+        return false;
+    }
 
     robots.push_back(std::move(newRobot));
     grid[position.y][position.x].setRobot(robots.back().get());
-    return true;
+
+    return true; 
 }
 
 bool Field::moveRobot(Robot* robot, const Point& to) {
@@ -113,10 +125,9 @@ void Field::removeRobot(Robot* robot) {
     if (!robot) return;
 
     const auto owner = std::find_if(robots.begin(), robots.end(),
-    [robot](const auto& entry) { return entry.get() == robot; }
-    );
+    [robot](const auto& entry) { return entry.get() == robot; });
 
-    if (owner == robots.end()) return;
+    if (owner == robots.end() || robot->isAlive()) return;
     const Point position = robot->getPosition();
 
     removedRobots.push_back(std::move(*owner));

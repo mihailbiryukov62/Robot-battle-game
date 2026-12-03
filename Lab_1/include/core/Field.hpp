@@ -42,7 +42,7 @@ public:
     std::vector<Point> findPassableCells();
     
     Robot* getRobotAtPoint(const Point& point) const;
-    const std::vector<Robot*> getAllRobots() const;
+    std::vector<Robot*> getAllRobots() const;
     bool addRobot(std::unique_ptr<Robot> newRobot);
     bool moveRobot(Robot* robot, const Point& to);
     void removeRobot(Robot* robot);
