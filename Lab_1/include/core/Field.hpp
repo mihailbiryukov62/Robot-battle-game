@@ -26,7 +26,7 @@ private:
     void generateObstacles();
     void ensureConnectivity();
     void connectIsolatedPoints(const std::vector<Point>& passableCells,
-                                const std::vector<std::vector<bool>> visited);
+                               const std::vector<std::vector<bool>>& visited);
     Point findNearestPassable(const Point& from, const std::vector<std::vector<bool>>& visited);
     void carvePath(const Point& from, const Point& to);
     void generateStatuses();
@@ -40,7 +40,7 @@ public:
     void removeCellStatusAt(const Point& point, int index);
     bool isPassable(const Point& point) const;
     bool insideField(const Point& position) const; //перемещена из private, возможно стоит вернуть обратно
-    std::vector<Point> findPassableCells();
+    std::vector<Point> findPassableCells() const;
     
     Robot* getRobotAtPoint(const Point& point) const;
     std::vector<Robot*> getAllRobots() const;
@@ -50,7 +50,7 @@ public:
     void clearRemovedRobots();
 
     Robot* getPlayer() const;
-    Point findRobotPlacement();
+    Point findRobotPlacement() const;
 
     bool addFactory(std::unique_ptr<Factory> factory);
     Factory* getFactoryAt(const Point& point) const;

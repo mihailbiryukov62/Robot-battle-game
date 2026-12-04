@@ -3,6 +3,7 @@
 #include <random>
 #include <queue>
 #include <algorithm>
+#include <limits>
 
 namespace {
     constexpr int MIN_FIELD_SIZE = 20;
@@ -59,10 +60,11 @@ bool Field::isPassable(const Point& point) const {
     return cell.isPassable() && !cell.isOccupied();
 }
 
-std::vector<Point> Field::findPassableCells() {
+std::vector<Point> Field::findPassableCells() const {
     std::vector<Point> passableCells;
-    for (size_t i = 0; i < height; ++i) {
-        for (size_t j = 0; j < width; ++j) {
+
+    for (int i = 0; i < static_cast<int>(height); ++i) {
+        for (int j = 0; j < static_cast<int>(width); ++j) {
             Point point{j, i};
             if (isPassable(point)) {
                 passableCells.push_back(point);
@@ -156,7 +158,7 @@ Robot* Field::getPlayer() const {
     return nullptr;
 }
 
-Point Field::findRobotPlacement() {
+Point Field::findRobotPlacement() const {
     std::vector<Point> allFreePoints = findPassableCells();
     const std::vector<Robot*> robots = getAllRobots();
     std::vector<Point> suitablePoints;
@@ -211,22 +213,26 @@ void Field::generateObstacles() {
 }
 
 void Field::ensureConnectivity() {
-    std::vector<Point> passableCells = findPassableCells();
+    const auto passableCells = findPassableCells();
+
+    if (passableCells.empty()) {
+        throw std::runtime_error("Field has noe passable cells");
+    }
 
     std::vector<std::vector<bool>> visited(height, std::vector<bool>(width, false));
     std::queue<Point> bfsQueue;
 
-    Point start = passableCells[0];
+    Point start = passableCells.front();
     bfsQueue.push(start);
     visited[start.y][start.x] = true;
-    int reachableCount = 0;
+    size_t reachableCount = 0;
 
     while (!bfsQueue.empty()) {
         Point current = bfsQueue.front();
         bfsQueue.pop();
-        reachableCount++;
+        ++reachableCount;
 
-        std::vector<Point> neighbors = {
+        const Point neighbors[] = {
             {current.x - 1, current.y},
             {current.x + 1, current.y},
             {current.x, current.y - 1},
@@ -249,53 +255,59 @@ void Field::ensureConnectivity() {
 }
 
 void Field::connectIsolatedPoints(const std::vector<Point>& passableCells,
-                                   const std::vector<std::vector<bool>> visited) {
-    std::vector<Point> isolated;
+                                  const std::vector<std::vector<bool>>& visited) {
     for (const Point& point : passableCells) {
         if (!visited[point.y][point.x]) {
-            isolated.push_back(point);
+            const Point nearest = findNearestPassable(point, visited);
+            carvePath(point, nearest);
         }
-    }
-
-    for (const Point& isolatedPoint : isolated) {
-        Point nearestPassable = findNearestPassable(isolatedPoint, visited);
-        carvePath(isolatedPoint, nearestPassable);
     }
 }
 
 Point Field::findNearestPassable(const Point& from,
     const std::vector<std::vector<bool>>& visited) {
-    Point nearest = {0, 0};
-    int minDistance = MIN_FIELD_SIZE;
+    Point nearest = {-1, -1};
+    int minDistance = std::numeric_limits<int>::max();
 
-    for (int y = 0; y < height; ++y) {
-        for (int x = 0; x < width; ++x) {
-            if (visited[y][x]) {
-                int distance = std::abs(from.x - x) + std::abs(from.y - y);
-                if (distance < minDistance) {
-                    minDistance = distance;
-                    nearest = {x, y};
-                }
+    for (int y = 0; y < static_cast<int>(height); ++y) {
+        for (int x = 0; x < static_cast<int>(width); ++x) {
+            if (!visited[y][x]) continue;
+
+            const int distance = std::abs(from.x - x) + std::abs(from.y - y);
+
+            if (distance < minDistance) {
+                minDistance = distance;
+                nearest = {x, y};
             }
         }
+    }
+
+    if (nearest == Point{-1, -1}) {
+        throw std::logic_error("No reachable cells found");
     }
 
     return nearest;
 }
 
 void Field::carvePath(const Point& from, const Point& to) {
-    int x = from.x;
-    int y = from.y;
-    
-    while (x != to.x || y != to.y) {
-        if (x < to.x) x++;
-        else if (x > to.x) x--;
-        
-        if (y < to.y) y++;
-        else if (y > to.y) y--;
-        
-        if (insideField({x, y})) {
-            grid[y][x] = Cell(true, 1);
+    Point current = from;
+
+    while (current != to) {
+        if (current.x < to.x) {
+            ++current.x;
+        } else if (current.x > to.x) {
+            --current.x;
+        } else if (current.y > to.y) {
+            ++current.y;
+        } else if (current.y > to.y) {
+            --current.y;
+        }
+
+        Cell& cell = grid[current.y][current.x];
+
+        if (!cell.isPassable()) {
+            cell.setPassable(true);
+            cell.setMovementCost(1);
         }
     }
 }
@@ -336,8 +348,8 @@ bool Field::hasFreeSpawnCell(const Factory& factory) const {
 Point Field::findFactoryPlacement() const {
     std::vector<Point> potencialPoints;
 
-    for (size_t y = 0; y < height - 1; ++y) {
-        for (size_t x = 0; x < width - 1; ++x) {
+    for (int y = 0; y < static_cast<int>(height) - 1; ++y) {
+        for (int x = 0; x < static_cast<int>(width) - 1; ++x) {
             Point topLeftPos{x, y};
 
             bool allPointsFree = true;
@@ -414,20 +426,19 @@ Point Field::findSpawnPointForFactory(const Factory& factory) const {
 }
 
 void Field::updateVisibility(const Point& playerPosition, int radius) {
-    for (size_t y = 0; y < height; ++y) {
-        for (size_t x = 0; x < width; ++x) {
-            visible[y][x] = false;
-        }
+    for (auto& row : visible) {
+        std::fill(row.begin(), row.end(), false);
     }
 
     for (int i = -radius; i <= radius; ++i) {
         for (int j = -radius; j <= radius; ++j) {
             if (std::abs(j) + std::abs(i) > radius) continue;
-            int x = playerPosition.x + j;
-            int y = playerPosition.y + i;
 
-            if (x >= 0 && x < width && y >= 0 && y < height) {
-                visible[y][x] = explored[y][x] = true;
+            const Point point{playerPosition.x + i, playerPosition.y + j};
+
+            if (insideField(point)) {
+                visible[point.y][point.x] = true;
+                explored[point.y][point.x] = true;
             }
         }
     }
