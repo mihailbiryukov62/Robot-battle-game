@@ -20,7 +20,9 @@ Game::Game() :
     renderer(field, lastMessage),
     gameRunning(true)
 {
-    Spawner::populate(field, LevelConfig{});
+    field.generateRandomTerrain();
+    Spawner spawner;
+    spawner.populate(field, LevelConfig{});
 }
 
 void Game::run() {
@@ -30,21 +32,35 @@ void Game::run() {
     while (gameRunning) {
         addingAbilities();
 
+        if (!gameRunning) break;
+
         for (Robot* robot : field.getAllRobots()) {
-            if (!robot->isAlive()) continue;
-            robotTurn(*robot);
             if (!gameRunning) break;
+            if (!robot->isAlive()) continue;
+
+            robotTurn(*robot);
+
+            if (!gameRunning) break;
+
+            if (playerIsDead()) {
+                checkGameEnd();
+                break;
+            }
         }
 
         field.clearRemovedRobots();
 
         if (!gameRunning) break;
 
-        spawnRobotsFromFactory();
+        checkGameEnd();
+
+        if (!gameRunning) break;
+
+        spawnRobotsFromFactories();
         restroreEnergyAndSpeed();
+
         updatePlayerVision();
         renderer.render();
-        checkGameEnd();
     }
 }
 
@@ -56,6 +72,7 @@ void Game::robotTurn(Robot& robot) {
     if (!robot.isAlive()) {
         robot.tickStatusesEnd();
         robot.removeExpiredStatuses();
+        field.removeRobot(&robot);
         return;
     }
 
@@ -142,6 +159,7 @@ void Game::robotTurn(Robot& robot) {
         }
 
         attempt++;
+        if (playerIsDead()) break;
         updatePlayerVision();
         renderer.render();
 
@@ -180,7 +198,7 @@ bool Game::handleMove(Robot& robot, Direction direction) {
             targetPos = Point{currentPos.x - 1, currentPos.y};
             break;
         case Direction::Stop:
-            break;
+            return false;
         default:
             return false;
     }
@@ -197,6 +215,35 @@ bool Game::handleMove(Robot& robot, Direction direction) {
                 setMessage("Не хватает энергии для взаимодействия");
             }
         }
+        return false;
+    }
+
+    Factory* factory = field.getFactoryAt(targetPos);
+
+    if (factory != nullptr) {
+        if (robot.getFaction() == Faction::Enemy) {
+            return false;
+        }
+
+        if (!robot.spendEnergy(INTERACT_ENERGY_COST)) {
+            if (robot.getFaction() == Faction::Player) {
+                setMessage("Не хватает энергии для атаки завода");
+            }
+            return false;
+        }
+
+        factory->takeDamage(robot.getAttackPower());
+
+        if (!factory->isAlive()) {
+            field.removeFactory(factory);
+
+            if (robot.getFaction() == Faction::Player) {
+                setMessage("Завод уничтожен!");
+            }
+        } else if (robot.getFaction() == Faction::Player) {
+            setMessage("Здоровье завода: " + std::to_string(factory->getCurrentHP()) + "/" + std::to_string(factory->getMaxHP()));
+        }
+
         return false;
     }
 
@@ -231,10 +278,10 @@ void Game::restroreEnergyAndSpeed() {
     }
 }
 
-void Game::spawnRobotsFromFactory() {
-    Factory* factory = field.getFactory();
-    if (factory == nullptr) return;
-    factory->spawnRobot(field);
+void Game::spawnRobotsFromFactories() {
+    for (Factory* factory : field.getAllFactories()) {
+        factory->spawnRobot(field);
+    }
 }
 
 void Game::updatePlayerVision() {
@@ -281,7 +328,7 @@ void Game::checkGameEnd() {
     if (playerIsDead()) {
         std::cout << "Поражение" << std::endl;
         gameRunning = false;
-    } else if (allEnemiesIsDead()) {
+    } else if (allEnemiesIsDead() && field.getAllFactories().empty()) {
         std::cout << "Победа" << std::endl;
         gameRunning = false;
     }
@@ -328,7 +375,7 @@ void Game::processAbilityChoises(Robot* player) {
 }
 
 void Game::applyCellStatuses(Robot& robot, const Point& position) {
-    Cell& cell = field.getCell(position);
+    const Cell& cell = field.getCell(position);
     if (!cell.hasStatuses()) return;
 
     const auto& types = cell.getStatusTypes();
@@ -352,7 +399,7 @@ void Game::applyCellStatuses(Robot& robot, const Point& position) {
 
     std::string name = status->getName();
     robot.addStatus(std::move(status));
-    cell.removeStatusTypeAt(index);
+    field.removeCellStatusAt(position, index);
 
     if (robot.getFaction() == Faction::Player) {
         setMessage("Вы получили статус: " + name);

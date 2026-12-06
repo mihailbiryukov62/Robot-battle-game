@@ -6,5 +6,5 @@ CXX_DEFINES =
 
 CXX_INCLUDES = -I/home/mihail/OOP/Lab_1/include
 
-CXX_FLAGS = -g -Wall -Wextra -Wpedantic -std=gnu++20
+CXX_FLAGS = -g -std=c++20 -Wall -Wextra -Wpedantic
 

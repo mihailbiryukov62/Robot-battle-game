@@ -1,10 +1,11 @@
 #include "core/Cell.hpp"
-#include "core/RandomGenerator.hpp"
 #include <stdexcept>
 
-Cell::Cell(bool passable, int movementCost) {
-    this->is_passable = passable;
-    this->movementCost = movementCost;
+Cell::Cell(bool passable, int movementCost) : is_passable(passable), movementCost(movementCost)
+{
+    if (movementCost < 1) {
+        throw std::invalid_argument("Movement cost must be positive");
+    }
 }
 
 bool Cell::isPassable() const {
@@ -38,7 +39,9 @@ void Cell::clearRobot() {
     this->robot = nullptr;
 }
 
-//возможно позже будет добавлена логика уничтожения заводов
+void Cell::clearFactory() {
+    factory = nullptr;
+}
 
 Robot* Cell::getRobot() const {
     return robot;
@@ -49,7 +52,7 @@ Factory* Cell::getFactory() const {
 }
 
 bool Cell::hasRobot() const {
-    return robot != nullptr; // проверку на жизнь
+    return robot != nullptr;
 }
 
 bool Cell::hasFactory() const {

@@ -28,7 +28,7 @@ private:
 
     void updatePlayerVision();
 
-    void spawnRobotsFromFactory();
+    void spawnRobotsFromFactories();
 
     void robotTurn(Robot& robot);
     bool handleMove(Robot& robot, Direction direction);

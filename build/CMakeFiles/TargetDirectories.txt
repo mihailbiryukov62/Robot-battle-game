@@ -1,3 +1,4 @@
+/home/mihail/OOP/build/CMakeFiles/robot_game_core.dir
 /home/mihail/OOP/build/CMakeFiles/RobotBattleGame.dir
 /home/mihail/OOP/build/CMakeFiles/edit_cache.dir
 /home/mihail/OOP/build/CMakeFiles/rebuild_cache.dir

@@ -41,14 +41,14 @@ private:
 
     void rankUp();
     int countXPforNewRank();
-    bool isEnemyOf(const Robot& other) const;
-    bool isTeammateOf(const Robot& other) const;
 
 public:
     Robot(Faction faction, Point position, Rank initRank = Rank::Scrapper);
 
     int getID() const;
     Faction getFaction() const;
+    bool isEnemyOf(const Robot& other) const;
+    bool isTeammateOf(const Robot& other) const;
     Rank getRank() const;
     void gainXP(int bonus);
 

@@ -26,35 +26,39 @@ private:
     void generateObstacles();
     void ensureConnectivity();
     void connectIsolatedPoints(const std::vector<Point>& passableCells,
-                                const std::vector<std::vector<bool>> visited);
+                               const std::vector<std::vector<bool>>& visited);
     Point findNearestPassable(const Point& from, const std::vector<std::vector<bool>>& visited);
     void carvePath(const Point& from, const Point& to);
     void generateStatuses();
 
+    bool preservesFactoryAccess(const Factory& candidate) const;
+
 public:
-    Field(size_t width, size_t height); // исправлено
+    Field(size_t width, size_t height);
+    void generateRandomTerrain();
 
     size_t getWidth() const;
     size_t getHeight() const;
-    Cell& getCell(const Point& point);
+    const Cell& getCell(const Point& point) const; 
+    void removeCellStatusAt(const Point& point, int index);
     bool isPassable(const Point& point) const;
-    bool insideField(const Point& position) const; //перемещена из private, возможно стоит вернуть обратно
-    std::vector<Point> findPassableCells();
+    bool insideField(const Point& position) const;
+    std::vector<Point> findPassableCells() const;
     
     Robot* getRobotAtPoint(const Point& point) const;
-    const std::vector<Robot*> getAllRobots() const;
+    std::vector<Robot*> getAllRobots() const;
     bool addRobot(std::unique_ptr<Robot> newRobot);
     bool moveRobot(Robot* robot, const Point& to);
     void removeRobot(Robot* robot);
     void clearRemovedRobots();
 
     Robot* getPlayer() const;
-    bool canRobotReach(int currentSpeed, const Point& targetPosition);
-    Point findRobotPlacement();
+    Point findRobotPlacement() const;
 
     bool addFactory(std::unique_ptr<Factory> factory);
     Factory* getFactoryAt(const Point& point) const;
-    Factory* getFactory() const;
+    std::vector<Factory*> getAllFactories() const;
+    void removeFactory(Factory* factory);
     Point findFactoryPlacement() const;
     bool hasFreeSpawnCell(const Factory& factory) const;
     Point findSpawnPointForFactory(const Factory& factory) const;
@@ -62,11 +66,4 @@ public:
     void updateVisibility(const Point& playerPosition, int radius);
     bool isVisible(const Point& point) const;
     bool isExplored(const Point& point) const;
-    
-    // Размещение/удаление
-    //bool addBuilding(std::unique_ptr<Building> building);
-    // void removeBuilding(Building* building); пока такая логика не предумотрена
-    
-    // Перемещение
-    //bool moveRobot(Robot* robot, const Point& to);
 };

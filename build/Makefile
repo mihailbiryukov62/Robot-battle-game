@@ -113,8 +113,22 @@ preinstall/fast:
 
 # clear depends
 depend:
+	$(CMAKE_COMMAND) -P /home/mihail/OOP/build/CMakeFiles/VerifyGlobs.cmake
 	$(CMAKE_COMMAND) -S$(CMAKE_SOURCE_DIR) -B$(CMAKE_BINARY_DIR) --check-build-system CMakeFiles/Makefile.cmake 1
 .PHONY : depend
+
+#=============================================================================
+# Target rules for targets named robot_game_core
+
+# Build rule for target.
+robot_game_core: cmake_check_build_system
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 robot_game_core
+.PHONY : robot_game_core
+
+# fast build rule for target.
+robot_game_core/fast:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/robot_game_core.dir/build.make CMakeFiles/robot_game_core.dir/build
+.PHONY : robot_game_core/fast
 
 #=============================================================================
 # Target rules for targets named RobotBattleGame
@@ -129,12 +143,348 @@ RobotBattleGame/fast:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/RobotBattleGame.dir/build.make CMakeFiles/RobotBattleGame.dir/build
 .PHONY : RobotBattleGame/fast
 
+source/Controllers/PlayerController.o: source/Controllers/PlayerController.cpp.o
+.PHONY : source/Controllers/PlayerController.o
+
+# target to build an object file
+source/Controllers/PlayerController.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/robot_game_core.dir/build.make CMakeFiles/robot_game_core.dir/source/Controllers/PlayerController.cpp.o
+.PHONY : source/Controllers/PlayerController.cpp.o
+
+source/Controllers/PlayerController.i: source/Controllers/PlayerController.cpp.i
+.PHONY : source/Controllers/PlayerController.i
+
+# target to preprocess a source file
+source/Controllers/PlayerController.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/robot_game_core.dir/build.make CMakeFiles/robot_game_core.dir/source/Controllers/PlayerController.cpp.i
+.PHONY : source/Controllers/PlayerController.cpp.i
+
+source/Controllers/PlayerController.s: source/Controllers/PlayerController.cpp.s
+.PHONY : source/Controllers/PlayerController.s
+
+# target to generate assembly for a file
+source/Controllers/PlayerController.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/robot_game_core.dir/build.make CMakeFiles/robot_game_core.dir/source/Controllers/PlayerController.cpp.s
+.PHONY : source/Controllers/PlayerController.cpp.s
+
+source/Controllers/RandomController.o: source/Controllers/RandomController.cpp.o
+.PHONY : source/Controllers/RandomController.o
+
+# target to build an object file
+source/Controllers/RandomController.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/robot_game_core.dir/build.make CMakeFiles/robot_game_core.dir/source/Controllers/RandomController.cpp.o
+.PHONY : source/Controllers/RandomController.cpp.o
+
+source/Controllers/RandomController.i: source/Controllers/RandomController.cpp.i
+.PHONY : source/Controllers/RandomController.i
+
+# target to preprocess a source file
+source/Controllers/RandomController.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/robot_game_core.dir/build.make CMakeFiles/robot_game_core.dir/source/Controllers/RandomController.cpp.i
+.PHONY : source/Controllers/RandomController.cpp.i
+
+source/Controllers/RandomController.s: source/Controllers/RandomController.cpp.s
+.PHONY : source/Controllers/RandomController.s
+
+# target to generate assembly for a file
+source/Controllers/RandomController.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/robot_game_core.dir/build.make CMakeFiles/robot_game_core.dir/source/Controllers/RandomController.cpp.s
+.PHONY : source/Controllers/RandomController.cpp.s
+
+source/Items/AttackBoost.o: source/Items/AttackBoost.cpp.o
+.PHONY : source/Items/AttackBoost.o
+
+# target to build an object file
+source/Items/AttackBoost.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/robot_game_core.dir/build.make CMakeFiles/robot_game_core.dir/source/Items/AttackBoost.cpp.o
+.PHONY : source/Items/AttackBoost.cpp.o
+
+source/Items/AttackBoost.i: source/Items/AttackBoost.cpp.i
+.PHONY : source/Items/AttackBoost.i
+
+# target to preprocess a source file
+source/Items/AttackBoost.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/robot_game_core.dir/build.make CMakeFiles/robot_game_core.dir/source/Items/AttackBoost.cpp.i
+.PHONY : source/Items/AttackBoost.cpp.i
+
+source/Items/AttackBoost.s: source/Items/AttackBoost.cpp.s
+.PHONY : source/Items/AttackBoost.s
+
+# target to generate assembly for a file
+source/Items/AttackBoost.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/robot_game_core.dir/build.make CMakeFiles/robot_game_core.dir/source/Items/AttackBoost.cpp.s
+.PHONY : source/Items/AttackBoost.cpp.s
+
+source/Items/EnergyPotion.o: source/Items/EnergyPotion.cpp.o
+.PHONY : source/Items/EnergyPotion.o
+
+# target to build an object file
+source/Items/EnergyPotion.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/robot_game_core.dir/build.make CMakeFiles/robot_game_core.dir/source/Items/EnergyPotion.cpp.o
+.PHONY : source/Items/EnergyPotion.cpp.o
+
+source/Items/EnergyPotion.i: source/Items/EnergyPotion.cpp.i
+.PHONY : source/Items/EnergyPotion.i
+
+# target to preprocess a source file
+source/Items/EnergyPotion.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/robot_game_core.dir/build.make CMakeFiles/robot_game_core.dir/source/Items/EnergyPotion.cpp.i
+.PHONY : source/Items/EnergyPotion.cpp.i
+
+source/Items/EnergyPotion.s: source/Items/EnergyPotion.cpp.s
+.PHONY : source/Items/EnergyPotion.s
+
+# target to generate assembly for a file
+source/Items/EnergyPotion.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/robot_game_core.dir/build.make CMakeFiles/robot_game_core.dir/source/Items/EnergyPotion.cpp.s
+.PHONY : source/Items/EnergyPotion.cpp.s
+
+source/Items/HealthPotion.o: source/Items/HealthPotion.cpp.o
+.PHONY : source/Items/HealthPotion.o
+
+# target to build an object file
+source/Items/HealthPotion.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/robot_game_core.dir/build.make CMakeFiles/robot_game_core.dir/source/Items/HealthPotion.cpp.o
+.PHONY : source/Items/HealthPotion.cpp.o
+
+source/Items/HealthPotion.i: source/Items/HealthPotion.cpp.i
+.PHONY : source/Items/HealthPotion.i
+
+# target to preprocess a source file
+source/Items/HealthPotion.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/robot_game_core.dir/build.make CMakeFiles/robot_game_core.dir/source/Items/HealthPotion.cpp.i
+.PHONY : source/Items/HealthPotion.cpp.i
+
+source/Items/HealthPotion.s: source/Items/HealthPotion.cpp.s
+.PHONY : source/Items/HealthPotion.s
+
+# target to generate assembly for a file
+source/Items/HealthPotion.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/robot_game_core.dir/build.make CMakeFiles/robot_game_core.dir/source/Items/HealthPotion.cpp.s
+.PHONY : source/Items/HealthPotion.cpp.s
+
+source/Items/ItemCreator.o: source/Items/ItemCreator.cpp.o
+.PHONY : source/Items/ItemCreator.o
+
+# target to build an object file
+source/Items/ItemCreator.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/robot_game_core.dir/build.make CMakeFiles/robot_game_core.dir/source/Items/ItemCreator.cpp.o
+.PHONY : source/Items/ItemCreator.cpp.o
+
+source/Items/ItemCreator.i: source/Items/ItemCreator.cpp.i
+.PHONY : source/Items/ItemCreator.i
+
+# target to preprocess a source file
+source/Items/ItemCreator.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/robot_game_core.dir/build.make CMakeFiles/robot_game_core.dir/source/Items/ItemCreator.cpp.i
+.PHONY : source/Items/ItemCreator.cpp.i
+
+source/Items/ItemCreator.s: source/Items/ItemCreator.cpp.s
+.PHONY : source/Items/ItemCreator.s
+
+# target to generate assembly for a file
+source/Items/ItemCreator.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/robot_game_core.dir/build.make CMakeFiles/robot_game_core.dir/source/Items/ItemCreator.cpp.s
+.PHONY : source/Items/ItemCreator.cpp.s
+
+source/Statuses/AttackBuff.o: source/Statuses/AttackBuff.cpp.o
+.PHONY : source/Statuses/AttackBuff.o
+
+# target to build an object file
+source/Statuses/AttackBuff.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/robot_game_core.dir/build.make CMakeFiles/robot_game_core.dir/source/Statuses/AttackBuff.cpp.o
+.PHONY : source/Statuses/AttackBuff.cpp.o
+
+source/Statuses/AttackBuff.i: source/Statuses/AttackBuff.cpp.i
+.PHONY : source/Statuses/AttackBuff.i
+
+# target to preprocess a source file
+source/Statuses/AttackBuff.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/robot_game_core.dir/build.make CMakeFiles/robot_game_core.dir/source/Statuses/AttackBuff.cpp.i
+.PHONY : source/Statuses/AttackBuff.cpp.i
+
+source/Statuses/AttackBuff.s: source/Statuses/AttackBuff.cpp.s
+.PHONY : source/Statuses/AttackBuff.s
+
+# target to generate assembly for a file
+source/Statuses/AttackBuff.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/robot_game_core.dir/build.make CMakeFiles/robot_game_core.dir/source/Statuses/AttackBuff.cpp.s
+.PHONY : source/Statuses/AttackBuff.cpp.s
+
+source/Statuses/Burning.o: source/Statuses/Burning.cpp.o
+.PHONY : source/Statuses/Burning.o
+
+# target to build an object file
+source/Statuses/Burning.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/robot_game_core.dir/build.make CMakeFiles/robot_game_core.dir/source/Statuses/Burning.cpp.o
+.PHONY : source/Statuses/Burning.cpp.o
+
+source/Statuses/Burning.i: source/Statuses/Burning.cpp.i
+.PHONY : source/Statuses/Burning.i
+
+# target to preprocess a source file
+source/Statuses/Burning.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/robot_game_core.dir/build.make CMakeFiles/robot_game_core.dir/source/Statuses/Burning.cpp.i
+.PHONY : source/Statuses/Burning.cpp.i
+
+source/Statuses/Burning.s: source/Statuses/Burning.cpp.s
+.PHONY : source/Statuses/Burning.s
+
+# target to generate assembly for a file
+source/Statuses/Burning.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/robot_game_core.dir/build.make CMakeFiles/robot_game_core.dir/source/Statuses/Burning.cpp.s
+.PHONY : source/Statuses/Burning.cpp.s
+
+source/Statuses/ItemDrop.o: source/Statuses/ItemDrop.cpp.o
+.PHONY : source/Statuses/ItemDrop.o
+
+# target to build an object file
+source/Statuses/ItemDrop.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/robot_game_core.dir/build.make CMakeFiles/robot_game_core.dir/source/Statuses/ItemDrop.cpp.o
+.PHONY : source/Statuses/ItemDrop.cpp.o
+
+source/Statuses/ItemDrop.i: source/Statuses/ItemDrop.cpp.i
+.PHONY : source/Statuses/ItemDrop.i
+
+# target to preprocess a source file
+source/Statuses/ItemDrop.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/robot_game_core.dir/build.make CMakeFiles/robot_game_core.dir/source/Statuses/ItemDrop.cpp.i
+.PHONY : source/Statuses/ItemDrop.cpp.i
+
+source/Statuses/ItemDrop.s: source/Statuses/ItemDrop.cpp.s
+.PHONY : source/Statuses/ItemDrop.s
+
+# target to generate assembly for a file
+source/Statuses/ItemDrop.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/robot_game_core.dir/build.make CMakeFiles/robot_game_core.dir/source/Statuses/ItemDrop.cpp.s
+.PHONY : source/Statuses/ItemDrop.cpp.s
+
+source/Statuses/Overload.o: source/Statuses/Overload.cpp.o
+.PHONY : source/Statuses/Overload.o
+
+# target to build an object file
+source/Statuses/Overload.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/robot_game_core.dir/build.make CMakeFiles/robot_game_core.dir/source/Statuses/Overload.cpp.o
+.PHONY : source/Statuses/Overload.cpp.o
+
+source/Statuses/Overload.i: source/Statuses/Overload.cpp.i
+.PHONY : source/Statuses/Overload.i
+
+# target to preprocess a source file
+source/Statuses/Overload.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/robot_game_core.dir/build.make CMakeFiles/robot_game_core.dir/source/Statuses/Overload.cpp.i
+.PHONY : source/Statuses/Overload.cpp.i
+
+source/Statuses/Overload.s: source/Statuses/Overload.cpp.s
+.PHONY : source/Statuses/Overload.s
+
+# target to generate assembly for a file
+source/Statuses/Overload.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/robot_game_core.dir/build.make CMakeFiles/robot_game_core.dir/source/Statuses/Overload.cpp.s
+.PHONY : source/Statuses/Overload.cpp.s
+
+source/Statuses/Shield.o: source/Statuses/Shield.cpp.o
+.PHONY : source/Statuses/Shield.o
+
+# target to build an object file
+source/Statuses/Shield.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/robot_game_core.dir/build.make CMakeFiles/robot_game_core.dir/source/Statuses/Shield.cpp.o
+.PHONY : source/Statuses/Shield.cpp.o
+
+source/Statuses/Shield.i: source/Statuses/Shield.cpp.i
+.PHONY : source/Statuses/Shield.i
+
+# target to preprocess a source file
+source/Statuses/Shield.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/robot_game_core.dir/build.make CMakeFiles/robot_game_core.dir/source/Statuses/Shield.cpp.i
+.PHONY : source/Statuses/Shield.cpp.i
+
+source/Statuses/Shield.s: source/Statuses/Shield.cpp.s
+.PHONY : source/Statuses/Shield.s
+
+# target to generate assembly for a file
+source/Statuses/Shield.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/robot_game_core.dir/build.make CMakeFiles/robot_game_core.dir/source/Statuses/Shield.cpp.s
+.PHONY : source/Statuses/Shield.cpp.s
+
+source/Statuses/Slowdown.o: source/Statuses/Slowdown.cpp.o
+.PHONY : source/Statuses/Slowdown.o
+
+# target to build an object file
+source/Statuses/Slowdown.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/robot_game_core.dir/build.make CMakeFiles/robot_game_core.dir/source/Statuses/Slowdown.cpp.o
+.PHONY : source/Statuses/Slowdown.cpp.o
+
+source/Statuses/Slowdown.i: source/Statuses/Slowdown.cpp.i
+.PHONY : source/Statuses/Slowdown.i
+
+# target to preprocess a source file
+source/Statuses/Slowdown.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/robot_game_core.dir/build.make CMakeFiles/robot_game_core.dir/source/Statuses/Slowdown.cpp.i
+.PHONY : source/Statuses/Slowdown.cpp.i
+
+source/Statuses/Slowdown.s: source/Statuses/Slowdown.cpp.s
+.PHONY : source/Statuses/Slowdown.s
+
+# target to generate assembly for a file
+source/Statuses/Slowdown.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/robot_game_core.dir/build.make CMakeFiles/robot_game_core.dir/source/Statuses/Slowdown.cpp.s
+.PHONY : source/Statuses/Slowdown.cpp.s
+
+source/Statuses/StatusCreator.o: source/Statuses/StatusCreator.cpp.o
+.PHONY : source/Statuses/StatusCreator.o
+
+# target to build an object file
+source/Statuses/StatusCreator.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/robot_game_core.dir/build.make CMakeFiles/robot_game_core.dir/source/Statuses/StatusCreator.cpp.o
+.PHONY : source/Statuses/StatusCreator.cpp.o
+
+source/Statuses/StatusCreator.i: source/Statuses/StatusCreator.cpp.i
+.PHONY : source/Statuses/StatusCreator.i
+
+# target to preprocess a source file
+source/Statuses/StatusCreator.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/robot_game_core.dir/build.make CMakeFiles/robot_game_core.dir/source/Statuses/StatusCreator.cpp.i
+.PHONY : source/Statuses/StatusCreator.cpp.i
+
+source/Statuses/StatusCreator.s: source/Statuses/StatusCreator.cpp.s
+.PHONY : source/Statuses/StatusCreator.s
+
+# target to generate assembly for a file
+source/Statuses/StatusCreator.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/robot_game_core.dir/build.make CMakeFiles/robot_game_core.dir/source/Statuses/StatusCreator.cpp.s
+.PHONY : source/Statuses/StatusCreator.cpp.s
+
+source/core/AOE_Hit.o: source/core/AOE_Hit.cpp.o
+.PHONY : source/core/AOE_Hit.o
+
+# target to build an object file
+source/core/AOE_Hit.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/robot_game_core.dir/build.make CMakeFiles/robot_game_core.dir/source/core/AOE_Hit.cpp.o
+.PHONY : source/core/AOE_Hit.cpp.o
+
+source/core/AOE_Hit.i: source/core/AOE_Hit.cpp.i
+.PHONY : source/core/AOE_Hit.i
+
+# target to preprocess a source file
+source/core/AOE_Hit.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/robot_game_core.dir/build.make CMakeFiles/robot_game_core.dir/source/core/AOE_Hit.cpp.i
+.PHONY : source/core/AOE_Hit.cpp.i
+
+source/core/AOE_Hit.s: source/core/AOE_Hit.cpp.s
+.PHONY : source/core/AOE_Hit.s
+
+# target to generate assembly for a file
+source/core/AOE_Hit.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/robot_game_core.dir/build.make CMakeFiles/robot_game_core.dir/source/core/AOE_Hit.cpp.s
+.PHONY : source/core/AOE_Hit.cpp.s
+
 source/core/CLIRenderer.o: source/core/CLIRenderer.cpp.o
 .PHONY : source/core/CLIRenderer.o
 
 # target to build an object file
 source/core/CLIRenderer.cpp.o:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/RobotBattleGame.dir/build.make CMakeFiles/RobotBattleGame.dir/source/core/CLIRenderer.cpp.o
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/robot_game_core.dir/build.make CMakeFiles/robot_game_core.dir/source/core/CLIRenderer.cpp.o
 .PHONY : source/core/CLIRenderer.cpp.o
 
 source/core/CLIRenderer.i: source/core/CLIRenderer.cpp.i
@@ -142,7 +492,7 @@ source/core/CLIRenderer.i: source/core/CLIRenderer.cpp.i
 
 # target to preprocess a source file
 source/core/CLIRenderer.cpp.i:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/RobotBattleGame.dir/build.make CMakeFiles/RobotBattleGame.dir/source/core/CLIRenderer.cpp.i
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/robot_game_core.dir/build.make CMakeFiles/robot_game_core.dir/source/core/CLIRenderer.cpp.i
 .PHONY : source/core/CLIRenderer.cpp.i
 
 source/core/CLIRenderer.s: source/core/CLIRenderer.cpp.s
@@ -150,7 +500,7 @@ source/core/CLIRenderer.s: source/core/CLIRenderer.cpp.s
 
 # target to generate assembly for a file
 source/core/CLIRenderer.cpp.s:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/RobotBattleGame.dir/build.make CMakeFiles/RobotBattleGame.dir/source/core/CLIRenderer.cpp.s
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/robot_game_core.dir/build.make CMakeFiles/robot_game_core.dir/source/core/CLIRenderer.cpp.s
 .PHONY : source/core/CLIRenderer.cpp.s
 
 source/core/Cell.o: source/core/Cell.cpp.o
@@ -158,7 +508,7 @@ source/core/Cell.o: source/core/Cell.cpp.o
 
 # target to build an object file
 source/core/Cell.cpp.o:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/RobotBattleGame.dir/build.make CMakeFiles/RobotBattleGame.dir/source/core/Cell.cpp.o
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/robot_game_core.dir/build.make CMakeFiles/robot_game_core.dir/source/core/Cell.cpp.o
 .PHONY : source/core/Cell.cpp.o
 
 source/core/Cell.i: source/core/Cell.cpp.i
@@ -166,7 +516,7 @@ source/core/Cell.i: source/core/Cell.cpp.i
 
 # target to preprocess a source file
 source/core/Cell.cpp.i:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/RobotBattleGame.dir/build.make CMakeFiles/RobotBattleGame.dir/source/core/Cell.cpp.i
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/robot_game_core.dir/build.make CMakeFiles/robot_game_core.dir/source/core/Cell.cpp.i
 .PHONY : source/core/Cell.cpp.i
 
 source/core/Cell.s: source/core/Cell.cpp.s
@@ -174,15 +524,39 @@ source/core/Cell.s: source/core/Cell.cpp.s
 
 # target to generate assembly for a file
 source/core/Cell.cpp.s:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/RobotBattleGame.dir/build.make CMakeFiles/RobotBattleGame.dir/source/core/Cell.cpp.s
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/robot_game_core.dir/build.make CMakeFiles/robot_game_core.dir/source/core/Cell.cpp.s
 .PHONY : source/core/Cell.cpp.s
+
+source/core/Cursor.o: source/core/Cursor.cpp.o
+.PHONY : source/core/Cursor.o
+
+# target to build an object file
+source/core/Cursor.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/robot_game_core.dir/build.make CMakeFiles/robot_game_core.dir/source/core/Cursor.cpp.o
+.PHONY : source/core/Cursor.cpp.o
+
+source/core/Cursor.i: source/core/Cursor.cpp.i
+.PHONY : source/core/Cursor.i
+
+# target to preprocess a source file
+source/core/Cursor.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/robot_game_core.dir/build.make CMakeFiles/robot_game_core.dir/source/core/Cursor.cpp.i
+.PHONY : source/core/Cursor.cpp.i
+
+source/core/Cursor.s: source/core/Cursor.cpp.s
+.PHONY : source/core/Cursor.s
+
+# target to generate assembly for a file
+source/core/Cursor.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/robot_game_core.dir/build.make CMakeFiles/robot_game_core.dir/source/core/Cursor.cpp.s
+.PHONY : source/core/Cursor.cpp.s
 
 source/core/Factory.o: source/core/Factory.cpp.o
 .PHONY : source/core/Factory.o
 
 # target to build an object file
 source/core/Factory.cpp.o:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/RobotBattleGame.dir/build.make CMakeFiles/RobotBattleGame.dir/source/core/Factory.cpp.o
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/robot_game_core.dir/build.make CMakeFiles/robot_game_core.dir/source/core/Factory.cpp.o
 .PHONY : source/core/Factory.cpp.o
 
 source/core/Factory.i: source/core/Factory.cpp.i
@@ -190,7 +564,7 @@ source/core/Factory.i: source/core/Factory.cpp.i
 
 # target to preprocess a source file
 source/core/Factory.cpp.i:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/RobotBattleGame.dir/build.make CMakeFiles/RobotBattleGame.dir/source/core/Factory.cpp.i
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/robot_game_core.dir/build.make CMakeFiles/robot_game_core.dir/source/core/Factory.cpp.i
 .PHONY : source/core/Factory.cpp.i
 
 source/core/Factory.s: source/core/Factory.cpp.s
@@ -198,7 +572,7 @@ source/core/Factory.s: source/core/Factory.cpp.s
 
 # target to generate assembly for a file
 source/core/Factory.cpp.s:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/RobotBattleGame.dir/build.make CMakeFiles/RobotBattleGame.dir/source/core/Factory.cpp.s
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/robot_game_core.dir/build.make CMakeFiles/robot_game_core.dir/source/core/Factory.cpp.s
 .PHONY : source/core/Factory.cpp.s
 
 source/core/Field.o: source/core/Field.cpp.o
@@ -206,7 +580,7 @@ source/core/Field.o: source/core/Field.cpp.o
 
 # target to build an object file
 source/core/Field.cpp.o:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/RobotBattleGame.dir/build.make CMakeFiles/RobotBattleGame.dir/source/core/Field.cpp.o
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/robot_game_core.dir/build.make CMakeFiles/robot_game_core.dir/source/core/Field.cpp.o
 .PHONY : source/core/Field.cpp.o
 
 source/core/Field.i: source/core/Field.cpp.i
@@ -214,7 +588,7 @@ source/core/Field.i: source/core/Field.cpp.i
 
 # target to preprocess a source file
 source/core/Field.cpp.i:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/RobotBattleGame.dir/build.make CMakeFiles/RobotBattleGame.dir/source/core/Field.cpp.i
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/robot_game_core.dir/build.make CMakeFiles/robot_game_core.dir/source/core/Field.cpp.i
 .PHONY : source/core/Field.cpp.i
 
 source/core/Field.s: source/core/Field.cpp.s
@@ -222,7 +596,7 @@ source/core/Field.s: source/core/Field.cpp.s
 
 # target to generate assembly for a file
 source/core/Field.cpp.s:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/RobotBattleGame.dir/build.make CMakeFiles/RobotBattleGame.dir/source/core/Field.cpp.s
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/robot_game_core.dir/build.make CMakeFiles/robot_game_core.dir/source/core/Field.cpp.s
 .PHONY : source/core/Field.cpp.s
 
 source/core/GameLoop.o: source/core/GameLoop.cpp.o
@@ -230,7 +604,7 @@ source/core/GameLoop.o: source/core/GameLoop.cpp.o
 
 # target to build an object file
 source/core/GameLoop.cpp.o:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/RobotBattleGame.dir/build.make CMakeFiles/RobotBattleGame.dir/source/core/GameLoop.cpp.o
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/robot_game_core.dir/build.make CMakeFiles/robot_game_core.dir/source/core/GameLoop.cpp.o
 .PHONY : source/core/GameLoop.cpp.o
 
 source/core/GameLoop.i: source/core/GameLoop.cpp.i
@@ -238,7 +612,7 @@ source/core/GameLoop.i: source/core/GameLoop.cpp.i
 
 # target to preprocess a source file
 source/core/GameLoop.cpp.i:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/RobotBattleGame.dir/build.make CMakeFiles/RobotBattleGame.dir/source/core/GameLoop.cpp.i
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/robot_game_core.dir/build.make CMakeFiles/robot_game_core.dir/source/core/GameLoop.cpp.i
 .PHONY : source/core/GameLoop.cpp.i
 
 source/core/GameLoop.s: source/core/GameLoop.cpp.s
@@ -246,15 +620,39 @@ source/core/GameLoop.s: source/core/GameLoop.cpp.s
 
 # target to generate assembly for a file
 source/core/GameLoop.cpp.s:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/RobotBattleGame.dir/build.make CMakeFiles/RobotBattleGame.dir/source/core/GameLoop.cpp.s
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/robot_game_core.dir/build.make CMakeFiles/robot_game_core.dir/source/core/GameLoop.cpp.s
 .PHONY : source/core/GameLoop.cpp.s
+
+source/core/Heal.o: source/core/Heal.cpp.o
+.PHONY : source/core/Heal.o
+
+# target to build an object file
+source/core/Heal.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/robot_game_core.dir/build.make CMakeFiles/robot_game_core.dir/source/core/Heal.cpp.o
+.PHONY : source/core/Heal.cpp.o
+
+source/core/Heal.i: source/core/Heal.cpp.i
+.PHONY : source/core/Heal.i
+
+# target to preprocess a source file
+source/core/Heal.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/robot_game_core.dir/build.make CMakeFiles/robot_game_core.dir/source/core/Heal.cpp.i
+.PHONY : source/core/Heal.cpp.i
+
+source/core/Heal.s: source/core/Heal.cpp.s
+.PHONY : source/core/Heal.s
+
+# target to generate assembly for a file
+source/core/Heal.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/robot_game_core.dir/build.make CMakeFiles/robot_game_core.dir/source/core/Heal.cpp.s
+.PHONY : source/core/Heal.cpp.s
 
 source/core/InputHandler.o: source/core/InputHandler.cpp.o
 .PHONY : source/core/InputHandler.o
 
 # target to build an object file
 source/core/InputHandler.cpp.o:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/RobotBattleGame.dir/build.make CMakeFiles/RobotBattleGame.dir/source/core/InputHandler.cpp.o
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/robot_game_core.dir/build.make CMakeFiles/robot_game_core.dir/source/core/InputHandler.cpp.o
 .PHONY : source/core/InputHandler.cpp.o
 
 source/core/InputHandler.i: source/core/InputHandler.cpp.i
@@ -262,7 +660,7 @@ source/core/InputHandler.i: source/core/InputHandler.cpp.i
 
 # target to preprocess a source file
 source/core/InputHandler.cpp.i:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/RobotBattleGame.dir/build.make CMakeFiles/RobotBattleGame.dir/source/core/InputHandler.cpp.i
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/robot_game_core.dir/build.make CMakeFiles/robot_game_core.dir/source/core/InputHandler.cpp.i
 .PHONY : source/core/InputHandler.cpp.i
 
 source/core/InputHandler.s: source/core/InputHandler.cpp.s
@@ -270,63 +668,39 @@ source/core/InputHandler.s: source/core/InputHandler.cpp.s
 
 # target to generate assembly for a file
 source/core/InputHandler.cpp.s:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/RobotBattleGame.dir/build.make CMakeFiles/RobotBattleGame.dir/source/core/InputHandler.cpp.s
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/robot_game_core.dir/build.make CMakeFiles/robot_game_core.dir/source/core/InputHandler.cpp.s
 .PHONY : source/core/InputHandler.cpp.s
 
-source/core/PlayerController.o: source/core/PlayerController.cpp.o
-.PHONY : source/core/PlayerController.o
+source/core/LongHit.o: source/core/LongHit.cpp.o
+.PHONY : source/core/LongHit.o
 
 # target to build an object file
-source/core/PlayerController.cpp.o:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/RobotBattleGame.dir/build.make CMakeFiles/RobotBattleGame.dir/source/core/PlayerController.cpp.o
-.PHONY : source/core/PlayerController.cpp.o
+source/core/LongHit.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/robot_game_core.dir/build.make CMakeFiles/robot_game_core.dir/source/core/LongHit.cpp.o
+.PHONY : source/core/LongHit.cpp.o
 
-source/core/PlayerController.i: source/core/PlayerController.cpp.i
-.PHONY : source/core/PlayerController.i
-
-# target to preprocess a source file
-source/core/PlayerController.cpp.i:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/RobotBattleGame.dir/build.make CMakeFiles/RobotBattleGame.dir/source/core/PlayerController.cpp.i
-.PHONY : source/core/PlayerController.cpp.i
-
-source/core/PlayerController.s: source/core/PlayerController.cpp.s
-.PHONY : source/core/PlayerController.s
-
-# target to generate assembly for a file
-source/core/PlayerController.cpp.s:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/RobotBattleGame.dir/build.make CMakeFiles/RobotBattleGame.dir/source/core/PlayerController.cpp.s
-.PHONY : source/core/PlayerController.cpp.s
-
-source/core/RandomController.o: source/core/RandomController.cpp.o
-.PHONY : source/core/RandomController.o
-
-# target to build an object file
-source/core/RandomController.cpp.o:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/RobotBattleGame.dir/build.make CMakeFiles/RobotBattleGame.dir/source/core/RandomController.cpp.o
-.PHONY : source/core/RandomController.cpp.o
-
-source/core/RandomController.i: source/core/RandomController.cpp.i
-.PHONY : source/core/RandomController.i
+source/core/LongHit.i: source/core/LongHit.cpp.i
+.PHONY : source/core/LongHit.i
 
 # target to preprocess a source file
-source/core/RandomController.cpp.i:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/RobotBattleGame.dir/build.make CMakeFiles/RobotBattleGame.dir/source/core/RandomController.cpp.i
-.PHONY : source/core/RandomController.cpp.i
+source/core/LongHit.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/robot_game_core.dir/build.make CMakeFiles/robot_game_core.dir/source/core/LongHit.cpp.i
+.PHONY : source/core/LongHit.cpp.i
 
-source/core/RandomController.s: source/core/RandomController.cpp.s
-.PHONY : source/core/RandomController.s
+source/core/LongHit.s: source/core/LongHit.cpp.s
+.PHONY : source/core/LongHit.s
 
 # target to generate assembly for a file
-source/core/RandomController.cpp.s:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/RobotBattleGame.dir/build.make CMakeFiles/RobotBattleGame.dir/source/core/RandomController.cpp.s
-.PHONY : source/core/RandomController.cpp.s
+source/core/LongHit.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/robot_game_core.dir/build.make CMakeFiles/robot_game_core.dir/source/core/LongHit.cpp.s
+.PHONY : source/core/LongHit.cpp.s
 
 source/core/Robot.o: source/core/Robot.cpp.o
 .PHONY : source/core/Robot.o
 
 # target to build an object file
 source/core/Robot.cpp.o:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/RobotBattleGame.dir/build.make CMakeFiles/RobotBattleGame.dir/source/core/Robot.cpp.o
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/robot_game_core.dir/build.make CMakeFiles/robot_game_core.dir/source/core/Robot.cpp.o
 .PHONY : source/core/Robot.cpp.o
 
 source/core/Robot.i: source/core/Robot.cpp.i
@@ -334,7 +708,7 @@ source/core/Robot.i: source/core/Robot.cpp.i
 
 # target to preprocess a source file
 source/core/Robot.cpp.i:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/RobotBattleGame.dir/build.make CMakeFiles/RobotBattleGame.dir/source/core/Robot.cpp.i
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/robot_game_core.dir/build.make CMakeFiles/robot_game_core.dir/source/core/Robot.cpp.i
 .PHONY : source/core/Robot.cpp.i
 
 source/core/Robot.s: source/core/Robot.cpp.s
@@ -342,8 +716,56 @@ source/core/Robot.s: source/core/Robot.cpp.s
 
 # target to generate assembly for a file
 source/core/Robot.cpp.s:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/RobotBattleGame.dir/build.make CMakeFiles/RobotBattleGame.dir/source/core/Robot.cpp.s
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/robot_game_core.dir/build.make CMakeFiles/robot_game_core.dir/source/core/Robot.cpp.s
 .PHONY : source/core/Robot.cpp.s
+
+source/core/Spawner.o: source/core/Spawner.cpp.o
+.PHONY : source/core/Spawner.o
+
+# target to build an object file
+source/core/Spawner.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/robot_game_core.dir/build.make CMakeFiles/robot_game_core.dir/source/core/Spawner.cpp.o
+.PHONY : source/core/Spawner.cpp.o
+
+source/core/Spawner.i: source/core/Spawner.cpp.i
+.PHONY : source/core/Spawner.i
+
+# target to preprocess a source file
+source/core/Spawner.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/robot_game_core.dir/build.make CMakeFiles/robot_game_core.dir/source/core/Spawner.cpp.i
+.PHONY : source/core/Spawner.cpp.i
+
+source/core/Spawner.s: source/core/Spawner.cpp.s
+.PHONY : source/core/Spawner.s
+
+# target to generate assembly for a file
+source/core/Spawner.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/robot_game_core.dir/build.make CMakeFiles/robot_game_core.dir/source/core/Spawner.cpp.s
+.PHONY : source/core/Spawner.cpp.s
+
+source/core/Teleportation.o: source/core/Teleportation.cpp.o
+.PHONY : source/core/Teleportation.o
+
+# target to build an object file
+source/core/Teleportation.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/robot_game_core.dir/build.make CMakeFiles/robot_game_core.dir/source/core/Teleportation.cpp.o
+.PHONY : source/core/Teleportation.cpp.o
+
+source/core/Teleportation.i: source/core/Teleportation.cpp.i
+.PHONY : source/core/Teleportation.i
+
+# target to preprocess a source file
+source/core/Teleportation.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/robot_game_core.dir/build.make CMakeFiles/robot_game_core.dir/source/core/Teleportation.cpp.i
+.PHONY : source/core/Teleportation.cpp.i
+
+source/core/Teleportation.s: source/core/Teleportation.cpp.s
+.PHONY : source/core/Teleportation.s
+
+# target to generate assembly for a file
+source/core/Teleportation.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/robot_game_core.dir/build.make CMakeFiles/robot_game_core.dir/source/core/Teleportation.cpp.s
+.PHONY : source/core/Teleportation.cpp.s
 
 source/core/main.o: source/core/main.cpp.o
 .PHONY : source/core/main.o
@@ -378,12 +800,58 @@ help:
 	@echo "... edit_cache"
 	@echo "... rebuild_cache"
 	@echo "... RobotBattleGame"
+	@echo "... robot_game_core"
+	@echo "... source/Controllers/PlayerController.o"
+	@echo "... source/Controllers/PlayerController.i"
+	@echo "... source/Controllers/PlayerController.s"
+	@echo "... source/Controllers/RandomController.o"
+	@echo "... source/Controllers/RandomController.i"
+	@echo "... source/Controllers/RandomController.s"
+	@echo "... source/Items/AttackBoost.o"
+	@echo "... source/Items/AttackBoost.i"
+	@echo "... source/Items/AttackBoost.s"
+	@echo "... source/Items/EnergyPotion.o"
+	@echo "... source/Items/EnergyPotion.i"
+	@echo "... source/Items/EnergyPotion.s"
+	@echo "... source/Items/HealthPotion.o"
+	@echo "... source/Items/HealthPotion.i"
+	@echo "... source/Items/HealthPotion.s"
+	@echo "... source/Items/ItemCreator.o"
+	@echo "... source/Items/ItemCreator.i"
+	@echo "... source/Items/ItemCreator.s"
+	@echo "... source/Statuses/AttackBuff.o"
+	@echo "... source/Statuses/AttackBuff.i"
+	@echo "... source/Statuses/AttackBuff.s"
+	@echo "... source/Statuses/Burning.o"
+	@echo "... source/Statuses/Burning.i"
+	@echo "... source/Statuses/Burning.s"
+	@echo "... source/Statuses/ItemDrop.o"
+	@echo "... source/Statuses/ItemDrop.i"
+	@echo "... source/Statuses/ItemDrop.s"
+	@echo "... source/Statuses/Overload.o"
+	@echo "... source/Statuses/Overload.i"
+	@echo "... source/Statuses/Overload.s"
+	@echo "... source/Statuses/Shield.o"
+	@echo "... source/Statuses/Shield.i"
+	@echo "... source/Statuses/Shield.s"
+	@echo "... source/Statuses/Slowdown.o"
+	@echo "... source/Statuses/Slowdown.i"
+	@echo "... source/Statuses/Slowdown.s"
+	@echo "... source/Statuses/StatusCreator.o"
+	@echo "... source/Statuses/StatusCreator.i"
+	@echo "... source/Statuses/StatusCreator.s"
+	@echo "... source/core/AOE_Hit.o"
+	@echo "... source/core/AOE_Hit.i"
+	@echo "... source/core/AOE_Hit.s"
 	@echo "... source/core/CLIRenderer.o"
 	@echo "... source/core/CLIRenderer.i"
 	@echo "... source/core/CLIRenderer.s"
 	@echo "... source/core/Cell.o"
 	@echo "... source/core/Cell.i"
 	@echo "... source/core/Cell.s"
+	@echo "... source/core/Cursor.o"
+	@echo "... source/core/Cursor.i"
+	@echo "... source/core/Cursor.s"
 	@echo "... source/core/Factory.o"
 	@echo "... source/core/Factory.i"
 	@echo "... source/core/Factory.s"
@@ -393,18 +861,24 @@ help:
 	@echo "... source/core/GameLoop.o"
 	@echo "... source/core/GameLoop.i"
 	@echo "... source/core/GameLoop.s"
+	@echo "... source/core/Heal.o"
+	@echo "... source/core/Heal.i"
+	@echo "... source/core/Heal.s"
 	@echo "... source/core/InputHandler.o"
 	@echo "... source/core/InputHandler.i"
 	@echo "... source/core/InputHandler.s"
-	@echo "... source/core/PlayerController.o"
-	@echo "... source/core/PlayerController.i"
-	@echo "... source/core/PlayerController.s"
-	@echo "... source/core/RandomController.o"
-	@echo "... source/core/RandomController.i"
-	@echo "... source/core/RandomController.s"
+	@echo "... source/core/LongHit.o"
+	@echo "... source/core/LongHit.i"
+	@echo "... source/core/LongHit.s"
 	@echo "... source/core/Robot.o"
 	@echo "... source/core/Robot.i"
 	@echo "... source/core/Robot.s"
+	@echo "... source/core/Spawner.o"
+	@echo "... source/core/Spawner.i"
+	@echo "... source/core/Spawner.s"
+	@echo "... source/core/Teleportation.o"
+	@echo "... source/core/Teleportation.i"
+	@echo "... source/core/Teleportation.s"
 	@echo "... source/core/main.o"
 	@echo "... source/core/main.i"
 	@echo "... source/core/main.s"
@@ -419,6 +893,7 @@ help:
 # No rule that depends on this can have commands that come from listfiles
 # because they might be regenerated.
 cmake_check_build_system:
+	$(CMAKE_COMMAND) -P /home/mihail/OOP/build/CMakeFiles/VerifyGlobs.cmake
 	$(CMAKE_COMMAND) -S$(CMAKE_SOURCE_DIR) -B$(CMAKE_BINARY_DIR) --check-build-system CMakeFiles/Makefile.cmake 0
 .PHONY : cmake_check_build_system
 

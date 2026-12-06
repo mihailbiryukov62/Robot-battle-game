@@ -10,11 +10,8 @@
 #include <stdexcept>
 #include "utility"
 
-namespace {
-
-void spawnRobot(Field& field, Faction faction, Rank rank, std::unique_ptr<Controller> controller) {
+void Spawner::spawnRobot(Field& field, Faction faction, Rank rank, std::unique_ptr<Controller> controller) {
     const Point position = field.findRobotPlacement();
-
     auto robot = std::make_unique<Robot>(faction, position, rank);
     robot->setController(std::move(controller));
 
@@ -23,23 +20,43 @@ void spawnRobot(Field& field, Faction faction, Rank rank, std::unique_ptr<Contro
     }
 }
 
+void Spawner::spawnFactory(Field& field, const FactoryConfig& config) {
+    const Point position = field.findFactoryPlacement();
+
+    if (!field.insideField(position)) {
+        throw std::runtime_error("No suitable position for factory");
+    }
+
+    auto factory = std::make_unique<Factory>(position, config);
+
+    if (!field.addFactory(std::move(factory))) {
+        throw std::runtime_error("Failed to place a starting factory");
+    }
 }
 
 void Spawner::populate(Field& field, const LevelConfig& config) {
-    if (config.enemyCount < 0 || config.teammateCount < 0) {
-        throw std::invalid_argument("Starting robot counts must be non-negative");
+    if (config.enemyCount < 0 ||
+        config.teammateCount < 0 ||
+        config.factoryCount < 0) {
+            throw std::invalid_argument("Entity counts must be non-negative");
     }
 
-    if (config.spawnFactory) {
-        const Point position = field.findFactoryPlacement();
+    if (config.enemyRank < Rank::Scrapper ||
+        config.enemyRank > Rank::Overlord) {
+            throw std::invalid_argument("Invalid enemy rank");
+    }
 
-        if (position != Point{-1, -1}) {
-            auto factory = std::make_unique<Factory>(position, config.factoryCooldown);
+    if (config.factoryCount > 0) {
+        config.factoryConfig.validate();
+    } 
 
-            if (!field.addFactory(std::move(factory))) {
-                throw std::runtime_error("Failed to place the starting factory");
-            }
-        }
+    if (!field.getAllRobots().empty() ||
+        !field.getAllFactories().empty()) {
+            throw std::logic_error("Field has already benn populated");
+    }
+
+    for (int i = 0; i < config.factoryCount; ++i) {
+        spawnFactory(field, config.factoryConfig);
     }
 
     spawnRobot(field, Faction::Player, Rank::Scrapper, std::make_unique<PlayerController>());

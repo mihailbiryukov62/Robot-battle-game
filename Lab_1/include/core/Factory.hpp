@@ -1,7 +1,7 @@
 #pragma once
+
 #include "Point.hpp"
-#include "Faction.hpp"
-#include "RankConfig.hpp"
+#include "FactoryConfig.hpp"
 #include <vector>
 
 class Field;
@@ -10,8 +10,11 @@ class Factory {
 private:
     Point topLeftPosition;
 
+    int currentHP;
+    int maxHP;
+
     Rank initRankForSpawn;
-    Faction faction;
+
     int spawnCooldown;
     int spawnCooldownMax;
 
@@ -20,12 +23,19 @@ private:
 
     Rank getNextRank(Rank current) const;
 public:
-    Factory(const Point& position, int cooldown, int spawnPerUpgrade = 3);
+    Factory(const Point& position, const FactoryConfig& config = {});
 
     Point getPosition() const;
+
+    int getCurrentHP() const;
+    int getMaxHP() const;
+    bool isAlive() const;
+    void takeDamage(int damage);
+
     Rank getCurrentSpawnRank() const;
+
     int getSpawnCooldown() const;
-    int getSpawnCooldondMax() const;
+    int getSpawnCooldowndMax() const;
     int getSpawnCount() const;
     int getSpawnPerUpgrade() const;
 

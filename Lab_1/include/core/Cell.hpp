@@ -1,5 +1,5 @@
 #pragma once
-#include "Statuses/Status.hpp"
+#include "Statuses/StatusType.hpp"
 #include <vector>
 
 class Robot;
@@ -24,6 +24,7 @@ public:
     void setRobot(Robot* robot);
     void setFactory(Factory* factory);
     void clearRobot();
+    void clearFactory();
 
     Robot* getRobot() const;
     Factory* getFactory() const;

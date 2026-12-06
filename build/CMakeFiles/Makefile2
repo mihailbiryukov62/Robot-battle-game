@@ -63,6 +63,7 @@ CMAKE_BINARY_DIR = /home/mihail/OOP/build
 # Directory level rules for the build root directory
 
 # The main recursive "all" target.
+all: CMakeFiles/robot_game_core.dir/all
 all: CMakeFiles/RobotBattleGame.dir/all
 .PHONY : all
 
@@ -71,22 +72,49 @@ preinstall:
 .PHONY : preinstall
 
 # The main recursive "clean" target.
+clean: CMakeFiles/robot_game_core.dir/clean
 clean: CMakeFiles/RobotBattleGame.dir/clean
 .PHONY : clean
+
+#=============================================================================
+# Target rules for target CMakeFiles/robot_game_core.dir
+
+# All Build rule for target.
+CMakeFiles/robot_game_core.dir/all:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/robot_game_core.dir/build.make CMakeFiles/robot_game_core.dir/depend
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/robot_game_core.dir/build.make CMakeFiles/robot_game_core.dir/build
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --progress-dir=/home/mihail/OOP/build/CMakeFiles --progress-num=3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29 "Built target robot_game_core"
+.PHONY : CMakeFiles/robot_game_core.dir/all
+
+# Build rule for subdir invocation for target.
+CMakeFiles/robot_game_core.dir/rule: cmake_check_build_system
+	$(CMAKE_COMMAND) -E cmake_progress_start /home/mihail/OOP/build/CMakeFiles 27
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 CMakeFiles/robot_game_core.dir/all
+	$(CMAKE_COMMAND) -E cmake_progress_start /home/mihail/OOP/build/CMakeFiles 0
+.PHONY : CMakeFiles/robot_game_core.dir/rule
+
+# Convenience name for target.
+robot_game_core: CMakeFiles/robot_game_core.dir/rule
+.PHONY : robot_game_core
+
+# clean rule for target.
+CMakeFiles/robot_game_core.dir/clean:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/robot_game_core.dir/build.make CMakeFiles/robot_game_core.dir/clean
+.PHONY : CMakeFiles/robot_game_core.dir/clean
 
 #=============================================================================
 # Target rules for target CMakeFiles/RobotBattleGame.dir
 
 # All Build rule for target.
-CMakeFiles/RobotBattleGame.dir/all:
+CMakeFiles/RobotBattleGame.dir/all: CMakeFiles/robot_game_core.dir/all
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/RobotBattleGame.dir/build.make CMakeFiles/RobotBattleGame.dir/depend
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/RobotBattleGame.dir/build.make CMakeFiles/RobotBattleGame.dir/build
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --progress-dir=/home/mihail/OOP/build/CMakeFiles --progress-num=1,2,3,4,5,6,7,8,9,10,11 "Built target RobotBattleGame"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --progress-dir=/home/mihail/OOP/build/CMakeFiles --progress-num=1,2 "Built target RobotBattleGame"
 .PHONY : CMakeFiles/RobotBattleGame.dir/all
 
 # Build rule for subdir invocation for target.
 CMakeFiles/RobotBattleGame.dir/rule: cmake_check_build_system
-	$(CMAKE_COMMAND) -E cmake_progress_start /home/mihail/OOP/build/CMakeFiles 11
+	$(CMAKE_COMMAND) -E cmake_progress_start /home/mihail/OOP/build/CMakeFiles 29
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 CMakeFiles/RobotBattleGame.dir/all
 	$(CMAKE_COMMAND) -E cmake_progress_start /home/mihail/OOP/build/CMakeFiles 0
 .PHONY : CMakeFiles/RobotBattleGame.dir/rule
@@ -107,6 +135,7 @@ CMakeFiles/RobotBattleGame.dir/clean:
 # No rule that depends on this can have commands that come from listfiles
 # because they might be regenerated.
 cmake_check_build_system:
+	$(CMAKE_COMMAND) -P /home/mihail/OOP/build/CMakeFiles/VerifyGlobs.cmake
 	$(CMAKE_COMMAND) -S$(CMAKE_SOURCE_DIR) -B$(CMAKE_BINARY_DIR) --check-build-system CMakeFiles/Makefile.cmake 0
 .PHONY : cmake_check_build_system
 

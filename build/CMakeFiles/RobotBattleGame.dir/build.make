@@ -69,136 +69,10 @@ include CMakeFiles/RobotBattleGame.dir/progress.make
 # Include the compile flags for this target's objects.
 include CMakeFiles/RobotBattleGame.dir/flags.make
 
-CMakeFiles/RobotBattleGame.dir/source/core/CLIRenderer.cpp.o: CMakeFiles/RobotBattleGame.dir/flags.make
-CMakeFiles/RobotBattleGame.dir/source/core/CLIRenderer.cpp.o: /home/mihail/OOP/Lab_1/source/core/CLIRenderer.cpp
-CMakeFiles/RobotBattleGame.dir/source/core/CLIRenderer.cpp.o: CMakeFiles/RobotBattleGame.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/mihail/OOP/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_1) "Building CXX object CMakeFiles/RobotBattleGame.dir/source/core/CLIRenderer.cpp.o"
-	/usr/bin/g++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/RobotBattleGame.dir/source/core/CLIRenderer.cpp.o -MF CMakeFiles/RobotBattleGame.dir/source/core/CLIRenderer.cpp.o.d -o CMakeFiles/RobotBattleGame.dir/source/core/CLIRenderer.cpp.o -c /home/mihail/OOP/Lab_1/source/core/CLIRenderer.cpp
-
-CMakeFiles/RobotBattleGame.dir/source/core/CLIRenderer.cpp.i: cmake_force
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing CXX source to CMakeFiles/RobotBattleGame.dir/source/core/CLIRenderer.cpp.i"
-	/usr/bin/g++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /home/mihail/OOP/Lab_1/source/core/CLIRenderer.cpp > CMakeFiles/RobotBattleGame.dir/source/core/CLIRenderer.cpp.i
-
-CMakeFiles/RobotBattleGame.dir/source/core/CLIRenderer.cpp.s: cmake_force
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/RobotBattleGame.dir/source/core/CLIRenderer.cpp.s"
-	/usr/bin/g++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/mihail/OOP/Lab_1/source/core/CLIRenderer.cpp -o CMakeFiles/RobotBattleGame.dir/source/core/CLIRenderer.cpp.s
-
-CMakeFiles/RobotBattleGame.dir/source/core/Cell.cpp.o: CMakeFiles/RobotBattleGame.dir/flags.make
-CMakeFiles/RobotBattleGame.dir/source/core/Cell.cpp.o: /home/mihail/OOP/Lab_1/source/core/Cell.cpp
-CMakeFiles/RobotBattleGame.dir/source/core/Cell.cpp.o: CMakeFiles/RobotBattleGame.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/mihail/OOP/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_2) "Building CXX object CMakeFiles/RobotBattleGame.dir/source/core/Cell.cpp.o"
-	/usr/bin/g++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/RobotBattleGame.dir/source/core/Cell.cpp.o -MF CMakeFiles/RobotBattleGame.dir/source/core/Cell.cpp.o.d -o CMakeFiles/RobotBattleGame.dir/source/core/Cell.cpp.o -c /home/mihail/OOP/Lab_1/source/core/Cell.cpp
-
-CMakeFiles/RobotBattleGame.dir/source/core/Cell.cpp.i: cmake_force
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing CXX source to CMakeFiles/RobotBattleGame.dir/source/core/Cell.cpp.i"
-	/usr/bin/g++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /home/mihail/OOP/Lab_1/source/core/Cell.cpp > CMakeFiles/RobotBattleGame.dir/source/core/Cell.cpp.i
-
-CMakeFiles/RobotBattleGame.dir/source/core/Cell.cpp.s: cmake_force
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/RobotBattleGame.dir/source/core/Cell.cpp.s"
-	/usr/bin/g++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/mihail/OOP/Lab_1/source/core/Cell.cpp -o CMakeFiles/RobotBattleGame.dir/source/core/Cell.cpp.s
-
-CMakeFiles/RobotBattleGame.dir/source/core/Factory.cpp.o: CMakeFiles/RobotBattleGame.dir/flags.make
-CMakeFiles/RobotBattleGame.dir/source/core/Factory.cpp.o: /home/mihail/OOP/Lab_1/source/core/Factory.cpp
-CMakeFiles/RobotBattleGame.dir/source/core/Factory.cpp.o: CMakeFiles/RobotBattleGame.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/mihail/OOP/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_3) "Building CXX object CMakeFiles/RobotBattleGame.dir/source/core/Factory.cpp.o"
-	/usr/bin/g++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/RobotBattleGame.dir/source/core/Factory.cpp.o -MF CMakeFiles/RobotBattleGame.dir/source/core/Factory.cpp.o.d -o CMakeFiles/RobotBattleGame.dir/source/core/Factory.cpp.o -c /home/mihail/OOP/Lab_1/source/core/Factory.cpp
-
-CMakeFiles/RobotBattleGame.dir/source/core/Factory.cpp.i: cmake_force
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing CXX source to CMakeFiles/RobotBattleGame.dir/source/core/Factory.cpp.i"
-	/usr/bin/g++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /home/mihail/OOP/Lab_1/source/core/Factory.cpp > CMakeFiles/RobotBattleGame.dir/source/core/Factory.cpp.i
-
-CMakeFiles/RobotBattleGame.dir/source/core/Factory.cpp.s: cmake_force
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/RobotBattleGame.dir/source/core/Factory.cpp.s"
-	/usr/bin/g++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/mihail/OOP/Lab_1/source/core/Factory.cpp -o CMakeFiles/RobotBattleGame.dir/source/core/Factory.cpp.s
-
-CMakeFiles/RobotBattleGame.dir/source/core/Field.cpp.o: CMakeFiles/RobotBattleGame.dir/flags.make
-CMakeFiles/RobotBattleGame.dir/source/core/Field.cpp.o: /home/mihail/OOP/Lab_1/source/core/Field.cpp
-CMakeFiles/RobotBattleGame.dir/source/core/Field.cpp.o: CMakeFiles/RobotBattleGame.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/mihail/OOP/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_4) "Building CXX object CMakeFiles/RobotBattleGame.dir/source/core/Field.cpp.o"
-	/usr/bin/g++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/RobotBattleGame.dir/source/core/Field.cpp.o -MF CMakeFiles/RobotBattleGame.dir/source/core/Field.cpp.o.d -o CMakeFiles/RobotBattleGame.dir/source/core/Field.cpp.o -c /home/mihail/OOP/Lab_1/source/core/Field.cpp
-
-CMakeFiles/RobotBattleGame.dir/source/core/Field.cpp.i: cmake_force
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing CXX source to CMakeFiles/RobotBattleGame.dir/source/core/Field.cpp.i"
-	/usr/bin/g++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /home/mihail/OOP/Lab_1/source/core/Field.cpp > CMakeFiles/RobotBattleGame.dir/source/core/Field.cpp.i
-
-CMakeFiles/RobotBattleGame.dir/source/core/Field.cpp.s: cmake_force
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/RobotBattleGame.dir/source/core/Field.cpp.s"
-	/usr/bin/g++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/mihail/OOP/Lab_1/source/core/Field.cpp -o CMakeFiles/RobotBattleGame.dir/source/core/Field.cpp.s
-
-CMakeFiles/RobotBattleGame.dir/source/core/GameLoop.cpp.o: CMakeFiles/RobotBattleGame.dir/flags.make
-CMakeFiles/RobotBattleGame.dir/source/core/GameLoop.cpp.o: /home/mihail/OOP/Lab_1/source/core/GameLoop.cpp
-CMakeFiles/RobotBattleGame.dir/source/core/GameLoop.cpp.o: CMakeFiles/RobotBattleGame.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/mihail/OOP/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_5) "Building CXX object CMakeFiles/RobotBattleGame.dir/source/core/GameLoop.cpp.o"
-	/usr/bin/g++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/RobotBattleGame.dir/source/core/GameLoop.cpp.o -MF CMakeFiles/RobotBattleGame.dir/source/core/GameLoop.cpp.o.d -o CMakeFiles/RobotBattleGame.dir/source/core/GameLoop.cpp.o -c /home/mihail/OOP/Lab_1/source/core/GameLoop.cpp
-
-CMakeFiles/RobotBattleGame.dir/source/core/GameLoop.cpp.i: cmake_force
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing CXX source to CMakeFiles/RobotBattleGame.dir/source/core/GameLoop.cpp.i"
-	/usr/bin/g++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /home/mihail/OOP/Lab_1/source/core/GameLoop.cpp > CMakeFiles/RobotBattleGame.dir/source/core/GameLoop.cpp.i
-
-CMakeFiles/RobotBattleGame.dir/source/core/GameLoop.cpp.s: cmake_force
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/RobotBattleGame.dir/source/core/GameLoop.cpp.s"
-	/usr/bin/g++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/mihail/OOP/Lab_1/source/core/GameLoop.cpp -o CMakeFiles/RobotBattleGame.dir/source/core/GameLoop.cpp.s
-
-CMakeFiles/RobotBattleGame.dir/source/core/InputHandler.cpp.o: CMakeFiles/RobotBattleGame.dir/flags.make
-CMakeFiles/RobotBattleGame.dir/source/core/InputHandler.cpp.o: /home/mihail/OOP/Lab_1/source/core/InputHandler.cpp
-CMakeFiles/RobotBattleGame.dir/source/core/InputHandler.cpp.o: CMakeFiles/RobotBattleGame.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/mihail/OOP/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_6) "Building CXX object CMakeFiles/RobotBattleGame.dir/source/core/InputHandler.cpp.o"
-	/usr/bin/g++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/RobotBattleGame.dir/source/core/InputHandler.cpp.o -MF CMakeFiles/RobotBattleGame.dir/source/core/InputHandler.cpp.o.d -o CMakeFiles/RobotBattleGame.dir/source/core/InputHandler.cpp.o -c /home/mihail/OOP/Lab_1/source/core/InputHandler.cpp
-
-CMakeFiles/RobotBattleGame.dir/source/core/InputHandler.cpp.i: cmake_force
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing CXX source to CMakeFiles/RobotBattleGame.dir/source/core/InputHandler.cpp.i"
-	/usr/bin/g++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /home/mihail/OOP/Lab_1/source/core/InputHandler.cpp > CMakeFiles/RobotBattleGame.dir/source/core/InputHandler.cpp.i
-
-CMakeFiles/RobotBattleGame.dir/source/core/InputHandler.cpp.s: cmake_force
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/RobotBattleGame.dir/source/core/InputHandler.cpp.s"
-	/usr/bin/g++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/mihail/OOP/Lab_1/source/core/InputHandler.cpp -o CMakeFiles/RobotBattleGame.dir/source/core/InputHandler.cpp.s
-
-CMakeFiles/RobotBattleGame.dir/source/core/PlayerController.cpp.o: CMakeFiles/RobotBattleGame.dir/flags.make
-CMakeFiles/RobotBattleGame.dir/source/core/PlayerController.cpp.o: /home/mihail/OOP/Lab_1/source/core/PlayerController.cpp
-CMakeFiles/RobotBattleGame.dir/source/core/PlayerController.cpp.o: CMakeFiles/RobotBattleGame.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/mihail/OOP/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_7) "Building CXX object CMakeFiles/RobotBattleGame.dir/source/core/PlayerController.cpp.o"
-	/usr/bin/g++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/RobotBattleGame.dir/source/core/PlayerController.cpp.o -MF CMakeFiles/RobotBattleGame.dir/source/core/PlayerController.cpp.o.d -o CMakeFiles/RobotBattleGame.dir/source/core/PlayerController.cpp.o -c /home/mihail/OOP/Lab_1/source/core/PlayerController.cpp
-
-CMakeFiles/RobotBattleGame.dir/source/core/PlayerController.cpp.i: cmake_force
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing CXX source to CMakeFiles/RobotBattleGame.dir/source/core/PlayerController.cpp.i"
-	/usr/bin/g++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /home/mihail/OOP/Lab_1/source/core/PlayerController.cpp > CMakeFiles/RobotBattleGame.dir/source/core/PlayerController.cpp.i
-
-CMakeFiles/RobotBattleGame.dir/source/core/PlayerController.cpp.s: cmake_force
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/RobotBattleGame.dir/source/core/PlayerController.cpp.s"
-	/usr/bin/g++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/mihail/OOP/Lab_1/source/core/PlayerController.cpp -o CMakeFiles/RobotBattleGame.dir/source/core/PlayerController.cpp.s
-
-CMakeFiles/RobotBattleGame.dir/source/core/RandomController.cpp.o: CMakeFiles/RobotBattleGame.dir/flags.make
-CMakeFiles/RobotBattleGame.dir/source/core/RandomController.cpp.o: /home/mihail/OOP/Lab_1/source/core/RandomController.cpp
-CMakeFiles/RobotBattleGame.dir/source/core/RandomController.cpp.o: CMakeFiles/RobotBattleGame.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/mihail/OOP/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_8) "Building CXX object CMakeFiles/RobotBattleGame.dir/source/core/RandomController.cpp.o"
-	/usr/bin/g++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/RobotBattleGame.dir/source/core/RandomController.cpp.o -MF CMakeFiles/RobotBattleGame.dir/source/core/RandomController.cpp.o.d -o CMakeFiles/RobotBattleGame.dir/source/core/RandomController.cpp.o -c /home/mihail/OOP/Lab_1/source/core/RandomController.cpp
-
-CMakeFiles/RobotBattleGame.dir/source/core/RandomController.cpp.i: cmake_force
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing CXX source to CMakeFiles/RobotBattleGame.dir/source/core/RandomController.cpp.i"
-	/usr/bin/g++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /home/mihail/OOP/Lab_1/source/core/RandomController.cpp > CMakeFiles/RobotBattleGame.dir/source/core/RandomController.cpp.i
-
-CMakeFiles/RobotBattleGame.dir/source/core/RandomController.cpp.s: cmake_force
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/RobotBattleGame.dir/source/core/RandomController.cpp.s"
-	/usr/bin/g++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/mihail/OOP/Lab_1/source/core/RandomController.cpp -o CMakeFiles/RobotBattleGame.dir/source/core/RandomController.cpp.s
-
-CMakeFiles/RobotBattleGame.dir/source/core/Robot.cpp.o: CMakeFiles/RobotBattleGame.dir/flags.make
-CMakeFiles/RobotBattleGame.dir/source/core/Robot.cpp.o: /home/mihail/OOP/Lab_1/source/core/Robot.cpp
-CMakeFiles/RobotBattleGame.dir/source/core/Robot.cpp.o: CMakeFiles/RobotBattleGame.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/mihail/OOP/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_9) "Building CXX object CMakeFiles/RobotBattleGame.dir/source/core/Robot.cpp.o"
-	/usr/bin/g++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/RobotBattleGame.dir/source/core/Robot.cpp.o -MF CMakeFiles/RobotBattleGame.dir/source/core/Robot.cpp.o.d -o CMakeFiles/RobotBattleGame.dir/source/core/Robot.cpp.o -c /home/mihail/OOP/Lab_1/source/core/Robot.cpp
-
-CMakeFiles/RobotBattleGame.dir/source/core/Robot.cpp.i: cmake_force
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing CXX source to CMakeFiles/RobotBattleGame.dir/source/core/Robot.cpp.i"
-	/usr/bin/g++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /home/mihail/OOP/Lab_1/source/core/Robot.cpp > CMakeFiles/RobotBattleGame.dir/source/core/Robot.cpp.i
-
-CMakeFiles/RobotBattleGame.dir/source/core/Robot.cpp.s: cmake_force
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/RobotBattleGame.dir/source/core/Robot.cpp.s"
-	/usr/bin/g++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/mihail/OOP/Lab_1/source/core/Robot.cpp -o CMakeFiles/RobotBattleGame.dir/source/core/Robot.cpp.s
-
 CMakeFiles/RobotBattleGame.dir/source/core/main.cpp.o: CMakeFiles/RobotBattleGame.dir/flags.make
 CMakeFiles/RobotBattleGame.dir/source/core/main.cpp.o: /home/mihail/OOP/Lab_1/source/core/main.cpp
 CMakeFiles/RobotBattleGame.dir/source/core/main.cpp.o: CMakeFiles/RobotBattleGame.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/mihail/OOP/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_10) "Building CXX object CMakeFiles/RobotBattleGame.dir/source/core/main.cpp.o"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/mihail/OOP/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_1) "Building CXX object CMakeFiles/RobotBattleGame.dir/source/core/main.cpp.o"
 	/usr/bin/g++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/RobotBattleGame.dir/source/core/main.cpp.o -MF CMakeFiles/RobotBattleGame.dir/source/core/main.cpp.o.d -o CMakeFiles/RobotBattleGame.dir/source/core/main.cpp.o -c /home/mihail/OOP/Lab_1/source/core/main.cpp
 
 CMakeFiles/RobotBattleGame.dir/source/core/main.cpp.i: cmake_force
@@ -211,33 +85,16 @@ CMakeFiles/RobotBattleGame.dir/source/core/main.cpp.s: cmake_force
 
 # Object files for target RobotBattleGame
 RobotBattleGame_OBJECTS = \
-"CMakeFiles/RobotBattleGame.dir/source/core/CLIRenderer.cpp.o" \
-"CMakeFiles/RobotBattleGame.dir/source/core/Cell.cpp.o" \
-"CMakeFiles/RobotBattleGame.dir/source/core/Factory.cpp.o" \
-"CMakeFiles/RobotBattleGame.dir/source/core/Field.cpp.o" \
-"CMakeFiles/RobotBattleGame.dir/source/core/GameLoop.cpp.o" \
-"CMakeFiles/RobotBattleGame.dir/source/core/InputHandler.cpp.o" \
-"CMakeFiles/RobotBattleGame.dir/source/core/PlayerController.cpp.o" \
-"CMakeFiles/RobotBattleGame.dir/source/core/RandomController.cpp.o" \
-"CMakeFiles/RobotBattleGame.dir/source/core/Robot.cpp.o" \
 "CMakeFiles/RobotBattleGame.dir/source/core/main.cpp.o"
 
 # External object files for target RobotBattleGame
 RobotBattleGame_EXTERNAL_OBJECTS =
 
-RobotBattleGame: CMakeFiles/RobotBattleGame.dir/source/core/CLIRenderer.cpp.o
-RobotBattleGame: CMakeFiles/RobotBattleGame.dir/source/core/Cell.cpp.o
-RobotBattleGame: CMakeFiles/RobotBattleGame.dir/source/core/Factory.cpp.o
-RobotBattleGame: CMakeFiles/RobotBattleGame.dir/source/core/Field.cpp.o
-RobotBattleGame: CMakeFiles/RobotBattleGame.dir/source/core/GameLoop.cpp.o
-RobotBattleGame: CMakeFiles/RobotBattleGame.dir/source/core/InputHandler.cpp.o
-RobotBattleGame: CMakeFiles/RobotBattleGame.dir/source/core/PlayerController.cpp.o
-RobotBattleGame: CMakeFiles/RobotBattleGame.dir/source/core/RandomController.cpp.o
-RobotBattleGame: CMakeFiles/RobotBattleGame.dir/source/core/Robot.cpp.o
 RobotBattleGame: CMakeFiles/RobotBattleGame.dir/source/core/main.cpp.o
 RobotBattleGame: CMakeFiles/RobotBattleGame.dir/build.make
+RobotBattleGame: librobot_game_core.a
 RobotBattleGame: CMakeFiles/RobotBattleGame.dir/link.txt
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --bold --progress-dir=/home/mihail/OOP/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_11) "Linking CXX executable RobotBattleGame"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --bold --progress-dir=/home/mihail/OOP/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_2) "Linking CXX executable RobotBattleGame"
 	$(CMAKE_COMMAND) -E cmake_link_script CMakeFiles/RobotBattleGame.dir/link.txt --verbose=$(VERBOSE)
 
 # Rule to build all files generated by this target.

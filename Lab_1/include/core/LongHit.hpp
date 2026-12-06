@@ -1,4 +1,5 @@
 #pragma once
+
 #include "Ability.hpp"
 
 class LongHit : public IAbility {
