@@ -55,6 +55,10 @@ void Spawner::populate(Field& field, const LevelConfig& config) {
             throw std::logic_error("Field has already benn populated");
     }
 
+    for (int i = 0; i < config.factoryCount; ++i) {
+        spawnFactory(field, config.factoryConfig);
+    }
+
     spawnRobot(field, Faction::Player, Rank::Scrapper, std::make_unique<PlayerController>());
 
     for (int i = 0; i < config.enemyCount; ++i) {

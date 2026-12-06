@@ -14,7 +14,6 @@ private:
     int maxHP;
 
     Rank initRankForSpawn;
-    Faction faction;
 
     int spawnCooldown;
     int spawnCooldownMax;

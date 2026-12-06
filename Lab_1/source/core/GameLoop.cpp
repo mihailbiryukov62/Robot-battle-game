@@ -20,6 +20,7 @@ Game::Game() :
     renderer(field, lastMessage),
     gameRunning(true)
 {
+    field.generateRandomTerrain();
     Spawner spawner;
     spawner.populate(field, LevelConfig{});
 }

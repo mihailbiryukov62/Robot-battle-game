@@ -10,23 +10,17 @@ namespace {
     constexpr int MAX_FIELD_SIZE = 50;
 }
 
-Field::Field(size_t width, size_t height) {
+Field::Field(size_t width, size_t height) : width(width), height(height) {
     if (width < MIN_FIELD_SIZE || width > MAX_FIELD_SIZE || height < MIN_FIELD_SIZE ||
         height > MAX_FIELD_SIZE) {
         throw std::invalid_argument("Field size must be if range [" +
             std::to_string(MIN_FIELD_SIZE) + ", " + 
             std::to_string(MAX_FIELD_SIZE) + "]");
     }
-    this->width = width;
-    this->height = height;
 
-    grid.assign(this->height, std::vector<Cell>(this->width, Cell(true)));
-    visible.assign(this->height, std::vector<bool>(this->width, false));
-    explored.assign(this->height, std::vector<bool>(this->width, false));
-    
-    generateObstacles();
-    ensureConnectivity();
-    generateStatuses();
+    grid.assign(height, std::vector<Cell>(width, Cell(true)));
+    visible.assign(height, std::vector<bool>(width, false));
+    explored.assign(height, std::vector<bool>(width, false));
 }
 
 size_t Field::getWidth() const { return width; }
@@ -43,7 +37,7 @@ void Field::validatePoint(const Point& position) const {
     }
 }
 
-const Cell& Field::getCell(const Point& point) {
+const Cell& Field::getCell(const Point& point) const {
     validatePoint(point);
     return grid[point.y][point.x];
 }
@@ -189,6 +183,20 @@ Point Field::findRobotPlacement() const {
     return suitablePoints[index];
 }
 
+void Field::generateRandomTerrain() {
+    if (!robots.empty() || !removedRobots.empty() || !factories.empty()) {
+        throw std::logic_error("Cannot generate terrain on populated field");
+    }
+
+    grid.assign(height, std::vector<Cell>(width, Cell(true)));
+    visible.assign(height, std::vector<bool>(width, false));
+    explored.assign(height, std::vector<bool>(width, false));
+
+    generateObstacles();
+    ensureConnectivity();
+    generateStatuses();
+}
+
 void Field::generateObstacles() {
     int wallsCount = (width * height) * 0.2;
     auto& generator = RandomGenerator::getInstance().getGenerator();
@@ -297,7 +305,7 @@ void Field::carvePath(const Point& from, const Point& to) {
             ++current.x;
         } else if (current.x > to.x) {
             --current.x;
-        } else if (current.y > to.y) {
+        } else if (current.y < to.y) {
             ++current.y;
         } else if (current.y > to.y) {
             --current.y;
@@ -345,6 +353,80 @@ bool Field::hasFreeSpawnCell(const Factory& factory) const {
     return false;
 }
 
+bool Field::preservesFactoryAccess(const Factory& candidate) const {
+    const auto occupiedPoints = candidate.getOccupiedPoints();
+    
+    const auto isFreeTerrain = [&](const Point& point) {
+        if (!insideField(point)) return false;
+
+        const Cell& cell = grid[point.y][point.x];
+
+        if (!cell.isPassable() || cell.hasFactory()) return false;
+
+        return std::find(occupiedPoints.begin(), occupiedPoints.end(), point) == occupiedPoints.end();
+    };
+
+    const auto hasAccess = [&](const Factory& factory) {
+        for (const Point& point : factory.getPotentialSpawnPoints()) {
+            if (isFreeTerrain(point)) {
+                return true;
+            }
+        }
+        return false;
+    };
+
+    if (!hasAccess(candidate)) return false;
+
+    for (const auto& factory : factories) {
+        if (!hasAccess(*factory)) return false;
+    }
+
+    std::vector<std::vector<bool>> visited(height, std::vector<bool>(width, false));
+    Point start{-1, -1};
+    size_t freeCount = 0;
+
+    for (int y = 0; y < static_cast<int>(height); ++y) {
+        for (int x = 0; x < static_cast<int>(width); ++x) {
+            const Point point{x, y};
+            if (isFreeTerrain(point)) {
+                start = point;
+                ++freeCount;
+            }
+        }
+    }
+
+    if (freeCount == 0) return false;
+
+    std::queue<Point> queue;
+
+    queue.push(start);
+    visited[start.y][start.x] = true;
+
+    size_t reachableCount = 0;
+
+    while (!queue.empty()) {
+        const Point current = queue.front();
+        queue.pop();
+        ++reachableCount;
+
+        const Point neighbors[] = {
+            {current.x - 1, current.y},
+            {current.x + 1, current.y},
+            {current.x, current.y - 1},
+            {current.x, current.y + 1}
+        };
+
+        for (const Point& point : neighbors) {
+            if (isFreeTerrain(point) && !visited[point.y][point.x]) {
+                visited[point.y][point.x] = true;
+                queue.push(point);
+            }
+        }
+    }
+
+    return reachableCount == freeCount;
+}
+
 Point Field::findFactoryPlacement() const {
     std::vector<Point> potencialPoints;
 
@@ -368,13 +450,18 @@ Point Field::findFactoryPlacement() const {
         }
     }
 
-    if (potencialPoints.empty()) {
-        return {-1, -1};
+    auto& generator = RandomGenerator::getInstance().getGenerator();
+    std::shuffle(potencialPoints.begin(), potencialPoints.end(), generator);
+
+    for (const Point& position : potencialPoints) {
+        Factory candidate(position);
+        
+        if (preservesFactoryAccess(candidate)) {
+            return position;
+        }
     }
-    
-    const int lastIndex = static_cast<int>(potencialPoints.size()) - 1;
-    const int index = RandomGenerator::getInstance().getInt(0, lastIndex);
-    return potencialPoints[index];
+
+    return {-1, -1};
 }
 
 bool Field::addFactory(std::unique_ptr<Factory> factory) {

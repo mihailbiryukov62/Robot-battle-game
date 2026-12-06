@@ -43,8 +43,6 @@ void Cell::clearFactory() {
     factory = nullptr;
 }
 
-//возможно позже будет добавлена логика уничтожения заводов
-
 Robot* Cell::getRobot() const {
     return robot;
 }
@@ -54,7 +52,7 @@ Factory* Cell::getFactory() const {
 }
 
 bool Cell::hasRobot() const {
-    return robot != nullptr; // проверку на жизнь
+    return robot != nullptr;
 }
 
 bool Cell::hasFactory() const {
