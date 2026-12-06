@@ -24,6 +24,7 @@ public:
     void setRobot(Robot* robot);
     void setFactory(Factory* factory);
     void clearRobot();
+    void clearFactory();
 
     Robot* getRobot() const;
     Factory* getFactory() const;

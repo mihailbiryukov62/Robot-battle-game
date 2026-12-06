@@ -3,6 +3,8 @@
 #include "core/Field.hpp"
 #include "Statuses/Overload.hpp"
 #include <format>
+#include <vector>
+#include <algorithm>
 
 namespace {
     constexpr int BASE_RANGE = 1;
@@ -46,21 +48,49 @@ bool AOE_Hit::canUse(const Robot& self) const {
 void AOE_Hit::useAbility(Robot& self, Field& field) {
     if (!self.spendEnergy(ENERGY_RATE)) return;
 
-    Point selfPos = self.getPosition();
-    for (size_t y = selfPos.y - range; y <= selfPos.y + range; y++) {
-        for (size_t x = selfPos.x - range; x <= selfPos.x + range; x++) {
-            Robot* other = field.getRobotAtPoint(Point {x, y});
-            if (other == nullptr || other->getFaction() != Faction::Enemy) continue;
+    const Point selfPos = self.getPosition();
 
-            other->takeDamage(DAMAGE);
+    std::vector<Factory*> affectedFactories;
 
-            if (other->isAlive()) {
-                other->addStatus(std::make_unique<Overload>());
-            } else {
-                const auto reward = other->getRewardXP();
-                field.removeRobot(other);
-                self.gainXP(reward);
+    for (int y = selfPos.y - range; y <= selfPos.y + range; ++y) {
+        for (int x = selfPos.x - range; x <= selfPos.x + range; ++x) {
+            const Point point{x, y};
+
+            if (!field.insideField(point)) continue;
+
+            Robot* other = field.getRobotAtPoint(point);
+
+            if (other && other->isAlive() && self.isEnemyOf(*other)) {
+                other->takeDamage(DAMAGE);
+
+                if (other->isAlive()) {
+                    other->addStatus(std::make_unique<Overload>());
+                } else {
+                    const auto reward = other->getRewardXP();
+                    field.removeRobot(other);
+                    self.gainXP(reward);
+                }
             }
+
+            if (self.getFaction() == Faction::Enemy) continue;
+
+            Factory* factory = field.getFactoryAt(point);
+
+            if (factory != nullptr &&
+                std::find(affectedFactories.begin(),
+                          affectedFactories.end(),
+                          factory) == affectedFactories.end()) {
+
+                        affectedFactories.push_back(factory);
+            }
+        }
+    }
+
+    for (Factory* factory : affectedFactories) {
+        factory->takeDamage(DAMAGE);
+
+        if (!factory->isAlive()) {
+            field.removeFactory(factory);
         }
     }
 }

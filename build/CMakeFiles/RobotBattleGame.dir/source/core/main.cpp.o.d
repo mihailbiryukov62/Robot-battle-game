@@ -209,12 +209,21 @@ CMakeFiles/RobotBattleGame.dir/source/core/main.cpp.o: \
  /usr/include/c++/13/pstl/glue_memory_defs.h \
  /usr/include/c++/13/pstl/execution_defs.h \
  /home/mihail/OOP/Lab_1/include/core/Cell.hpp \
+ /home/mihail/OOP/Lab_1/include/Statuses/Status.hpp \
+ /home/mihail/OOP/Lab_1/include/Statuses/StatusType.hpp \
  /home/mihail/OOP/Lab_1/include/core/Point.hpp \
  /home/mihail/OOP/Lab_1/include/core/Robot.hpp \
  /home/mihail/OOP/Lab_1/include/core/RankConfig.hpp \
  /home/mihail/OOP/Lab_1/include/core/Faction.hpp \
  /home/mihail/OOP/Lab_1/include/core/Command.hpp \
- /home/mihail/OOP/Lab_1/include/core/Controller.hpp \
+ /home/mihail/OOP/Lab_1/include/core/AbilityTarget.hpp \
+ /home/mihail/OOP/Lab_1/include/Items/Item.hpp \
+ /home/mihail/OOP/Lab_1/include/Controllers/Controller.hpp \
+ /usr/include/c++/13/map /usr/include/c++/13/bits/stl_tree.h \
+ /usr/include/c++/13/bits/stl_map.h \
+ /usr/include/c++/13/bits/stl_multimap.h \
+ /home/mihail/OOP/Lab_1/include/core/Ability.hpp \
+ /home/mihail/OOP/Lab_1/include/core/Factory.hpp \
  /home/mihail/OOP/Lab_1/include/core/RandomGenerator.hpp \
  /usr/include/c++/13/random /usr/include/c++/13/cmath /usr/include/math.h \
  /usr/include/x86_64-linux-gnu/bits/math-vector.h \
@@ -245,8 +254,10 @@ CMakeFiles/RobotBattleGame.dir/source/core/main.cpp.o: \
  /usr/include/c++/13/bits/random.tcc /usr/include/c++/13/numeric \
  /usr/include/c++/13/bits/stl_numeric.h \
  /usr/include/c++/13/pstl/glue_numeric_defs.h \
- /home/mihail/OOP/Lab_1/include/core/Factory.hpp \
- /home/mihail/OOP/Lab_1/include/core/PlayerController.hpp \
+ /home/mihail/OOP/Lab_1/include/Controllers/PlayerController.hpp \
+ /home/mihail/OOP/Lab_1/include/core/Cursor.hpp \
+ /home/mihail/OOP/Lab_1/include/Controllers/RandomController.hpp \
+ /home/mihail/OOP/Lab_1/include/core/CLIRenderer.hpp \
  /home/mihail/OOP/Lab_1/include/core/InputHandler.hpp \
  /usr/include/termios.h /usr/include/x86_64-linux-gnu/bits/termios.h \
  /usr/include/x86_64-linux-gnu/bits/termios-struct.h \
@@ -259,7 +270,7 @@ CMakeFiles/RobotBattleGame.dir/source/core/main.cpp.o: \
  /usr/include/x86_64-linux-gnu/bits/termios-tcflow.h \
  /usr/include/x86_64-linux-gnu/bits/termios-misc.h \
  /usr/include/x86_64-linux-gnu/sys/ttydefaults.h \
- /home/mihail/OOP/Lab_1/include/core/RandomController.hpp \
- /home/mihail/OOP/Lab_1/include/core/CLIRenderer.hpp \
+ /home/mihail/OOP/Lab_1/include/Items/ItemCreator.hpp \
+ /home/mihail/OOP/Lab_1/include/Statuses/StatusCreator.hpp \
  /usr/include/c++/13/iostream /usr/include/c++/13/istream \
  /usr/include/c++/13/bits/istream.tcc

@@ -39,6 +39,10 @@ void Cell::clearRobot() {
     this->robot = nullptr;
 }
 
+void Cell::clearFactory() {
+    factory = nullptr;
+}
+
 //возможно позже будет добавлена логика уничтожения заводов
 
 Robot* Cell::getRobot() const {

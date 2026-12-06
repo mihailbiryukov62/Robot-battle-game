@@ -350,21 +350,21 @@ Point Field::findFactoryPlacement() const {
 
     for (int y = 0; y < static_cast<int>(height) - 1; ++y) {
         for (int x = 0; x < static_cast<int>(width) - 1; ++x) {
-            Point topLeftPos{x, y};
+            const Point position{x, y};
+            Factory candidate(position);
 
             bool allPointsFree = true;
-            std::vector<Point> occupied = {{x, y}, {x + 1, y}, {x, y + 1}, {x + 1, y + 1}};
-            for (const Point& point : occupied) {
+
+            for (const Point& point : candidate.getOccupiedPoints()) {
                 if (!isPassable(point)) {
                     allPointsFree = false;
                     break;
                 }
             }
-            if (!allPointsFree) continue;
 
-            Factory tmpFactory(topLeftPos, 15); // заменить на конст
-            if (!hasFreeSpawnCell(tmpFactory)) continue;
-            potencialPoints.push_back(topLeftPos);
+            if (!allPointsFree) continue;
+            if (!hasFreeSpawnCell(candidate)) continue;
+            potencialPoints.push_back(position);
         }
     }
 
@@ -378,7 +378,7 @@ Point Field::findFactoryPlacement() const {
 }
 
 bool Field::addFactory(std::unique_ptr<Factory> factory) {
-    if (!factory) return false;
+    if (!factory || !factory->isAlive()) return false;
 
     const auto occupiedPoints = factory->getOccupiedPoints();
 
@@ -396,11 +396,36 @@ bool Field::addFactory(std::unique_ptr<Factory> factory) {
     return true;
 }
 
+void Field::removeFactory(Factory* factory) {
+    if (!factory) return;
 
-Factory* Field::getFactory() const {
-    if (factories.empty()) return nullptr;
+    const auto owner = std::find_if(factories.begin(), factories.end(),
+    [factory](const auto& entry) { return entry.get() == factory; });
 
-    return factories.front().get();
+    if (owner == factories.end() || factory->isAlive()) return;
+
+    const auto occupiedPoints = factory->getOccupiedPoints();
+
+    for (const Point& point : occupiedPoints) {
+        if (getFactoryAt(point) == factory) {
+            grid[point.y][point.x].clearFactory();
+        }
+    }
+
+    factories.erase(owner);
+}
+
+
+std::vector<Factory*> Field::getAllFactories() const {
+    std::vector<Factory*> result;
+
+    result.reserve(factories.size());
+
+    for (const auto& factory : factories) {
+        result.push_back(factory.get());
+    }
+
+    return result;
 }
 
 Factory* Field::getFactoryAt(const Point& point) const {

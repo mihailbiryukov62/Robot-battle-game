@@ -20,7 +20,8 @@ Game::Game() :
     renderer(field, lastMessage),
     gameRunning(true)
 {
-    Spawner::populate(field, LevelConfig{});
+    Spawner spawner;
+    spawner.populate(field, LevelConfig{});
 }
 
 void Game::run() {
@@ -29,6 +30,8 @@ void Game::run() {
 
     while (gameRunning) {
         addingAbilities();
+
+        if (!gameRunning) break;
 
         for (Robot* robot : field.getAllRobots()) {
             if (!gameRunning) break;
@@ -48,11 +51,12 @@ void Game::run() {
 
         if (!gameRunning) break;
 
-        spawnRobotsFromFactory();
-        restroreEnergyAndSpeed();
-
         checkGameEnd();
+
         if (!gameRunning) break;
+
+        spawnRobotsFromFactories();
+        restroreEnergyAndSpeed();
 
         updatePlayerVision();
         renderer.render();
@@ -213,6 +217,35 @@ bool Game::handleMove(Robot& robot, Direction direction) {
         return false;
     }
 
+    Factory* factory = field.getFactoryAt(targetPos);
+
+    if (factory != nullptr) {
+        if (robot.getFaction() == Faction::Enemy) {
+            return false;
+        }
+
+        if (!robot.spendEnergy(INTERACT_ENERGY_COST)) {
+            if (robot.getFaction() == Faction::Player) {
+                setMessage("Не хватает энергии для атаки завода");
+            }
+            return false;
+        }
+
+        factory->takeDamage(robot.getAttackPower());
+
+        if (!factory->isAlive()) {
+            field.removeFactory(factory);
+
+            if (robot.getFaction() == Faction::Player) {
+                setMessage("Завод уничтожен!");
+            }
+        } else if (robot.getFaction() == Faction::Player) {
+            setMessage("Здоровье завода: " + std::to_string(factory->getCurrentHP()) + "/" + std::to_string(factory->getMaxHP()));
+        }
+
+        return false;
+    }
+
     if (!field.isPassable(targetPos)) {
         return false;
     }
@@ -244,10 +277,10 @@ void Game::restroreEnergyAndSpeed() {
     }
 }
 
-void Game::spawnRobotsFromFactory() {
-    Factory* factory = field.getFactory();
-    if (factory == nullptr) return;
-    factory->spawnRobot(field);
+void Game::spawnRobotsFromFactories() {
+    for (Factory* factory : field.getAllFactories()) {
+        factory->spawnRobot(field);
+    }
 }
 
 void Game::updatePlayerVision() {
@@ -294,7 +327,7 @@ void Game::checkGameEnd() {
     if (playerIsDead()) {
         std::cout << "Поражение" << std::endl;
         gameRunning = false;
-    } else if (allEnemiesIsDead()) {
+    } else if (allEnemiesIsDead() && field.getAllFactories().empty()) {
         std::cout << "Победа" << std::endl;
         gameRunning = false;
     }

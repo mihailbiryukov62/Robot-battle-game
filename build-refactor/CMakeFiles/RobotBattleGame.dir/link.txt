@@ -1,0 +1,1 @@
+/usr/bin/c++ -g -Wall -Wextra -Wpedantic CMakeFiles/RobotBattleGame.dir/source/core/main.cpp.o -o RobotBattleGame  librobot_game_core.a 

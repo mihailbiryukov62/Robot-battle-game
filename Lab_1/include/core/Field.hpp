@@ -54,7 +54,8 @@ public:
 
     bool addFactory(std::unique_ptr<Factory> factory);
     Factory* getFactoryAt(const Point& point) const;
-    Factory* getFactory() const;
+    std::vector<Factory*> getAllFactories() const;
+    void removeFactory(Factory* factory);
     Point findFactoryPlacement() const;
     bool hasFreeSpawnCell(const Factory& factory) const;
     Point findSpawnPointForFactory(const Factory& factory) const;

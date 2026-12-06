@@ -4,6 +4,7 @@
 #include "Items/ItemCreator.hpp"
 #include <map>
 #include <iostream>
+#include <algorithm>
 
 constexpr char PLAYER_SYMBOL = '@';
 constexpr char ENEMY_SYMBOL = 'E';
@@ -15,6 +16,8 @@ constexpr char IMPASSABLE_CELL_SYMBOL = '#';
 
 constexpr char FOG_SYMBOL = ' ';
 constexpr char EXPLORED_SYMBOL = '.'; 
+
+constexpr int HEALTH_BAR_WITDH = 10;
 
 const std::string ESCAPE_CODE = "\033[2J\033[H";
 const std::string RESET_COLOR = "\033[0m";
@@ -38,6 +41,12 @@ const std::string ENEMY_HIGHLIGHT_COLOR = "\033[1;97;41m";
 const std::string IMPASSABLE_HIGHLIGHT_COLOR = "\033[1;30;103m";
 const std::string STATUS_CELL_HIGHLIGHT_COLOR = "\033[1;97;105m";
 
+const std::string HEALTH_HIGH_COLOR = "\033[92m";
+const std::string HEALTH_MEDIUM_COLOR = "\033[93m";
+const std::string HEALTH_LOW_COLOR = "\033[91m";
+const std::string HEALTH_EMPTY_COLOR = "\033[90m";
+
+const std::string INVERSE_COLOR = "\033[7m";
 
 CLIRenderer::CLIRenderer(Field& field, const std::string& message) : 
     thisField(field), 
@@ -48,26 +57,62 @@ CLIRenderer::CLIRenderer(Field& field, const std::string& message) :
 void CLIRenderer::render() {
     clearScreen();
 
-    for (size_t i = 0; i < thisField.getHeight(); ++i) {
-        for (size_t j = 0; j < thisField.getWidth(); ++j) {
-            drawCell(i, j);
+    RobotLabels robotLabels;
+    FactoryLabels factoryLabels;
+
+    const auto healthPanel = buildHealthPanel(robotLabels, factoryLabels);
+
+    size_t cellWidth = 2;
+
+    for (const auto& entry : robotLabels) {
+        cellWidth = std::max(cellWidth, entry.second.size() + 1);
+    }
+
+    for (const auto& entry : factoryLabels) {
+        cellWidth = std::max(cellWidth, entry.second.size() + 1);
+    }
+
+    const size_t fieldWidth = thisField.getWidth() * cellWidth;
+    const size_t rowCount = std::max(thisField.getHeight(), healthPanel.size());
+
+    for (size_t y = 0; y < rowCount; ++y) {
+        if (y < thisField.getHeight()) {
+            for (size_t x = 0; x < thisField.getWidth(); ++x) {
+                drawCell(y, x, robotLabels, factoryLabels, cellWidth);
+            }
+        } else {
+            std::cout << std::string(fieldWidth, ' ');
         }
+
+        std::cout << " | ";
+
+        if (y < healthPanel.size()) {
+            std::cout << healthPanel[y];
+        }
+
         std::cout << "\n";
     }
 
     std::cout << "\n";
+
     drawLegend();
     std::cout << "\n";
-    drawHelp(); 
+
+    drawHelp();
     std::cout << "\n";
+
     drawPlayerInfo();
     std::cout << "\n";
+
     drawPlayerStatuses();
     std::cout << "\n";
+
     drawPlayerInventory();
     std::cout << "\n";
+
     drawPlayerAbilities();
     std::cout << "\n";
+
     drawMessage();
 }
 
@@ -101,83 +146,108 @@ void CLIRenderer::drawColoredSymbol(const std::string& color, char symbol) {
     std::cout << color << symbol << " " << RESET_COLOR;
 }
 
-void CLIRenderer::drawCell(size_t y, size_t x) {
-    Point position = {static_cast<int>(x), static_cast<int>(y)};
+void CLIRenderer::drawCell(size_t y, size_t x, const RobotLabels& robotLabels, const FactoryLabels& factoryLabels, size_t cellWidth) {
+    const Point position{static_cast<int>(x), static_cast<int>(y)};
+    
+    bool cursorHere = false;
 
     const Robot* player = thisField.getPlayer();
+
     if (player) {
-        auto controller = static_cast<const PlayerController*>(player->getController());
-        if (controller->isTargetting() && controller->getCursorPosition() == position) {
-            drawColoredSymbol(CURSOR_COLOR, 'X');
-            return;
+        const auto* controller = dynamic_cast<const PlayerController*>(player->getController());
+
+        if (controller && controller->isTargetting()) {
+            cursorHere = controller->getCursorPosition() == position;
         }
     }
 
-    if (!thisField.isExplored(position)) {
-        drawColoredSymbol(FOG_COLOR, FOG_SYMBOL);
-        return;
-    }
+    const bool visible = thisField.isVisible(position);
 
-    if (thisField.isVisible(position)) {
+    if (visible) {
         const Robot* robot = thisField.getRobotAtPoint(position);
+
         if (robot) {
             std::string color = getRobotColor(robot);
-            if (currentMode == RenderMode::HighlightEnemies &&
-                robot->getFaction() == Faction::Enemy) {
+
+            if (currentMode == RenderMode::HighlightEnemies && robot->getFaction() == Faction::Enemy) {
                 color = ENEMY_HIGHLIGHT_COLOR;
             }
-            drawColoredSymbol(color, getRobotSymbol(robot));
+
+            std::string label(1, getRobotSymbol(robot));
+
+            const auto iter = robotLabels.find(robot);
+
+            if (iter != robotLabels.end()) {
+                label = iter->second;
+            }
+
+            drawMapCell(color, label, cellWidth, cursorHere);
+
             return;
         }
 
         const Factory* factory = thisField.getFactoryAt(position);
-        if (factory != nullptr) {
-            drawColoredSymbol(FACTORY_COLOR, FACTORY_SYMBOL);
-            return;
-        }
 
-        const Cell& cell = thisField.getCell(position);
-        if (!cell.isPassable()) {
-            std::string color = IMPASSABLE_CELL_COLOR;
-            if (currentMode == RenderMode::HighlightImpassable) {
-                color = IMPASSABLE_HIGHLIGHT_COLOR;
+        if (factory) {
+            std::string label(1, FACTORY_SYMBOL);
+
+            const auto iter = factoryLabels.find(factory);
+
+            if (iter != factoryLabels.end()) {
+                label = iter->second;
             }
-            drawColoredSymbol(color, IMPASSABLE_CELL_SYMBOL);
+
+            drawMapCell(FACTORY_COLOR, label, cellWidth, cursorHere);
+
             return;
         }
+    }
 
-        if (cell.hasStatuses()) {
-            std::string color = (cell.getStatusCount() >= 2)
-                ? STATUSES_CELL_COLOR
-                : STATUS_CELL_COLOR;
-            if (currentMode == RenderMode::HighlightStatusCells) {
-                color = STATUS_CELL_HIGHLIGHT_COLOR;
-            }
-            drawColoredSymbol(color, cell.getMovementCost() + '0');
-            return;
-        }
+    if (cursorHere) {
+        drawMapCell(CURSOR_COLOR, "X", cellWidth);
+        return;
+    }
 
-        drawColoredSymbol(PASSABLE_CELL_COLOR, cell.getMovementCost() + '0');
+    if (!thisField.isExplored(position)) {
+        drawMapCell(FOG_COLOR, " ", cellWidth);
         return;
     }
 
     const Cell& cell = thisField.getCell(position);
-    if (cell.isPassable()) {
-        drawColoredSymbol(EXPLORED_DIM_COLOR, EXPLORED_SYMBOL);
-    } else {
-        drawColoredSymbol(EXPLORED_DIM_COLOR, IMPASSABLE_CELL_SYMBOL);
+
+    if (!visible) {
+        drawMapCell(EXPLORED_DIM_COLOR, cell.isPassable() ? "." : "#", cellWidth);
+        return;
     }
+
+    if (!cell.isPassable()) {
+        std::string color = IMPASSABLE_CELL_COLOR;
+
+        if (currentMode == RenderMode::HighlightImpassable) {
+            color = IMPASSABLE_HIGHLIGHT_COLOR;
+        }
+
+        drawMapCell(color, "#", cellWidth);
+        return;
+    }
+
+    std::string color = PASSABLE_CELL_COLOR;
+
+    if (cell.hasStatuses()) {
+        color = cell.getStatusCount() >= 2 ? STATUSES_CELL_COLOR : STATUS_CELL_COLOR;
+        if (currentMode == RenderMode::HighlightStatusCells) {
+            color = STATUS_CELL_HIGHLIGHT_COLOR;
+        }
+    }
+
+    drawMapCell(color, std::to_string(cell.getMovementCost()), cellWidth);
 }
 
 void CLIRenderer::drawLegend() {
-    drawColoredSymbol(PLAYER_COLOR,   PLAYER_SYMBOL);
-    std::cout << "- Игрок   ";
-    drawColoredSymbol(ENEMY_COLOR,    ENEMY_SYMBOL);
-    std::cout << "- Противник   ";
-    drawColoredSymbol(TEAMMATE_COLOR, TEAMMATE_SYMBOL);
-    std::cout << "- Союзник   ";
-    drawColoredSymbol(FACTORY_COLOR,  FACTORY_SYMBOL);
-    std::cout << "- Завод\n";
+    std::cout << PLAYER_COLOR << "@" << RESET_COLOR << " - Игрок   ";
+    std::cout << ENEMY_COLOR << "E1, E2..." << RESET_COLOR << " - Противнки   ";
+    std::cout << TEAMMATE_COLOR << "T1, T2..." << RESET_COLOR << " - Союзники   ";
+    std::cout << FACTORY_COLOR << "F1, F2..." << RESET_COLOR << " - Заводы\n";
 
     drawColoredSymbol(PASSABLE_CELL_COLOR, PASSABLE_CELL_SYMBOL);
     std::cout << "- Проходимая (цифра — цена хода)   ";
@@ -320,5 +390,76 @@ void CLIRenderer::drawPlayerInventory() {
     std::cout << "Инвентарь:\n";
     for (const auto& item : inv) {
         std::cout << "  (" << item->getHotkey() << ") " << item->getName() << "\n";
+    }
+}
+
+std::string CLIRenderer::makeHealthBar(int currentHP, int maxHP) const {
+    if (maxHP <= 0) return "[----------]";
+
+    currentHP = std::clamp(currentHP, 0, maxHP);
+
+    const double ratio = static_cast<double>(currentHP) / maxHP;
+
+    const int filled = static_cast<int>(ratio * HEALTH_BAR_WITDH);
+
+    const int empty = HEALTH_BAR_WITDH - filled;
+
+    const std::string& color = ratio > 0.6 ? HEALTH_HIGH_COLOR :
+                               ratio > 0.3 ? HEALTH_MEDIUM_COLOR :
+                               HEALTH_LOW_COLOR;
+
+    return "[" + color + std::string(filled, '#') + HEALTH_EMPTY_COLOR + std::string(empty, '-') + RESET_COLOR + "]";
+}
+
+std::string CLIRenderer::makeHealthLine(const std::string& label, const std::string& color, const Point& position,
+    int currentHP, int maxHP) const {
+    return color + label + RESET_COLOR + " " + makeHealthBar(currentHP, maxHP) + " " + std::to_string(currentHP) +
+           "/" + std::to_string(maxHP) + " HP (" + std::to_string(position.x) + ", " + std::to_string(position.y) + ")";
+}
+
+std::vector<std::string> CLIRenderer::buildHealthPanel(RobotLabels& robotLables, FactoryLabels& factoryLables) const {
+    std::vector<std::string> panel;
+
+    panel.push_back("ВИДИМЫЕ СУЩНОСТИ");
+    panel.push_back("");
+
+    int enemyIndex = 1;
+    int teammateIndex = 1;
+    int factoryIndex = 1;
+
+    for (const Robot* robot : thisField.getAllRobots()) {
+        if (!robot->isAlive()) continue;
+
+        if (robot->getFaction() == Faction::Player) continue;
+
+        const Point& position = robot->getPosition();
+
+        if (!this->thisField.isVisible(position)) continue;
+
+        std::string label;
+
+        if (robot->getFaction() == Faction::Enemy) {
+            label = "E" + std::to_string(enemyIndex++);
+        } else {
+            label = "T" + std::to_string(teammateIndex++);
+        }
+
+        robotLables.emplace(robot, label);
+
+        panel.push_back(makeHealthLine(label, getRobotColor(robot), position, robot->getCurrentHP(), robot->getMaxHP()));
+    }
+}
+
+void CLIRenderer::drawMapCell(const std::string& color, const std::string& symbol, size_t cellWidth, bool selected) {
+    std::cout << color;
+
+    if (selected) {
+        std::cout << INVERSE_COLOR;
+    }
+
+    std::cout << symbol << RESET_COLOR;
+
+    if (symbol.size() < cellWidth) {
+        std::cout << std::string(cellWidth - symbol.size(), ' ');
     }
 }

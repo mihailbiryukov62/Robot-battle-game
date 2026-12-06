@@ -2,20 +2,39 @@
 #include "core/Robot.hpp"
 #include "core/Field.hpp"
 #include "Controllers/RandomController.hpp"
+#include <algorithm>
+#include <stdexcept>
+#include <memory>
+#include <utility>
 
-Factory::Factory(const Point& position, int cooldown, int spawnsPerUpgrade) :
+Factory::Factory(const Point& position, const FactoryConfig& config) : 
     topLeftPosition(position),
-    initRankForSpawn(Rank::Scrapper),
-    spawnCooldown(cooldown),
-    spawnCooldownMax(cooldown),
+    currentHP(config.maxHP),
+    maxHP(config.maxHP),
+    initRankForSpawn(config.initialRank),
+    spawnCooldown(config.cooldown),
+    spawnCooldownMax(config.cooldown),
     spawnCount(0),
-    spawnsPerUpgrade(spawnsPerUpgrade)
-    {}
+    spawnsPerUpgrade(config.spawnsPerUpgrade)
+{
+    config.validate();
+}
+
 
 Point Factory::getPosition() const { return topLeftPosition; }
+int Factory::getCurrentHP() const { return currentHP; }
+int Factory::getMaxHP() const { return maxHP; }
+bool Factory::isAlive() const { return currentHP > 0; }
+void Factory::takeDamage(int damage) {
+    if (damage < 0) {
+        throw std::invalid_argument("Damage cannot be negative");
+    }
+    if (!isAlive()) return;
+    currentHP = std::max(0, currentHP - damage);
+}
 Rank Factory::getCurrentSpawnRank() const { return initRankForSpawn; }
 int Factory::getSpawnCooldown() const { return spawnCooldown; }
-int Factory::getSpawnCooldondMax() const { return spawnCooldownMax; }
+int Factory::getSpawnCooldowndMax() const { return spawnCooldownMax; }
 int Factory::getSpawnCount() const { return spawnCount; }
 int Factory::getSpawnPerUpgrade() const { return spawnsPerUpgrade; }
 bool Factory::isOnCooldown() const { return spawnCooldown > 0; }
@@ -58,6 +77,10 @@ Rank Factory::getNextRank(Rank current) const {
 }
 
 bool Factory::spawnRobot(Field& field) {
+    if (!isAlive()) {
+        return false;
+    }
+
     if (isOnCooldown()) {
         spawnCooldown--;
         return false;
