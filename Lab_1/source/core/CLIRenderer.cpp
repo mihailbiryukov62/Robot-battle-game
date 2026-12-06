@@ -18,6 +18,7 @@ constexpr char FOG_SYMBOL = ' ';
 constexpr char EXPLORED_SYMBOL = '.'; 
 
 constexpr int HEALTH_BAR_WITDH = 10;
+constexpr size_t MAP_CELL_WIDTH = 4;
 
 const std::string ESCAPE_CODE = "\033[2J\033[H";
 const std::string RESET_COLOR = "\033[0m";
@@ -62,15 +63,7 @@ void CLIRenderer::render() {
 
     const auto healthPanel = buildHealthPanel(robotLabels, factoryLabels);
 
-    size_t cellWidth = 2;
-
-    for (const auto& entry : robotLabels) {
-        cellWidth = std::max(cellWidth, entry.second.size() + 1);
-    }
-
-    for (const auto& entry : factoryLabels) {
-        cellWidth = std::max(cellWidth, entry.second.size() + 1);
-    }
+    size_t cellWidth = MAP_CELL_WIDTH;
 
     const size_t fieldWidth = thisField.getWidth() * cellWidth;
     const size_t rowCount = std::max(thisField.getHeight(), healthPanel.size());
@@ -284,7 +277,6 @@ void CLIRenderer::drawHelp() {
 void CLIRenderer::drawPlayerInfo() {
     const Robot* player = thisField.getPlayer();
     if (!player) {
-        //возможно стоит дополнительно обработать этот момент и продумать вывод получше
         return;
     }
     std::cout << "Игрок HP:  " << player->getCurrentHP() << "|" << player->getMaxHP() <<
@@ -417,7 +409,7 @@ std::string CLIRenderer::makeHealthLine(const std::string& label, const std::str
            "/" + std::to_string(maxHP) + " HP (" + std::to_string(position.x) + ", " + std::to_string(position.y) + ")";
 }
 
-std::vector<std::string> CLIRenderer::buildHealthPanel(RobotLabels& robotLables, FactoryLabels& factoryLables) const {
+std::vector<std::string> CLIRenderer::buildHealthPanel(RobotLabels& robotLabels, FactoryLabels& factoryLabels) const {
     std::vector<std::string> panel;
 
     panel.push_back("ВИДИМЫЕ СУЩНОСТИ");
@@ -444,10 +436,38 @@ std::vector<std::string> CLIRenderer::buildHealthPanel(RobotLabels& robotLables,
             label = "T" + std::to_string(teammateIndex++);
         }
 
-        robotLables.emplace(robot, label);
+        robotLabels.emplace(robot, label);
 
         panel.push_back(makeHealthLine(label, getRobotColor(robot), position, robot->getCurrentHP(), robot->getMaxHP()));
     }
+
+    for (const Factory* factory : thisField.getAllFactories()) {
+        if (!factory->isAlive()) continue;
+
+        bool factoryVisible = false;
+        Point visiblePosition = factory->getPosition();
+
+        for (const Point& point : factory->getOccupiedPoints()) {
+            if (thisField.isVisible(point)) {
+                factoryVisible = true;
+                visiblePosition = point;
+                break;
+            }
+        }
+        
+        if (!factoryVisible) continue;
+
+        std::string label = "F" + std::to_string(factoryIndex++);
+        factoryLabels.emplace(factory, label);
+
+        panel.push_back(makeHealthLine(label, FACTORY_COLOR, visiblePosition, factory->getCurrentHP(), factory->getMaxHP()));
+    }
+
+    if (robotLabels.empty() && factoryLabels.empty()) {
+        panel.push_back("Нет видимых сущностей");
+    }
+
+    return panel;
 }
 
 void CLIRenderer::drawMapCell(const std::string& color, const std::string& symbol, size_t cellWidth, bool selected) {
