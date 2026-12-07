@@ -15,9 +15,14 @@ std::string AttackBuff::getDescription() const {
 int AttackBuff::modifyAttackPower(int base) const { return base + bonus; }
 
 void AttackBuff::merge(const IStatus& other) {
-    auto& otherBuff = static_cast<const AttackBuff&>(other);
-    bonus = std::max(bonus, otherBuff.bonus);
-    turns = std::max(turns, otherBuff.turns);
+    const auto* otherBuff = dynamic_cast<const AttackBuff*>(&other);
+
+    if (!otherBuff) {
+        throw std::invalid_argument("Incompatible status type");
+    }
+
+    bonus = std::max(bonus, otherBuff->bonus);
+    turns = std::max(turns, otherBuff->turns);
 }
 
 void AttackBuff::onTurnEnd(Robot&) {

@@ -17,7 +17,13 @@ std::string Burning::getDescription() const {
 }
 
 void Burning::merge(const IStatus& other) {
-    turns += static_cast<const Burning&>(other).turns;
+    const auto* burning = dynamic_cast<const Burning*>(&other);
+
+    if (!burning) {
+        throw std::invalid_argument("Incompatible status type");
+    }
+
+    turns += burning->turns;
 }
 
 void Burning::onTurnStart(Robot& target) {
@@ -25,8 +31,6 @@ void Burning::onTurnStart(Robot& target) {
     target.takeDamage(damage);
     turns--;
 }
-
-void Burning::onTurnEnd(Robot&) {}
 
 bool Burning::isExpired() const {
     return turns <= 0;

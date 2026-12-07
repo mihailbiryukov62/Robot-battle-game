@@ -13,7 +13,13 @@ std::string Shield::getDescription() const {
 }
 
 void Shield::merge(const IStatus& other) {
-    absorb += static_cast<const Shield&>(other).absorb;
+    const auto* shield = dynamic_cast<const Shield*>(&other);
+
+    if (!shield) {
+        throw std::invalid_argument("Incompatible status type");
+    }
+
+    absorb += shield->absorb;
 }
 
 int Shield::modifyIncomingDamage(int damage) {

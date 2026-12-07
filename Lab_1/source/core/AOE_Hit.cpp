@@ -26,10 +26,6 @@ int AOE_Hit::getEnergyCost() const {
     return ENERGY_RATE;
 }
 
-int AOE_Hit::getModifiedValue() const {
-    return range;
-}
-
 bool AOE_Hit::levelUp() {
     if (level == 3) return false;
     level++;
@@ -45,8 +41,16 @@ bool AOE_Hit::canUse(const Robot& self) const {
     return self.getCurrentEnergy() >= ENERGY_RATE;
 }
 
-void AOE_Hit::useAbility(Robot& self, Field& field) {
-    if (!self.spendEnergy(ENERGY_RATE)) return;
+bool AOE_Hit::requiresTarget() const {
+    return false;
+}
+
+int AOE_Hit::getRange() const {
+    return range;
+}
+
+bool AOE_Hit::useAbility(Robot& self, Field& field, const Point&) {
+    if (!self.spendEnergy(ENERGY_RATE)) return false;
 
     const Point selfPos = self.getPosition();
 
@@ -93,4 +97,6 @@ void AOE_Hit::useAbility(Robot& self, Field& field) {
             field.removeFactory(factory);
         }
     }
+
+    return true;
 }

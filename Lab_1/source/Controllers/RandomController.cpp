@@ -15,7 +15,7 @@ Command RandomController::getCommand(const Robot& robot, const Field& field, Inp
     }
     else if (chance < 85) {
         Direction dir = static_cast<Direction>(RandomGenerator::getInstance().getInt(
-            static_cast<int>(Direction::Up), static_cast<int>(Direction::Stop)));
+            static_cast<int>(Direction::Up), static_cast<int>(Direction::Left)));
         return Command{Action::Move, dir};
     }
     else {
@@ -28,13 +28,16 @@ Command RandomController::getCommand(const Robot& robot, const Field& field, Inp
             const Point currentPos = robot.getPosition();
             bool isValidPoint = false;
             Point newPos;
-            int tries = 0;
 
-            while (!isValidPoint && tries < 15) {
+            for (int tries = 0; tries < 15; ++tries) {
                 int dx = RandomGenerator::getInstance().getInt(currentPos.x - TELEPORT_RANGE, currentPos.x + TELEPORT_RANGE);
                 int dy = RandomGenerator::getInstance().getInt(currentPos.y - TELEPORT_RANGE, currentPos.y + TELEPORT_RANGE);
                 newPos = Point{dx, dy};
-                isValidPoint = field.isPassable(newPos);
+
+                if (field.isPassable(newPos)) {
+                    isValidPoint = true;
+                    break;
+                }
             }
 
             if (!isValidPoint) return Command{Action::Wait, Direction::Stop};

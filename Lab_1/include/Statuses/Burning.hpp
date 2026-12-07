@@ -14,6 +14,5 @@ public:
 
     void merge(const IStatus& other);
     void onTurnStart(Robot& target);
-    void onTurnEnd(Robot& target);
     bool isExpired() const;
 };

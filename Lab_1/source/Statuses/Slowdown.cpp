@@ -13,12 +13,18 @@ std::string Slowdown::getDescription() const {
 }
 
 void Slowdown::merge(const IStatus& other) {
-    turns += static_cast<const Slowdown&>(other).turns;
+    const auto* slowdown = dynamic_cast<const Slowdown*>(&other);
+
+    if (!slowdown) {
+        throw std::invalid_argument("Incompatible status type");
+    }
+
+    turns += slowdown->turns;
 }
 
 void Slowdown::onTurnEnd(Robot&) {
     if (turns > 0) turns--;
 }
 
-bool Slowdown::canMove() const { return false; }
+bool Slowdown::canMove() const { return turns <= 0; }
 bool Slowdown::isExpired() const { return turns <= 0; }

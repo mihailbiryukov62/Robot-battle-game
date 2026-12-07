@@ -26,10 +26,6 @@ int LongHit::getEnergyCost() const {
     return ENERGY_RATE;
 }
 
-int LongHit::getModifiedValue() const {
-    return damage;
-}
-
 bool LongHit::levelUp() {
     if (level == 3) return false;
     level++;
@@ -45,22 +41,30 @@ bool LongHit::canUse(const Robot& self) const {
     return self.getCurrentEnergy() >= ENERGY_RATE;
 }
 
-void LongHit::useAbility(Robot& self, Field& field, const Point& point) {
-    if (!field.insideField(point)) return;
+bool LongHit::requiresTarget() const {
+    return true;
+}
+
+int LongHit::getRange() const {
+    return RANGE;
+}
+
+bool LongHit::useAbility(Robot& self, Field& field, const Point& point) {
+    if (!field.insideField(point)) return false;
 
     const Point position = self.getPosition();
 
     if (std::abs(position.x - point.x) > RANGE ||
         std::abs(position.y - point.y) > RANGE) {
-        return;
+        return false;
     }
 
     Robot* other = field.getRobotAtPoint(point);
 
     if (other != nullptr) {
-        if (!other->isAlive() || !self.isEnemyOf(*other)) return;
+        if (!other->isAlive() || !self.isEnemyOf(*other)) return false;
 
-        if (!self.spendEnergy(ENERGY_RATE)) return;
+        if (!self.spendEnergy(ENERGY_RATE)) return false;
 
         other->takeDamage(damage);
 
@@ -72,20 +76,22 @@ void LongHit::useAbility(Robot& self, Field& field, const Point& point) {
             self.gainXP(reward);
         }
 
-        return;
+        return true;
     }
 
     Factory* factory = field.getFactoryAt(point);
 
     if (factory == nullptr || !factory->isAlive() || self.getFaction() == Faction::Enemy) {
-        return;
+        return false;
     }
 
-    if (!self.spendEnergy(ENERGY_RATE)) return;
+    if (!self.spendEnergy(ENERGY_RATE)) return false;
 
     factory->takeDamage(damage);
 
     if (!factory->isAlive()) {
         field.removeFactory(factory);
     }
+
+    return true;
 }

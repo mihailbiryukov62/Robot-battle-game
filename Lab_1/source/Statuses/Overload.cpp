@@ -14,7 +14,7 @@ std::string Overload::getDescription() const {
 void Overload::merge(const IStatus&) {}
 
 bool Overload::canUseAbility() const {
-    return false;
+    return !active;
 }
 
 void Overload::onAbilityAttempt(Robot&) { active = false; }

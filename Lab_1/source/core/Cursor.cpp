@@ -37,3 +37,7 @@ bool Cursor::isValidTarget(const Field& field) const {
     if (!field.isPassable(position)) return false;
     return true;
 }
+
+int Cursor::getRadius() const {
+    return radius;
+}

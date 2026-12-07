@@ -31,16 +31,14 @@ private:
     int maxSpeed, currentSpeed;
 
     std::unique_ptr<Controller> controller;
-    bool is_alive;
 
     std::map<Abilities, std::unique_ptr<IAbility>> abilities;
-    bool abilityChoise;
+    int pendingAbilityChoices;
 
     std::vector<std::unique_ptr<IStatus>> statuses;
     std::vector<std::unique_ptr<IItem>> inventory;
 
     void rankUp();
-    int countXPforNewRank();
 
 public:
     Robot(Faction faction, Point position, Rank initRank = Rank::Scrapper);
@@ -88,9 +86,7 @@ public:
     Command makeTurn(const Field& field, InputHandler& input);
 
     void addAbility(Abilities ability);
-    void useAbility(Abilities ability);
-    void useAbility(Abilities ability, Field& field);
-    void useAbility(Abilities ability, Field& field, const Point& point);
+    bool useAbility(Abilities ability, Field& field, const Point& target);
     std::vector<Abilities> getAbilities() const;
 
     bool hasAbilityChoise() const;
