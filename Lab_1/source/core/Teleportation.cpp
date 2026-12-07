@@ -21,9 +21,6 @@ std::string Teleportation::getCurrentState() const {
 int Teleportation::getEnergyCost() const {
     return energyRate;
 }
-int Teleportation::getModifiedValue() const {
-    return energyRate;
-}
 
 bool Teleportation::levelUp() {
     if (level == 3) return false;
@@ -40,9 +37,22 @@ bool Teleportation::canUse(const Robot& self) const {
     return self.getCurrentEnergy() >= energyRate;
 }
 
-void Teleportation::useAbility(Robot& self, Field& field, const Point& point) {
-    if (!field.isPassable(point)) return;
-    if (!self.spendEnergy(energyRate)) return;
+bool Teleportation::requiresTarget() const {
+    return true;
+}
 
-    field.moveRobot(&self, point);
+int Teleportation::getRange() const {
+    return RANGE;
+}
+
+bool Teleportation::useAbility(Robot& self, Field& field, const Point& point) {
+    if (!self.isAlive()) return false;
+    if (!field.insideField(point)) return false;
+
+    if (!field.isPassable(point)) return false;
+    if (!canUse(self)) return false;
+
+    if (!field.moveRobot(&self, point)) return false;
+    self.spendEnergy(energyRate);
+    return true;
 }

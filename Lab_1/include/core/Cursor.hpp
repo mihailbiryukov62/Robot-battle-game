@@ -15,5 +15,6 @@ public:
     Cursor(const Point& center, int radius, Abilities ability);
     void move(Direction dir, const Field& field);
     Point getPosition() const;
+    int getRadius() const;
     bool isValidTarget(const Field& field) const; //возможно будет рудиментом
 };

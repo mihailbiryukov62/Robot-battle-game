@@ -7,6 +7,7 @@
 #include <vector>
 #include <stdexcept>
 #include <string>
+#include <algorithm>
 
 namespace {
     constexpr int INTERACT_ENERGY_COST = 3;
@@ -21,6 +22,9 @@ Robot::Robot(Faction faction, Point position, Rank initRank) {
     this->rank = initRank;
     currentPosition = position;
 
+    if (initRank < Rank::Scrapper || initRank > Rank::Overlord) {
+        throw std::invalid_argument("Invalid initial rank");
+    }
     const RankData& initRankData = RANK_TABLE[static_cast<size_t>(initRank)];
 
     maxHP = currentHP = initRankData.maxHP;
@@ -30,9 +34,8 @@ Robot::Robot(Faction faction, Point position, Rank initRank) {
     requiredXP = initRankData.requiredXP;
     rewardXP = initRankData.rewardXP;
     maxSpeed = currentSpeed = initRankData.speed;
-    is_alive = true;
 
-    abilityChoise = true;
+    pendingAbilityChoices = 1;
 }
 
 int Robot::getID() const { return ID; }
@@ -46,26 +49,23 @@ int Robot::getMaxHP() const { return maxHP; }
 int Robot::getCurrentHP() const { return currentHP; }
 int Robot::getMaxEnergy() const { return maxEnergy; }
 int Robot::getCurrentEnergy() const { return currentEnergy; }
-bool Robot::isAlive() const { return is_alive; }
+bool Robot::isAlive() const { return currentHP > 0; }
 int Robot::getCurrentSpeed() const { return currentSpeed; }
 int Robot::getMaxSpeed() const { return maxSpeed; }
 
 int Robot::getAttackPower() const {
     int result = attackPower;
     for (const auto& s : statuses) {
+        if (s->isExpired()) continue;
         result = s->modifyAttackPower(result);
     }
     return result;
 }
 
-int Robot::countXPforNewRank() {
-    return currentXP - requiredXP;
-}
-
 void Robot::rankUp() {
     if (rank == Rank::Overlord) return;
 
-    currentXP = countXPforNewRank();
+    currentXP -= requiredXP;
 
     rank = static_cast<Rank>(static_cast<int>(rank) + 1);
     const RankData& newRankData = RANK_TABLE[static_cast<size_t>(rank)];
@@ -85,8 +85,9 @@ void Robot::rankUp() {
 
     attackPower = newRankData.attackPower;
     requiredXP = newRankData.requiredXP;
+    rewardXP = newRankData.rewardXP;
 
-    abilityChoise = true;
+    ++pendingAbilityChoices;
 }
 
 void Robot::gainXP(int bonusXP) {
@@ -95,7 +96,7 @@ void Robot::gainXP(int bonusXP) {
     }
 
     currentXP += bonusXP;
-    if (currentXP >= requiredXP) {
+    if (rank != Rank::Overlord&& currentXP >= requiredXP) {
         rankUp();
     }
 }
@@ -106,20 +107,19 @@ void Robot::setPosition(const Point& newPosition) {
 
 void Robot::takeDamage(int damage) {
     if (damage < 0) throw std::invalid_argument("Damage cannot be negative");
-    if (!is_alive) return;
+    if (!isAlive()) return;
 
     damage = applyStatusesToDamage(damage);
     if (damage <= 0) return;
 
     currentHP = std::max(0, currentHP - damage);
-    if (currentHP == 0) is_alive = false;
 }
 
 void Robot::heal(int heal) {
     if (heal < 0) {
         throw std::invalid_argument("Heal cannot be negative");
     }
-    if (!is_alive) {
+    if (!isAlive()) {
         return;
     }
     currentHP = std::min(maxHP, currentHP + heal);
@@ -141,7 +141,7 @@ void Robot::restoreEnergy(int restoreValue) {
     if (restoreValue < 0) {
         throw std::invalid_argument("Restore value cannot be negative");
     }
-    if (!is_alive) return;
+    if (!isAlive()) return;
     currentEnergy = std::min(maxEnergy, currentEnergy + restoreValue);
 }
 
@@ -180,6 +180,8 @@ bool Robot::isTeammateOf(const Robot& other) const {
 }
 
 void Robot::interactWith(Robot& other) {
+    if (!isAlive() || !other.isAlive()) return;
+    if (this == &other) return;
     if (isTeammateOf(other)) {
         other.heal(getAttackPower());
     } else if (isEnemyOf(other)) {
@@ -192,6 +194,9 @@ void Robot::interactWith(Robot& other) {
 }
 
 void Robot::setController(std::unique_ptr<Controller> newController) {
+    if (!newController) {
+        throw std::invalid_argument("Controller cannot be nullptr");
+    }
     controller = std::move(newController);
 }
 
@@ -203,7 +208,7 @@ Command Robot::makeTurn(const Field& field, InputHandler& input) {
     if (!controller) {
         throw std::runtime_error("Robot has not controller");
     }
-    if (!is_alive) {
+    if (!isAlive()) {
         return Command{Action::Wait, Direction::Stop};
     }
     return controller->getCommand(*this, field, input);
@@ -221,28 +226,12 @@ void Robot::addAbility(Abilities ability) {
     }
 }
 
-void Robot::useAbility(Abilities ability) {
-    if (ability == Abilities::None) return;
-    if (!abilities.contains(ability)) return;
+bool Robot::useAbility(Abilities ability, Field& field, const Point& target) {
+    auto* learned = getAbility(ability);
 
-    auto usingAbility = abilities.find(ability);
-    usingAbility->second->useAbility(*this);
-}
+    if (!isAlive() || !learned || !canUseAbility()) return false;
 
-void Robot::useAbility(Abilities ability, Field& field) {
-    if (ability == Abilities::None) return;
-    if (!abilities.contains(ability)) return;
-
-    auto usingAbility = abilities.find(ability);
-    usingAbility->second->useAbility(*this, field);
-}
-
-void Robot::useAbility(Abilities ability, Field& field, const Point& target) {
-    if (ability == Abilities::None) return;
-    if (!abilities.contains(ability)) return;
-
-    auto usingAbility = abilities.find(ability);
-    usingAbility->second->useAbility(*this, field, target);
+    return learned->useAbility(*this, field, target);
 }
 
 std::vector<Abilities> Robot::getAbilities() const {
@@ -255,19 +244,20 @@ std::vector<Abilities> Robot::getAbilities() const {
 }
 
 bool Robot::hasAbilityChoise() const {
-    return abilityChoise;
+    return pendingAbilityChoices > 0;
 }
 
 bool Robot::learnOrUpgradeAbility(Abilities ability) {
+    if (!hasAbilityChoise() || ability == Abilities::None) return false;
     auto abilPtr = getAbility(ability);
     if (!abilPtr) {
         addAbility(ability);
-        abilityChoise = false;
+        --pendingAbilityChoices;
         return true;
     }
 
     if (abilPtr->levelUp()) {
-        abilityChoise = false;
+        --pendingAbilityChoices;
         return true;
     }
 
@@ -297,6 +287,7 @@ void Robot::addStatus(std::unique_ptr<IStatus> newStatus) {
 
 bool Robot::canMove() const {
     for (const auto& s : statuses) {
+        if (s->isExpired()) continue;
         if (!s->canMove()) return false;
     }
     return true;
@@ -304,6 +295,7 @@ bool Robot::canMove() const {
 
 bool Robot::canUseAbility() const {
     for (const auto& s: statuses) {
+        if (s->isExpired()) continue;
         if (!s->canUseAbility()) return false;
     }
     return true;
@@ -334,6 +326,7 @@ void Robot::onAbilityAttempt() {
 
 int Robot::applyStatusesToDamage(int damage) {
     for (auto& s : statuses) {
+        if (s->isExpired()) continue;
         damage = s->modifyIncomingDamage(damage);
         if (damage <= 0) break;
     }
@@ -345,7 +338,7 @@ const std::vector<std::unique_ptr<IStatus>>& Robot::getStatuses() const {
 }
 
 void Robot::addItem(std::unique_ptr<IItem> item) {
-    if (!item) return;
+    if (!item || faction != Faction::Player) return;
     inventory.push_back(std::move(item));
 }
 

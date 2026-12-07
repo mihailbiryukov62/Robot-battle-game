@@ -82,9 +82,11 @@ void Game::robotTurn(Robot& robot) {
 
     int attempt = 0;
     while (robot.getCurrentSpeed() > 0) {
-        if (attempt > 15) break;
+        if (!isPlayer && attempt >= 15) break;
 
         Command command = robot.makeTurn(field, inputHandler);
+
+        if (!isPlayer) ++attempt;
 
         if (command.type == Action::Exit) {
             gameRunning = false;
@@ -113,7 +115,7 @@ void Game::robotTurn(Robot& robot) {
                     if (isPlayer) setMessage("Способность не изучена");
                     continue;
                 }
-                robot.spendEnergy(abil->getEnergyCost());
+                if (!robot.spendEnergy(abil->getEnergyCost())) continue;
                 robot.onAbilityAttempt();
                 if (isPlayer) setMessage("Перегрузка! Способность не сработала!");
                 
@@ -126,17 +128,11 @@ void Game::robotTurn(Robot& robot) {
                 if (isPlayer) setMessage("Недостаточно энергии для применения способности");
                 continue;
             } else {
-                if (command.ability == Abilities::AOE_Hit) {
-                    robot.useAbility(Abilities::AOE_Hit, field);
-                }
-                if (command.ability == Abilities::LongHit) {
-                    robot.useAbility(Abilities::LongHit, field, command.target);
-                }
-                if (command.ability == Abilities::Heal) {
-                    robot.useAbility(Abilities::Heal);
-                }
-                if (command.ability == Abilities::Teleportation) {
-                    robot.useAbility(Abilities::Teleportation, field, command.target);
+                const Point previousPosition = robot.getPosition();
+
+                bool success = robot.useAbility(command.ability, field, command.target);
+
+                if (success && robot.getPosition() != previousPosition) {
                     applyCellStatuses(robot, robot.getPosition());
                 }
             }
@@ -158,7 +154,6 @@ void Game::robotTurn(Robot& robot) {
             break;
         }
 
-        attempt++;
         if (playerIsDead()) break;
         updatePlayerVision();
         renderer.render();
@@ -342,11 +337,19 @@ void Game::addingAbilities() {
             continue;
         }
 
-        Abilities ability = static_cast<Abilities>(RandomGenerator::getInstance().getInt(
-            static_cast<int>(Abilities::Heal), static_cast<int>(Abilities::Teleportation)));
-        while (robot->hasAbilityChoise()) {
-            robot->learnOrUpgradeAbility(ability);
+        std::vector<Abilities> available;
+
+        for (Abilities ability : {Abilities::Heal, Abilities::Teleportation}) {
+            const auto* learned = robot->getAbility(ability);
+            if (!learned || learned->getCurrentLevel() < 3) {
+                available.push_back(ability);
+            }
         }
+
+        if (available.empty()) continue;
+
+        int index = RandomGenerator::getInstance().getInt(0, static_cast<int>(available.size()) - 1);
+        robot->learnOrUpgradeAbility(available[index]);
     }
 }
 

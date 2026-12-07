@@ -35,7 +35,8 @@ Command PlayerController::getCommand(const Robot& self, const Field& field, Inpu
         if (!self.canUseAbility()) return raw;
 
         IAbility* abil = self.getAbility(raw.ability);
-        int range = raw.ability == Abilities::LongHit ? 3 : 5;
+        if (abil == nullptr) return {Action::Wait, Direction::Stop};
+        int range = abil->getRange();
 
         if (abil && abil->canUse(self)) {
             currentMode = Mode::Targetting;
@@ -60,8 +61,5 @@ Point PlayerController::getCursorPosition() const {
 }
 
 int PlayerController::getCursorRadius() const {
-    if (cursor != nullptr) {
-        return 3; // убрать константу
-    }
-    return 0;
+    return cursor ? cursor->getRadius() : 0;
 }

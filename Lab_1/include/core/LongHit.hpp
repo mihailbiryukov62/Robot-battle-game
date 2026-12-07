@@ -4,21 +4,20 @@
 
 class LongHit : public IAbility {
 private:
+    int level = 1;
     int damage;
 public:
     LongHit();
 
-    std::string getName() const;
-    std::string getCurrentState() const;
-    int getEnergyCost() const;
+    std::string getName() const override;
+    std::string getCurrentState() const override;
+    int getEnergyCost() const override;
 
-    int getModifiedValue() const;
-
-    bool levelUp();
-    int getCurrentLevel() const;
+    bool levelUp() override;
+    int getCurrentLevel() const override;
     
-    bool canUse(const Robot& self) const;
-    void useAbility(Robot& self) {}
-    void useAbility(Robot& self, Field& field) {}
-    void useAbility(Robot& self, Field& field, const Point& point);
+    bool canUse(const Robot& self) const override;
+    bool requiresTarget() const override;
+    int getRange() const override;
+    bool useAbility(Robot& self, Field& field, const Point& target) override;
 };

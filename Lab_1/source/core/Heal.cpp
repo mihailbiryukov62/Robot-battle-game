@@ -23,10 +23,6 @@ int Heal::getEnergyCost() const {
     return ENERGY_RATE;
 }
 
-int Heal::getModifiedValue() const {
-    return HP;
-}
-
 bool Heal::levelUp() {
     if (level == 3) return false;
     level++;
@@ -42,8 +38,16 @@ bool Heal::canUse(const Robot& self) const {
     return self.getCurrentEnergy() >= ENERGY_RATE;
 }
 
-void Heal::useAbility(Robot& self) {
-    if (!self.spendEnergy(ENERGY_RATE)) return;
+bool Heal::requiresTarget() const {
+    return false;
+}
+
+int Heal::getRange() const {
+    return 0;
+}
+
+bool Heal::useAbility(Robot& self, Field&, const Point&) {
+    if (!self.spendEnergy(ENERGY_RATE)) return false;
 
     int missing = self.getMaxHP() - self.getCurrentHP();
     int actualHeal = std::min(HP, missing);
@@ -54,4 +58,6 @@ void Heal::useAbility(Robot& self) {
     if (excess > 0) {
         self.addStatus(std::make_unique<Shield>(excess));
     }
+
+    return true;
 }
