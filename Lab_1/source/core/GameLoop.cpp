@@ -21,12 +21,13 @@ Game::Game(size_t width, size_t height, const LevelConfig& config) :
 {
     field.generateRandomTerrain();
     Spawner spawner;
-    spawner.populate(field, LevelConfig{}, inputHandler);
+    spawner.populate(field, config, inputHandler);
 }
 
 LevelResult Game::run() {
-    updatePlayerVision();
-    renderer.render();
+    refreshView();
+
+    checkGameEnd();
 
     while (result == LevelResult::Running) {
         processAbilityChoises();
@@ -61,6 +62,9 @@ LevelResult Game::run() {
         updatePlayerVision();
         renderer.render();
     }
+
+    renderer.drawResult(result);
+    return result;
 }
 
 void Game::handleAbility(Robot& robot, const Command& command) {
@@ -382,6 +386,7 @@ void Game::checkGameEnd() {
 
 void Game::processAbilityChoises() {
     for (Robot* robot : field.getAllRobots()) {
+        if (result != LevelResult::Running) break;
         if (!robot->hasAbilityChoise()) continue;
         if (robot->getFaction() == Faction::Player) {
             processPlayerAbilityChoises(robot);
