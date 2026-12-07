@@ -1,1 +1,0 @@
-/usr/bin/g++ -g -Wall -Wextra -Wpedantic CMakeFiles/FieldTests.dir/tests/FieldTests.cpp.o -o FieldTests  librobot_game_core.a 
