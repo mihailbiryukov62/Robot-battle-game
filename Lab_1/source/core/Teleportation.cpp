@@ -2,6 +2,7 @@
 #include "core/Field.hpp"
 #include "core/Robot.hpp"
 #include <format>
+#include <cstdlib>
 
 namespace {
     constexpr int BASE_ENERGY_RATE = 5;
@@ -48,6 +49,13 @@ int Teleportation::getRange() const {
 bool Teleportation::useAbility(Robot& self, Field& field, const Point& point) {
     if (!self.isAlive()) return false;
     if (!field.insideField(point)) return false;
+
+    const Point& position = self.getPosition();
+
+    if (std::abs(point.x - position.x) > getRange() ||
+        std::abs(point.y - position.y) > getRange()) {
+        return false;
+    }
 
     if (!field.isPassable(point)) return false;
     if (!canUse(self)) return false;

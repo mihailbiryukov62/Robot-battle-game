@@ -7,6 +7,7 @@
 
 class Field;
 class Controller;
+class InputHandler;
 
 struct LevelConfig {
     int enemyCount = 2;
@@ -22,5 +23,5 @@ private:
     void spawnFactory(Field& field, const FactoryConfig& config);
 
 public:
-    void populate(Field& field, const LevelConfig& config);
+    void populate(Field& field, const LevelConfig& config, InputHandler& input);
 };
