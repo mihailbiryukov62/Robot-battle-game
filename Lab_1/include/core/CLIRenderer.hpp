@@ -1,5 +1,6 @@
 #pragma once
 #include "Field.hpp"
+#include "LevelResult.hpp"
 #include <map>
 #include <string>
 #include <vector>
@@ -46,4 +47,5 @@ public:
 
     void cycleRenderMode();
     RenderMode getRenderMode() const;
+    void drawResult(LevelResult result) const;
 };

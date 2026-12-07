@@ -2,51 +2,98 @@
 #include "core/InputHandler.hpp"
 #include "core/Robot.hpp"
 
-PlayerController::PlayerController()
-    : currentMode(Mode::Normal), cursor(nullptr), usingAbility(Abilities::None) {}
+PlayerController::PlayerController(InputHandler& input)
+    : input(input), currentMode(Mode::Normal), cursor(nullptr), usingAbility(Abilities::None) {}
 
-Command PlayerController::getCommand(const Robot& self, const Field& field, InputHandler& input) {
+Command PlayerController::getCommand(
+    const Robot& self,
+    const Field& field
+) {
     input.clearInputBuffer();
-    Command raw = input.getNextCommand();
+
+    const Command raw = input.getNextCommand();
 
     if (currentMode == Mode::Targetting) {
-        if (raw.type == Action::Move) {
-            cursor->move(raw.direction, field);
-            return Command{Action::CursorMove, raw.direction};
+        switch (raw.type) {
+            case Action::Move:
+                cursor->move(raw.direction, field);
+
+                return Command{
+                    Action::CursorMove,
+                    raw.direction
+                };
+
+            case Action::ComfirmTarget: {
+                const Point target = cursor->getPosition();
+                const Abilities ability = usingAbility;
+
+                resetTargeting();
+
+                return Command{
+                    Action::UseAbility,
+                    Direction::Stop,
+                    ability,
+                    target
+                };
+            }
+
+            case Action::Exit:
+                resetTargeting();
+                return raw;
+
+            case Action::CycleRenderMode:
+                return raw;
+
+            case Action::None:
+                return raw;
+
+            default:
+                resetTargeting();
+
+                return Command{
+                    Action::CursorMove,
+                    Direction::Stop
+                };
         }
-        
+    }
+
+    if (raw.type != Action::UseAbility) {
         if (raw.type == Action::ComfirmTarget) {
-            currentMode = Mode::Normal;
-            Abilities used = usingAbility;
-            usingAbility = Abilities::None;
-            return Command{Action::UseAbility, raw.direction, used, cursor->getPosition()};
+            return Command{
+                Action::None,
+                Direction::Stop
+            };
         }
 
-        if (raw.type == Action::CycleRenderMode || raw.type == Action::Exit) {
-            return raw;
-        }
-
-        usingAbility = Abilities::None;
-        currentMode = Mode::Normal;
-        return {Action::Wait, Direction::Stop};
+        return raw;
     }
 
-    if (raw.type == Action::UseAbility && (raw.ability == Abilities::LongHit || raw.ability == Abilities::Teleportation)) {
-        if (!self.canUseAbility()) return raw;
+    const IAbility* ability =
+        self.getAbility(raw.ability);
 
-        IAbility* abil = self.getAbility(raw.ability);
-        if (abil == nullptr) return {Action::Wait, Direction::Stop};
-        int range = abil->getRange();
-
-        if (abil && abil->canUse(self)) {
-            currentMode = Mode::Targetting;
-            usingAbility = raw.ability;
-            cursor = std::make_unique<Cursor>(self.getPosition(), range, raw.ability);
-            return Command{Action::CursorMove, Direction::Stop};
-        }
+    if (!ability ||
+        !ability->canUse(self) ||
+        !self.canUseAbility()) {
+        return raw;
     }
 
-    return raw;
+    if (!ability->requiresTarget()) {
+        return raw;
+    }
+
+    cursor = std::make_unique<Cursor>(
+        self.getPosition(),
+        ability->getRange(),
+        raw.ability
+    );
+
+    currentMode = Mode::Targetting;
+    usingAbility = raw.ability;
+
+    return Command{
+        Action::CursorMove,
+        Direction::Stop
+    };
 }
 
 bool PlayerController::isTargetting() const {
@@ -62,4 +109,10 @@ Point PlayerController::getCursorPosition() const {
 
 int PlayerController::getCursorRadius() const {
     return cursor ? cursor->getRadius() : 0;
+}
+
+void PlayerController::resetTargeting() {
+    currentMode = Mode::Normal;
+    usingAbility = Abilities::None;
+    cursor.reset();
 }

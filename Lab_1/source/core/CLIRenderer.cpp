@@ -483,3 +483,22 @@ void CLIRenderer::drawMapCell(const std::string& color, const std::string& symbo
         std::cout << std::string(cellWidth - symbol.size(), ' ');
     }
 }
+
+void CLIRenderer::drawResult(LevelResult result) const {
+    switch (result) {
+        case LevelResult::Victory:
+            std::cout << "\nПобеда!\n";
+            break;
+        
+        case LevelResult::Defeat:
+            std::cout << "\nПоражение!\n";
+            break;
+
+        case LevelResult::Exit:
+            std::cout << "\nВыход из игры.\n";
+            break;
+
+        case LevelResult::Running:
+            break;
+    }
+}

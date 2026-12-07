@@ -3,46 +3,99 @@
 #include "core/Robot.hpp"
 #include "core/Field.hpp"
 
-constexpr int TELEPORT_RANGE = 5;
+#include <vector>
 
-RandomController::RandomController() {}
+Command RandomController::getCommand(
+    const Robot& robot,
+    const Field& field
+) {
+    auto& random = RandomGenerator::getInstance();
 
-Command RandomController::getCommand(const Robot& robot, const Field& field, InputHandler&) {
-    int chance = RandomGenerator::getInstance().getInt(0, 99);
+    const int chance = random.getInt(0, 99);
 
-    if (chance < 15) { 
-        return Command{Action::Wait, Direction::Stop}; 
+    if (chance < 15) {
+        return Command{
+            Action::Wait,
+            Direction::Stop
+        };
     }
-    else if (chance < 85) {
-        Direction dir = static_cast<Direction>(RandomGenerator::getInstance().getInt(
-            static_cast<int>(Direction::Up), static_cast<int>(Direction::Left)));
-        return Command{Action::Move, dir};
-    }
-    else {
-        Abilities abil = static_cast<Abilities>(RandomGenerator::getInstance().getInt(
-            static_cast<int>(Abilities::Heal), static_cast<int>(Abilities::Teleportation)));
-        
-        if (abil == Abilities::Heal) {
-            return Command{Action::UseAbility, Direction::Stop, abil};
-        } else {
-            const Point currentPos = robot.getPosition();
-            bool isValidPoint = false;
-            Point newPos;
 
-            for (int tries = 0; tries < 15; ++tries) {
-                int dx = RandomGenerator::getInstance().getInt(currentPos.x - TELEPORT_RANGE, currentPos.x + TELEPORT_RANGE);
-                int dy = RandomGenerator::getInstance().getInt(currentPos.y - TELEPORT_RANGE, currentPos.y + TELEPORT_RANGE);
-                newPos = Point{dx, dy};
+    if (chance >= 85) {
+        std::vector<Abilities> available;
 
-                if (field.isPassable(newPos)) {
-                    isValidPoint = true;
-                    break;
+        for (Abilities type : {
+            Abilities::Heal,
+            Abilities::Teleportation
+        }) {
+            const IAbility* ability =
+                robot.getAbility(type);
+
+            if (ability && ability->canUse(robot)) {
+                available.push_back(type);
+            }
+        }
+
+        if (!available.empty()) {
+            const int index = random.getInt(
+                0,
+                static_cast<int>(available.size()) - 1
+            );
+
+            const Abilities type = available[index];
+
+            const IAbility* ability =
+                robot.getAbility(type);
+
+            if (!ability->requiresTarget()) {
+                return Command{
+                    Action::UseAbility,
+                    Direction::Stop,
+                    type
+                };
+            }
+
+            const Point position = robot.getPosition();
+            const int range = ability->getRange();
+
+            for (int attempt = 0; attempt < 15; ++attempt) {
+                const Point target{
+                    random.getInt(
+                        position.x - range,
+                        position.x + range
+                    ),
+                    random.getInt(
+                        position.y - range,
+                        position.y + range
+                    )
+                };
+
+                if (field.isPassable(target)) {
+                    return Command{
+                        Action::UseAbility,
+                        Direction::Stop,
+                        type,
+                        target
+                    };
                 }
             }
 
-            if (!isValidPoint) return Command{Action::Wait, Direction::Stop};
-
-            return Command{Action::UseAbility, Direction::Stop, abil, newPos};
+            return Command{
+                Action::Wait,
+                Direction::Stop
+            };
         }
     }
+
+    const Direction direction =
+        static_cast<Direction>(
+            random.getInt(
+                static_cast<int>(Direction::Up),
+                static_cast<int>(Direction::Left)
+            )
+        );
+
+    return Command{
+        Action::Move,
+        direction
+    };
 }

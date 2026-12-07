@@ -11,7 +11,8 @@ enum class Action {
     ComfirmTarget,
     CycleRenderMode,
     UseItem,
-    Exit
+    Exit,
+    None
 };
 
 enum class Direction {

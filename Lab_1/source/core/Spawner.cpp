@@ -34,7 +34,7 @@ void Spawner::spawnFactory(Field& field, const FactoryConfig& config) {
     }
 }
 
-void Spawner::populate(Field& field, const LevelConfig& config) {
+void Spawner::populate(Field& field, const LevelConfig& config, InputHandler& input) {
     if (config.enemyCount < 0 ||
         config.teammateCount < 0 ||
         config.factoryCount < 0) {
@@ -59,7 +59,7 @@ void Spawner::populate(Field& field, const LevelConfig& config) {
         spawnFactory(field, config.factoryConfig);
     }
 
-    spawnRobot(field, Faction::Player, Rank::Scrapper, std::make_unique<PlayerController>());
+    spawnRobot(field, Faction::Player, Rank::Scrapper, std::make_unique<PlayerController>(input));
 
     for (int i = 0; i < config.enemyCount; ++i) {
         spawnRobot(field, Faction::Enemy, config.enemyRank, std::make_unique<RandomController>());

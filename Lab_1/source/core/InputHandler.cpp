@@ -73,7 +73,7 @@ Command InputHandler::charToCommand(char c) const {
         case '\n':
             return Command{Action::ComfirmTarget, Direction::Stop};
         default:
-            return Command{Action::Wait, Direction::Stop};
+            return Command{Action::None, Direction::Stop};
     }
 }
 

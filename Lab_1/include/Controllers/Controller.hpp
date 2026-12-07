@@ -3,10 +3,9 @@
 
 class Robot;
 class Field;
-class InputHandler;
 
 class Controller {
 public:
-    virtual Command getCommand(const Robot& self, const Field& field, InputHandler& input) = 0;
+    virtual Command getCommand(const Robot& self, const Field& field) = 0;
     virtual ~Controller() = default;
 };

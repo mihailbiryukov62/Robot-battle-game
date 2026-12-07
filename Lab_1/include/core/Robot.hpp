@@ -12,7 +12,6 @@
 #include "Items/Item.hpp"
 
 class Field;
-class InputHandler;
 
 class Robot {
 private:
@@ -83,7 +82,7 @@ public:
     void interactWith(Robot& otherRobot);
     void setController(std::unique_ptr<Controller> newController);
     const Controller* getController() const;
-    Command makeTurn(const Field& field, InputHandler& input);
+    Command makeTurn(const Field& field);
 
     void addAbility(Abilities ability);
     bool useAbility(Abilities ability, Field& field, const Point& target);
