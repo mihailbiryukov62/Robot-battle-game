@@ -2,6 +2,8 @@
 #include "core/GameLoop.hpp"
 #include "core/CLIRenderer.hpp"
 #include "Controllers/PlayerController.hpp"
+#include "Levels/RandomLevelGenerator.hpp"
+#include "Levels/EndlessLevelGenerator.hpp"
 
 #include <iostream>
 #include <thread>
@@ -13,7 +15,9 @@ Application::Application() : inputHandler(keyBindings) {
 }
 
 void Application::run() {
-    GameLoop game;
+    RandomLevelGenerator<10> generator;
+    GameLoop game(generator.generateLevel(8));
+
     PlayerController playerController;
     CLIRenderer renderer(game.getField(), game.getMessage(), keyBindings);
 

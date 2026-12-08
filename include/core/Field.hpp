@@ -29,13 +29,13 @@ private:
                                const std::vector<std::vector<bool>>& visited);
     Point findNearestPassable(const Point& from, const std::vector<std::vector<bool>>& visited);
     void carvePath(const Point& from, const Point& to);
-    void generateStatuses();
 
     bool preservesFactoryAccess(const Factory& candidate) const;
 
 public:
     Field(size_t width, size_t height);
     void generateRandomTerrain();
+    void generateStatuses(size_t count);
 
     size_t getWidth() const;
     size_t getHeight() const;

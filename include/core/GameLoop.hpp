@@ -58,7 +58,7 @@ private:
     void applyCellStatuses(Robot& robot, const Point& position);
 
 public:
-    GameLoop(size_t width = 20, size_t height = 20, const LevelConfig& config = LevelConfig{});
+    explicit GameLoop(Field&& generatedField);
     void advance();
     void submitCommand(const Command& command);
     void requestExit();

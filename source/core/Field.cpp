@@ -194,7 +194,6 @@ void Field::generateRandomTerrain() {
 
     generateObstacles();
     ensureConnectivity();
-    generateStatuses();
 }
 
 void Field::generateObstacles() {
@@ -320,28 +319,42 @@ void Field::carvePath(const Point& from, const Point& to) {
     }
 }
 
-void Field::generateStatuses() {
-    auto& rndg = RandomGenerator::getInstance();
+void Field::generateStatuses(size_t count) {
+    auto points = findPassableCells();
+    if (count > points.size()) {
+        throw std::invalid_argument("Too many status cells");
+    }
 
-    for (size_t y = 0; y < height; ++y) {
-        for (size_t x = 0; x < width; ++x) {
-            Cell& cell = grid[y][x];
-            if (!cell.isPassable()) continue;
-
-            if (rndg.getInt(0, 99) < 15) {
-                cell.addStatusType(StatusType::ItemDrop);
-                continue;
+    for (const auto& row : grid) {
+        for (const Cell& cell : row) {
+            if (cell.hasStatuses()) {
+                throw std::logic_error("Statuses are already generated");
             }
+        }
+    }
 
-            int roll = rndg.getInt(0, 99);
-            int count = (roll < 3) ? 2 : (roll < 18) ? 1 : 0;
+    auto& randgen = RandomGenerator::getInstance();
+    std::shuffle(points.begin(), points.end(), randgen.getGenerator());
+    size_t itemCells = std::min(count, size_t{48});
 
-            for (int i = 0; i < count; ++i) {
-                StatusType t = static_cast<StatusType>(rndg.getInt(
-                    static_cast<int>(StatusType::Slowdown),
-                    static_cast<int>(StatusType::Shield)));
-                cell.addStatusType(t);
-            }
+    for (size_t i = 0; i < count; ++i) {
+        const Point& point = points[i];
+        Cell& cell = grid[point.y][point.x];
+
+        if (i < itemCells) {
+            cell.addStatusType(StatusType::ItemDrop);
+            continue;
+        }
+
+        int statusCount = randgen.getInt(0, 5) == 0 ? 2 : 1;
+
+        for (int j = 0; j < statusCount; ++j) {
+            StatusType type = static_cast<StatusType>(randgen.getInt(
+                static_cast<int>(StatusType::Slowdown),
+                static_cast<int>(StatusType::Shield)
+            ));
+
+            cell.addStatusType(type);
         }
     }
 }

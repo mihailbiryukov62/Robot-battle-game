@@ -13,12 +13,10 @@ namespace {
     constexpr int MAX_ATTEMTPS = 15;
 }
 
-GameLoop::GameLoop(size_t width, size_t height, const LevelConfig& config) :
-    field(width, height)
-{
-    field.generateRandomTerrain();
-    Spawner spawner;
-    spawner.populate(field, config);
+GameLoop::GameLoop(Field&& generatedField) : field(std::move(generatedField)) {
+    if (!field.getPlayer() || !field.getPlayer()->isAlive()) {
+        throw std::invalid_argument("Level must contain a living player");
+    }
     updatePlayerVision();
 }
 
