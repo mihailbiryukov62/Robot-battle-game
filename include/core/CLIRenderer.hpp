@@ -44,7 +44,6 @@ private:
     std::vector<std::string> buildHealthPanel(RobotLabels& robotLabels, FactoryLabels& factoryLables) const;
     std::string makeHealthLine(const std::string& label, const std::string& color, const Point& position,
                                int currentHP, int maxHP) const;
-    std::string makeHealthBar(int currentHP, int maxHP) const;
     void drawMapCell(const std::string& color, const std::string& symbol, size_t cellWidth, bool selected = false) const;
 
     std::string getAbilityKeyLabel(Abilities ability) const;

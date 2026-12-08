@@ -16,7 +16,6 @@ constexpr char IMPASSABLE_CELL_SYMBOL = '#';
 constexpr char FOG_SYMBOL = ' ';
 constexpr char EXPLORED_SYMBOL = '.'; 
 
-constexpr int HEALTH_BAR_WITDH = 10;
 constexpr size_t MAP_CELL_WIDTH = 4;
 
 const std::string ESCAPE_CODE = "\033[2J\033[H";
@@ -40,11 +39,6 @@ const std::string STATUSES_CELL_COLOR = "\033[38;2;255;102;0m";
 const std::string ENEMY_HIGHLIGHT_COLOR = "\033[1;97;41m";
 const std::string IMPASSABLE_HIGHLIGHT_COLOR = "\033[1;30;103m";
 const std::string STATUS_CELL_HIGHLIGHT_COLOR = "\033[1;97;105m";
-
-const std::string HEALTH_HIGH_COLOR = "\033[92m";
-const std::string HEALTH_MEDIUM_COLOR = "\033[93m";
-const std::string HEALTH_LOW_COLOR = "\033[91m";
-const std::string HEALTH_EMPTY_COLOR = "\033[90m";
 
 const std::string INVERSE_COLOR = "\033[7m";
 
@@ -335,7 +329,12 @@ void CLIRenderer::drawHelp() const {
 
 void CLIRenderer::drawPlayerInfo() const {
     const Robot* player = thisField.getPlayer();
-    if (!player) return;
+    
+    if (!player) {
+        std::cout << "Игрок HP: 0 (уничтожен)\n";
+        return;
+    }
+
     std::cout << "Игрок HP:  " << player->getCurrentHP() << "|" << player->getMaxHP() <<
     " Energy: " << player->getCurrentEnergy() << "|" << player->getMaxEnergy() <<
     " Speed: " << player->getCurrentSpeed() << "|" << player->getMaxSpeed() <<
@@ -466,28 +465,13 @@ void CLIRenderer::drawPlayerInventory() const {
             << ") " << item->getName() << "\n";
     }
 }
-std::string CLIRenderer::makeHealthBar(int currentHP, int maxHP) const {
-    if (maxHP <= 0) return "[----------]";
 
-    currentHP = std::clamp(currentHP, 0, maxHP);
+std::string CLIRenderer::makeHealthLine(const std::string& label, const std::string& color,
+    const Point& position, int currentHP, int maxHP) const {
 
-    const double ratio = static_cast<double>(currentHP) / maxHP;
-
-    const int filled = static_cast<int>(ratio * HEALTH_BAR_WITDH);
-
-    const int empty = HEALTH_BAR_WITDH - filled;
-
-    const std::string& color = ratio > 0.6 ? HEALTH_HIGH_COLOR :
-                               ratio > 0.3 ? HEALTH_MEDIUM_COLOR :
-                               HEALTH_LOW_COLOR;
-
-    return "[" + color + std::string(filled, '#') + HEALTH_EMPTY_COLOR + std::string(empty, '-') + RESET_COLOR + "]";
-}
-
-std::string CLIRenderer::makeHealthLine(const std::string& label, const std::string& color, const Point& position,
-    int currentHP, int maxHP) const {
-    return color + label + RESET_COLOR + " " + makeHealthBar(currentHP, maxHP) + " " + std::to_string(currentHP) +
-           "/" + std::to_string(maxHP) + " HP (" + std::to_string(position.x) + ", " + std::to_string(position.y) + ")";
+    return color + label + RESET_COLOR + " " +
+        std::to_string(currentHP) + "/" + std::to_string(maxHP) +
+        " HP (" + std::to_string(position.x) + ", " + std::to_string(position.y) + ")";
 }
 
 std::vector<std::string> CLIRenderer::buildHealthPanel(RobotLabels& robotLabels, FactoryLabels& factoryLabels) const {

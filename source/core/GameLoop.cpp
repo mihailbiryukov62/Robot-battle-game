@@ -117,6 +117,7 @@ LevelResult Game::run() {
     }
 
     field.clearRemovedRobots();
+    renderFrame();
     renderer.drawResult(result);
     return result;
 }
