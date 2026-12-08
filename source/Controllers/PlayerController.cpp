@@ -12,11 +12,12 @@ Command PlayerController::processCommand(
                 cursor->move(raw.direction, field);
                 return Command{Action::CursorMove, raw.direction};
 
-            case Action::ComfirmTarget:
+            case Action::ComfirmTarget: {
                 const Point target = cursor->getPosition();
                 const Abilities ability = usingAbility;
                 resetTargeting();
                 return Command{Action::UseAbility, Direction::Stop, ability, target};
+            }
 
             case Action::Exit:
                 resetTargeting();

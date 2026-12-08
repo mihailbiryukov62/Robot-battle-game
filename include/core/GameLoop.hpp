@@ -13,6 +13,7 @@
 #include "LevelResult.hpp"
 #include "Spawner.hpp"
 #include "KeyBindings.hpp"
+#include "TurnPhase.hpp"
 
 #include <string>
 
@@ -32,31 +33,41 @@ private:
     StatusCreator statusCreator;
 
     LevelResult result = LevelResult::Running;
+    TurnPhase phase = TurnPhase::RoundStart;
 
     void setMessage(const std::string& message);
     const std::string& getMessage() const;
     void clearMessage();
 
     void updatePlayerVision();
-
     void spawnRobotsFromFactories();
+    void restoreEnergyAndSpeed();
 
-    void robotTurn(Robot& robot);
-    void handleAbility(Robot& robot, const Command& command);
-    void handleItem(Robot& robot, ItemType type);
     void refreshView();
     void renderFrame();
 
+    void startRound();
+    void startPlayerTurn();
+    void finishPlayerTurn();
+    void processComputerTurns();
+    void finishRound();
+
+    void processPlayerCommand(const Command& command);
+    void processPlayerAbilityChoise(const Command& command);
+    void processComputerAbilityChoises();
+
+    void computerTurn(Robot& robot);
+
+    bool executeCommand(Robot& robot, const Command& command);
+
+    void handleAbility(Robot& robot, const Command& command);
+    void handleItem(Robot& robot, ItemType type);
     bool handleMove(Robot& robot, Direction direction);
 
     void checkGameEnd();
     bool playerIsDead() const;
     bool allEnemiesAreDead() const;
 
-    void restoreEnergyAndSpeed();
-
-    void processAbilityChoises();
-    void processPlayerAbilityChoises(Robot* player);
     void applyCellStatuses(Robot& robot, const Point& position);
 
 public:
