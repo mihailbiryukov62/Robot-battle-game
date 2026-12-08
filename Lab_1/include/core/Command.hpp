@@ -24,8 +24,8 @@ enum class Direction {
 };
 
 struct Command {
-    Action type;
-    Direction direction;
+    Action type = Action::None;
+    Direction direction = Direction::Stop;
     Abilities ability = Abilities::None;
     Point target = Point{-1, -1};
     ItemType item = ItemType::None;

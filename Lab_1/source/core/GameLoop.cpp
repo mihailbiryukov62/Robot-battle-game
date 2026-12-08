@@ -7,6 +7,7 @@
 #include <iostream>
 #include <thread>
 #include <random>
+#include <optional>
 
 namespace {
     constexpr int RESTORING_ENERGY = 2;
@@ -59,8 +60,7 @@ LevelResult Game::run() {
         spawnRobotsFromFactories();
         restoreEnergyAndSpeed();
 
-        updatePlayerVision();
-        renderer.render();
+        refreshView();
     }
 
     renderer.drawResult(result);
@@ -126,7 +126,22 @@ void Game::handleItem(Robot& robot, ItemType type) {
 
 void Game::refreshView() {
     updatePlayerVision();
-    renderer.render();
+    renderFrame();
+}
+
+void Game::renderFrame() {
+    std::optional<Point> cursorPosition;
+
+    const Robot* player = field.getPlayer();
+
+    if (player && player->isAlive()) {
+        const auto* controller = dynamic_cast<const PlayerController*>(player->getController());
+        if (controller && controller->isTargetting()) {
+            cursorPosition = controller->getCursorPosition();
+        }
+    }
+
+    renderer.render(cursorPosition);
 }
 
 void Game::robotTurn(Robot& robot) {
@@ -142,6 +157,7 @@ void Game::robotTurn(Robot& robot) {
     }
 
     if (isPlayer) {
+        inputHandler.clearInputBuffer();
         setMessage("Твой ход!");
     }
 
@@ -184,12 +200,12 @@ void Game::robotTurn(Robot& robot) {
                 break;
 
             case Action::CursorMove:
-                renderer.render();
+                renderFrame();
                 continue;
             
             case Action::CycleRenderMode:
                 renderer.cycleRenderMode();
-                renderer.render();
+                renderFrame();
                 continue;
             
             case Action::None:
@@ -410,11 +426,12 @@ void Game::processAbilityChoises() {
 }
 
 void Game::processPlayerAbilityChoises(Robot* player) {
+    inputHandler.clearInputBuffer();
+
     while (player->hasAbilityChoise() && result == LevelResult::Running) {
         renderer.drawAbilityMenu(player);
         clearMessage();
 
-        inputHandler.clearInputBuffer();
         Command cmd = inputHandler.getNextCommand();
 
         if (cmd.type == Action::Exit) {
@@ -430,7 +447,7 @@ void Game::processPlayerAbilityChoises(Robot* player) {
             setMessage("Эта способность имеет максимальный уровень, выберите другую!");
         }
     }
-    renderer.render();
+    renderFrame();
 }
 
 void Game::applyCellStatuses(Robot& robot, const Point& position) {

@@ -16,6 +16,12 @@ public:
     InputHandler();
     ~InputHandler();
 
+    InputHandler(const InputHandler&) = delete;
+    InputHandler& operator=(const InputHandler&) = delete;
+
+    InputHandler(InputHandler&&) = delete;
+    InputHandler& operator=(InputHandler&&) = delete;
+
     void clearInputBuffer();
     Command getNextCommand() const;
 };

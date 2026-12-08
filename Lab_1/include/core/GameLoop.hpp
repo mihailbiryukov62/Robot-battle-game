@@ -39,6 +39,7 @@ private:
     void handleAbility(Robot& robot, const Command& command);
     void handleItem(Robot& robot, ItemType type);
     void refreshView();
+    void renderFrame();
 
     bool handleMove(Robot& robot, Direction direction);
 

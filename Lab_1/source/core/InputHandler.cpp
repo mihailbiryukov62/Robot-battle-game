@@ -2,6 +2,7 @@
 #include <stdexcept>
 #include <iostream>
 #include <termios.h>
+#include <cstdio>
 
 InputHandler::InputHandler() : terminalModified(false) {
     disableBuffering();
@@ -21,6 +22,9 @@ void InputHandler::disableBuffering() {
     newSettings = originalTerminalSettings;
     newSettings.c_lflag &= ~(ICANON | ECHO);
 
+    newSettings.c_cc[VMIN] = 1;
+    newSettings.c_cc[VTIME] = 0;
+
     if (tcsetattr(STDIN_FILENO, TCSANOW, &newSettings) != 0) {
         throw std::runtime_error("Failed to set terminal settings");
     }
@@ -37,6 +41,11 @@ void InputHandler::restoreTerminalSetting() {
 
 Command InputHandler::getNextCommand() const {
     char c = getchar();
+
+    if (c == EOF) {
+        return Command{Action::Exit, Direction::Stop};
+    }
+
     return charToCommand(c);
 }
 
@@ -73,7 +82,7 @@ Command InputHandler::charToCommand(char c) const {
         case '\n':
             return Command{Action::ComfirmTarget, Direction::Stop};
         default:
-            return Command{Action::None, Direction::Stop};
+            return Command{};
     }
 }
 

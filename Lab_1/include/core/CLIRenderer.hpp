@@ -4,6 +4,7 @@
 #include <map>
 #include <string>
 #include <vector>
+#include <optional>
 
 enum class RenderMode {
     Normal,
@@ -14,22 +15,24 @@ enum class RenderMode {
 
 class CLIRenderer {
 private:
-    Field& thisField;
+    const Field& thisField;
     const std::string& gameMessage;
     RenderMode currentMode;
 
     using RobotLabels = std::map<const Robot*, std::string>;
     using FactoryLabels = std::map<const Factory*, std::string>;
 
-    void clearScreen();
-    void drawCell(size_t y, size_t x, const RobotLabels& robotLabels, const FactoryLabels& factoryLables, size_t cellWidth);
-    void drawColoredSymbol(const std::string& color, char symbol);
-    void drawLegend();
-    void drawHelp();
-    void drawPlayerInfo();
-    void drawPlayerAbilities();
-    void drawPlayerStatuses();
-    void drawPlayerInventory();
+    void clearScreen() const;
+    void drawCell(size_t y, size_t x, const RobotLabels& robotLabels, 
+        const FactoryLabels& factoryLables, size_t cellWidth, 
+        const std::optional<Point>& cursorPosition) const;
+    void drawColoredSymbol(const std::string& color, char symbol) const;
+    void drawLegend() const;
+    void drawHelp() const;
+    void drawPlayerInfo() const;
+    void drawPlayerAbilities() const;
+    void drawPlayerStatuses() const;
+    void drawPlayerInventory() const;
 
     char getRobotSymbol(const Robot* robot) const;
     std::string getRobotColor(const Robot* robot) const;
@@ -38,10 +41,10 @@ private:
     std::string makeHealthLine(const std::string& label, const std::string& color, const Point& position,
                                int currentHP, int maxHP) const;
     std::string makeHealthBar(int currentHP, int maxHP) const;
-    void drawMapCell(const std::string& color, const std::string& symbol, size_t cellWidth, bool selected = false);
+    void drawMapCell(const std::string& color, const std::string& symbol, size_t cellWidth, bool selected = false) const;
 public:
-    CLIRenderer(Field& field, const std::string& message);
-    void render();
+    CLIRenderer(const Field& field, const std::string& message);
+    void render(const std::optional<Point>& cursorPosition = std::nullopt) const;
     void drawAbilityMenu(const Robot* robot);
     void drawMessage() const;
 

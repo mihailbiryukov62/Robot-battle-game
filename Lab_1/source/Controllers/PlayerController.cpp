@@ -9,8 +9,6 @@ Command PlayerController::getCommand(
     const Robot& self,
     const Field& field
 ) {
-    input.clearInputBuffer();
-
     const Command raw = input.getNextCommand();
 
     if (currentMode == Mode::Targetting) {
