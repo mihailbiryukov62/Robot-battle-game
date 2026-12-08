@@ -31,7 +31,10 @@ void Application::run() {
             previousPhase = phase;
             game.advance();
 
-            if (phase == TurnPhase::ComputerTurn && game.getResult() == LevelResult::Running) {
+            if (phase == TurnPhase::ComputerTurn &&
+                game.getResult() == LevelResult::Running &&
+                game.wasComputerStepVisible()) {
+
                 renderer.render();
                 std::this_thread::sleep_for(std::chrono::milliseconds(100));
             }

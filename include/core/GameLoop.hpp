@@ -27,6 +27,8 @@ private:
     size_t computerIndex = 0;
     int computerAttemts = 0;
 
+    bool lastComputerStepVisible = false;
+
     void setMessage(const std::string& message);
     void clearMessage();
 
@@ -67,4 +69,5 @@ public:
     LevelResult getResult() const;
     const Field& getField() const;
     const std::string& getMessage() const;
+    bool wasComputerStepVisible() const;
 };

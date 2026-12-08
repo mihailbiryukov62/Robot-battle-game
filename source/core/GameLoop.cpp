@@ -21,6 +21,8 @@ GameLoop::GameLoop(Field&& generatedField) : field(std::move(generatedField)) {
 }
 
 void GameLoop::advance() {
+    lastComputerStepVisible = false;
+    if (result != LevelResult::Running) return;
     if (result != LevelResult::Running) return;
 
     switch (phase) {
@@ -88,6 +90,7 @@ void GameLoop::requestExit() {
 TurnPhase GameLoop::getPhase() const { return phase; }
 LevelResult GameLoop::getResult() const { return result; }
 const Field& GameLoop::getField() const { return field; }
+bool GameLoop::wasComputerStepVisible() const { return lastComputerStepVisible; }
 
 bool GameLoop::executeCommand(Robot& robot, const Command& command) {
     switch (command.type) {
@@ -251,6 +254,7 @@ void GameLoop::processComputerTurns() {
     }
 
     Robot& robot = *computerRobots[computerIndex];
+    lastComputerStepVisible = field.isVisible(robot.getPosition());
     
     if (computerAttemts == 0) {
         robot.tickStatusesStart();
@@ -278,6 +282,7 @@ void GameLoop::processComputerTurns() {
     }
 
     updatePlayerVision();
+    lastComputerStepVisible = lastComputerStepVisible || field.isVisible(robot.getPosition());
 
     if (playerIsDead()) {
         checkGameEnd();
