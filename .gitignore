@@ -1,7 +1,24 @@
-*.docx
-*.svg
-*.png
-.vscode
-build_1
-build
-build-refactor
+# Build directories
+/build/
+/build_*/
+/build-*/
+/cmake-build-*/
+
+# IDE local configuration
+/.idea/
+/.vscode/
+
+# Compiled artifacts
+*.o
+*.a
+*.so
+*.exe
+*.out
+*.log
+
+# Temporary files
+**/.~lock.*
+*.swp
+*.swo
+*~
+.DS_Store
