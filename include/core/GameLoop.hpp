@@ -21,6 +21,8 @@ private:
     KeyBindings keyBindings;
     InputHandler inputHandler;
 
+    PlayerController playerController;
+
     Field field;
     std::string lastMessage;
 

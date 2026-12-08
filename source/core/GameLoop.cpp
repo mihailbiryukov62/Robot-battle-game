@@ -25,7 +25,7 @@ Game::Game(size_t width, size_t height, const LevelConfig& config) :
     keyBindings.loadFromFile("config/controls.txt");
     field.generateRandomTerrain();
     Spawner spawner;
-    spawner.populate(field, config, inputHandler);
+    spawner.populate(field, config);
 }
 
 LevelResult Game::run() {
@@ -137,11 +137,8 @@ void Game::renderFrame() {
 
     const Robot* player = field.getPlayer();
 
-    if (player && player->isAlive()) {
-        const auto* controller = dynamic_cast<const PlayerController*>(player->getController());
-        if (controller && controller->isTargetting()) {
-            cursorPosition = controller->getCursorPosition();
-        }
+    if (player && player->isAlive() && playerController.isTargetting()) {
+        cursorPosition = playerController.getCursorPosition();
     }
 
     renderer.render(cursorPosition);
@@ -174,10 +171,14 @@ void Game::robotTurn(Robot& robot) {
             break;
         }
 
-        const Command command = robot.makeTurn(field);
+        Command command;
 
-        if (!isPlayer) {
-            ++attempts;
+        if (isPlayer) {
+            const Command raw = inputHandler.getNextCommand();
+            command = playerController.processCommand(raw, robot, field);
+        } else {
+            command = robot.makeTurn(field);
+            attempts++;
         }
 
         switch (command.type) {

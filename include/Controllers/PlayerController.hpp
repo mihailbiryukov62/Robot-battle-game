@@ -1,29 +1,27 @@
 #pragma once
 #include "Controller.hpp"
 #include "core/Cursor.hpp"
+
 #include <memory>
 
-class InputHandler;
+class Robot;
+class Field;
 
 enum class Mode {
     Normal,
     Targetting
 };
 
-class PlayerController : public Controller {
+class PlayerController {
 private:
-    InputHandler& input;
-
-    Mode currentMode;
+    Mode currentMode = Mode::Normal;
     std::unique_ptr<Cursor> cursor;
-    Abilities usingAbility;
+    Abilities usingAbility = Abilities::None;
 
     void resetTargeting();
 
 public:
-    PlayerController(InputHandler& input);
-    Command getCommand(const Robot& self, const Field& field) override;
-
+    Command processCommand(const Command& raw, const Robot& self, const Field& field);
     bool isTargetting() const;
     Point getCursorPosition() const;
     int getCursorRadius() const;

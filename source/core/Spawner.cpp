@@ -1,6 +1,5 @@
 #include "core/Spawner.hpp"
 
-#include "Controllers/PlayerController.hpp"
 #include "Controllers/RandomController.hpp"
 #include "core/Factory.hpp"
 #include "core/Field.hpp"
@@ -10,10 +9,13 @@
 #include <stdexcept>
 #include "utility"
 
-void Spawner::spawnRobot(Field& field, Faction faction, Rank rank, std::unique_ptr<Controller> controller) {
+void Spawner::spawnRobot(Field& field, Faction faction, Rank rank) {
     const Point position = field.findRobotPlacement();
     auto robot = std::make_unique<Robot>(faction, position, rank);
-    robot->setController(std::move(controller));
+
+    if (faction != Faction::Player) {
+        robot->setController(std::make_unique<RandomController>());
+    }
 
     if (!field.addRobot(std::move(robot))) {
         throw std::runtime_error("Failed to place a starting robot");
@@ -34,7 +36,7 @@ void Spawner::spawnFactory(Field& field, const FactoryConfig& config) {
     }
 }
 
-void Spawner::populate(Field& field, const LevelConfig& config, InputHandler& input) {
+void Spawner::populate(Field& field, const LevelConfig& config) {
     if (config.enemyCount < 0 ||
         config.teammateCount < 0 ||
         config.factoryCount < 0) {
@@ -59,13 +61,13 @@ void Spawner::populate(Field& field, const LevelConfig& config, InputHandler& in
         spawnFactory(field, config.factoryConfig);
     }
 
-    spawnRobot(field, Faction::Player, Rank::Scrapper, std::make_unique<PlayerController>(input));
+    spawnRobot(field, Faction::Player, Rank::Scrapper);
 
     for (int i = 0; i < config.enemyCount; ++i) {
-        spawnRobot(field, Faction::Enemy, config.enemyRank, std::make_unique<RandomController>());
+        spawnRobot(field, Faction::Enemy, config.enemyRank);
     }
 
     for (int i = 0; i < config.teammateCount; ++i) {
-        spawnRobot(field, Faction::Teammate, Rank::Scrapper, std::make_unique<RandomController>());
+        spawnRobot(field, Faction::Teammate, Rank::Scrapper);
     }
 }

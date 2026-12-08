@@ -6,8 +6,6 @@
 #include <memory>
 
 class Field;
-class Controller;
-class InputHandler;
 
 struct LevelConfig {
     int enemyCount = 2;
@@ -19,9 +17,9 @@ struct LevelConfig {
 
 class Spawner {
 private:
-    void spawnRobot(Field& field, Faction faction, Rank rank, std::unique_ptr<Controller> controller);
+    void spawnRobot(Field& field, Faction faction, Rank rank);
     void spawnFactory(Field& field, const FactoryConfig& config);
 
 public:
-    void populate(Field& field, const LevelConfig& config, InputHandler& input);
+    void populate(Field& field, const LevelConfig& config);
 };
