@@ -1,6 +1,9 @@
 #pragma once
+
 #include "Field.hpp"
 #include "LevelResult.hpp"
+#include "KeyBindings.hpp"
+
 #include <map>
 #include <string>
 #include <vector>
@@ -17,6 +20,7 @@ class CLIRenderer {
 private:
     const Field& thisField;
     const std::string& gameMessage;
+    const KeyBindings& keyBindings;
     RenderMode currentMode;
 
     using RobotLabels = std::map<const Robot*, std::string>;
@@ -42,8 +46,12 @@ private:
                                int currentHP, int maxHP) const;
     std::string makeHealthBar(int currentHP, int maxHP) const;
     void drawMapCell(const std::string& color, const std::string& symbol, size_t cellWidth, bool selected = false) const;
+
+    std::string getAbilityKeyLabel(Abilities ability) const;
+    std::string getItemKeyLabel(ItemType item) const;
+    void drawControlsWarning() const;
 public:
-    CLIRenderer(const Field& field, const std::string& message);
+    CLIRenderer(const Field& field, const std::string& message, const KeyBindings& bindings);
     void render(const std::optional<Point>& cursorPosition = std::nullopt) const;
     void drawAbilityMenu(const Robot* robot);
     void drawMessage() const;

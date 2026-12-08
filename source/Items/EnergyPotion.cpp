@@ -12,8 +12,6 @@ std::string EnergyPotion::getDescription() const {
     return std::format("Восстанавливает {} энергии", energy);
 }
 
-int EnergyPotion::getHotkey() const { return 6; }
-
 void EnergyPotion::apply(Robot& target) {
     target.restoreEnergy(energy);
 }

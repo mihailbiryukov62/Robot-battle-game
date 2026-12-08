@@ -13,8 +13,6 @@ std::string AttackBoost::getDescription() const {
     return std::format("+{} к атаке на {} ходов", bonus, turns);
 }
 
-int AttackBoost::getHotkey() const { return 7; }
-
 void AttackBoost::apply(Robot& target) {
     target.addStatus(std::make_unique<AttackBuff>(bonus, turns));
 }

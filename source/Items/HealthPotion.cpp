@@ -12,6 +12,4 @@ std::string HealthPotion::getDescription() const {
     return std::format("Восстанавливает {} HP", heal);
 }
 
-int HealthPotion::getHotkey() const { return 5; }
-
 void HealthPotion::apply(Robot& target) { target.heal(heal); }

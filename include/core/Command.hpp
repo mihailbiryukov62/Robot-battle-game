@@ -11,6 +11,8 @@ enum class Action {
     ComfirmTarget,
     CycleRenderMode,
     UseItem,
+    Save,
+    Load,
     Exit,
     None
 };

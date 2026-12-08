@@ -3,6 +3,7 @@
 #include <map>
 #include <iostream>
 #include <algorithm>
+#include <utility>
 
 constexpr char PLAYER_SYMBOL = '@';
 constexpr char ENEMY_SYMBOL = 'E';
@@ -47,9 +48,10 @@ const std::string HEALTH_EMPTY_COLOR = "\033[90m";
 
 const std::string INVERSE_COLOR = "\033[7m";
 
-CLIRenderer::CLIRenderer(const Field& field, const std::string& message) : 
+CLIRenderer::CLIRenderer(const Field& field, const std::string& message, const KeyBindings& bindings) : 
     thisField(field), 
     gameMessage(message),
+    keyBindings(bindings),
     currentMode(RenderMode::Normal)
     {}
 
@@ -277,28 +279,63 @@ void CLIRenderer::drawLegend() const {
 
 void CLIRenderer::drawHelp() const {
     std::string modeName;
+
     switch (currentMode) {
         case RenderMode::Normal:
-            modeName = "обычный";                  
+            modeName = "обычный";
             break;
-        case RenderMode::HighlightEnemies:     
-            modeName = "подсветка врагов";         
+
+        case RenderMode::HighlightEnemies:
+            modeName = "подсветка врагов";
             break;
-        case RenderMode::HighlightImpassable:  
-            modeName = "подсветка стен";           
+
+        case RenderMode::HighlightImpassable:
+            modeName = "подсветка стен";
             break;
-        case RenderMode::HighlightStatusCells: 
+
+        case RenderMode::HighlightStatusCells:
             modeName = "подсветка клеток статусов";
             break;
     }
-    std::cout << "Режим: " << modeName << "  |  WASD - ход, R - режим, Q - выход\n";
+
+    std::cout
+        << "Режим: " << modeName << "\n";
+
+    std::cout
+        << "Движение: "
+        << keyBindings.getKeyLabel(KeyAction::MoveUp)
+        << " - вверх, "
+        << keyBindings.getKeyLabel(KeyAction::MoveDown)
+        << " - вниз, "
+        << keyBindings.getKeyLabel(KeyAction::MoveLeft)
+        << " - влево, "
+        << keyBindings.getKeyLabel(KeyAction::MoveRight)
+        << " - вправо\n";
+
+    std::cout
+        << keyBindings.getKeyLabel(KeyAction::Wait)
+        << " - завершить ход | "
+        << keyBindings.getKeyLabel(KeyAction::ConfirmTarget)
+        << " - подтвердить цель\n";
+
+    std::cout
+        << keyBindings.getKeyLabel(KeyAction::CycleRenderMode)
+        << " - режим отображения | "
+        << keyBindings.getKeyLabel(KeyAction::Exit)
+        << " - выход\n";
+
+    std::cout
+        << keyBindings.getKeyLabel(KeyAction::Save)
+        << " - сохранение | "
+        << keyBindings.getKeyLabel(KeyAction::Load)
+        << " - загрузка\n";
+
+    drawControlsWarning();
 }
 
 void CLIRenderer::drawPlayerInfo() const {
     const Robot* player = thisField.getPlayer();
-    if (!player) {
-        return;
-    }
+    if (!player) return;
     std::cout << "Игрок HP:  " << player->getCurrentHP() << "|" << player->getMaxHP() <<
     " Energy: " << player->getCurrentEnergy() << "|" << player->getMaxEnergy() <<
     " Speed: " << player->getCurrentSpeed() << "|" << player->getMaxSpeed() <<
@@ -307,38 +344,58 @@ void CLIRenderer::drawPlayerInfo() const {
 
 void CLIRenderer::drawPlayerAbilities() const {
     const Robot* player = thisField.getPlayer();
+
     if (!player) return;
 
     std::cout << "Изученные способности:\n";
 
-    std::vector<Abilities> abilities = player->getAbilities();
-    for (const auto& ability : abilities) {
-        auto ptr = player->getAbility(ability);
-        std::cout << "(" << static_cast<int>(ability) + 1 << ") " << ptr->getName() << "  " << ptr->getCurrentState() << "\n";
+    std::vector<Abilities> abilities =
+        player->getAbilities();
+
+    for (Abilities ability : abilities) {
+        const IAbility* abilityPtr = player->getAbility(ability);
+
+        if (!abilityPtr) continue;
+
+        std::cout << "(" << getAbilityKeyLabel(ability)
+            << ") " << abilityPtr->getName()
+            << "  " << abilityPtr->getCurrentState() << "\n";
     }
+
     std::cout << "\n";
 }
-
 void CLIRenderer::drawMessage() const {
     if (!gameMessage.empty()) {
         std::cout << gameMessage;
     }
 }
 
-void CLIRenderer::drawAbilityMenu(const Robot* robot) {
+void CLIRenderer::drawAbilityMenu(
+    const Robot* robot
+) {
     clearScreen();
+
+    if (!robot) return;
+
+    drawControlsWarning();
+
     std::cout << "!!! Выбор способности для изучения/улучшения !!!\n\n";
 
-    std::vector<std::pair<Abilities, std::string>> abilityList = {
-        {Abilities::AOE_Hit, "(1) Круговой удар"},
-        {Abilities::LongHit, "(2) Дальний удар"},
-        {Abilities::Heal, "(3) Лечение"},
-        {Abilities::Teleportation, "(4) Телепортация"}
+    const std::vector<std::pair<Abilities, std::string>> abilityList = {
+        {Abilities::AOE_Hit, "Круговой удар"},
+        {Abilities::LongHit, "Дальний удар"},
+        {Abilities::Heal, "Лечение"},
+        {Abilities::Teleportation, "Телепортация"}
     };
 
-    for (const auto& [id, title] : abilityList) {
-        std::cout << title << " -- ";
-        auto abilityPtr = robot->getAbility(id);
+    for (const auto& entry : abilityList) {
+        Abilities ability = entry.first;
+
+        std::cout << "(" << getAbilityKeyLabel(ability)
+            << ") " << entry.second << " -- ";
+
+        const IAbility* abilityPtr = robot->getAbility(ability);
+
         if (abilityPtr) {
             std::cout << abilityPtr->getCurrentState();
         } else {
@@ -348,7 +405,8 @@ void CLIRenderer::drawAbilityMenu(const Robot* robot) {
         std::cout << "\n";
     }
 
-    std::cout << "\nНажмите 1-4 для выбора способности\n";
+    std::cout << "\nНажмите соответствующую клавишу для выбора способности.\n";
+
     drawMessage();
 }
 
@@ -391,20 +449,23 @@ void CLIRenderer::cycleRenderMode() {
 
 void CLIRenderer::drawPlayerInventory() const {
     const Robot* player = thisField.getPlayer();
+
     if (!player) return;
 
-    const auto& inv = player->getInventory();
-    if (inv.empty()) {
+    const auto& inventory = player->getInventory();
+
+    if (inventory.empty()) {
         std::cout << "Инвентарь: пуст\n";
         return;
     }
 
     std::cout << "Инвентарь:\n";
-    for (const auto& item : inv) {
-        std::cout << "  (" << item->getHotkey() << ") " << item->getName() << "\n";
+
+    for (const auto& item : inventory) {
+        std::cout << "  (" << getItemKeyLabel(item->getType())
+            << ") " << item->getName() << "\n";
     }
 }
-
 std::string CLIRenderer::makeHealthBar(int currentHP, int maxHP) const {
     if (maxHP <= 0) return "[----------]";
 
@@ -520,5 +581,68 @@ void CLIRenderer::drawResult(LevelResult result) const {
 
         case LevelResult::Running:
             break;
+    }
+}
+
+std::string CLIRenderer::getAbilityKeyLabel(
+    Abilities ability
+) const {
+    switch (ability) {
+        case Abilities::AOE_Hit:
+            return keyBindings.getKeyLabel(
+                KeyAction::AbilityAOE
+            );
+
+        case Abilities::LongHit:
+            return keyBindings.getKeyLabel(
+                KeyAction::AbilityLongHit
+            );
+
+        case Abilities::Heal:
+            return keyBindings.getKeyLabel(
+                KeyAction::AbilityHeal
+            );
+
+        case Abilities::Teleportation:
+            return keyBindings.getKeyLabel(
+                KeyAction::AbilityTeleportation
+            );
+
+        case Abilities::None:
+            return "?";
+    }
+
+    return "?";
+}
+
+std::string CLIRenderer::getItemKeyLabel(ItemType item) const {
+    switch (item) {
+        case ItemType::HealthPotion:
+            return keyBindings.getKeyLabel(
+                KeyAction::ItemHealth
+            );
+
+        case ItemType::EnergyPotion:
+            return keyBindings.getKeyLabel(
+                KeyAction::ItemEnergy
+            );
+
+        case ItemType::AttackBoost:
+            return keyBindings.getKeyLabel(
+                KeyAction::ItemAttackBoost
+            );
+
+        case ItemType::None:
+            return "?";
+    }
+
+    return "?";
+}
+
+void CLIRenderer::drawControlsWarning() const {
+    if (keyBindings.hasLoadError()) {
+        std::cout << "Внимание: не удалось загрузить "
+                  << "конфигурацию управления.\n"
+                  << "Используется стандартное управление.\n\n";
     }
 }

@@ -1,4 +1,5 @@
 #pragma once
+
 #include "Field.hpp"
 #include "Robot.hpp"
 #include "Factory.hpp"
@@ -11,10 +12,13 @@
 #include "Statuses/StatusCreator.hpp"
 #include "LevelResult.hpp"
 #include "Spawner.hpp"
+#include "KeyBindings.hpp"
+
 #include <string>
 
 class Game {
 private:
+    KeyBindings keyBindings;
     InputHandler inputHandler;
 
     Field field;

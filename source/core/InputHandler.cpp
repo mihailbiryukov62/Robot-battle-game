@@ -4,7 +4,7 @@
 #include <termios.h>
 #include <cstdio>
 
-InputHandler::InputHandler() : terminalModified(false) {
+InputHandler::InputHandler(const KeyBindings& bindings) : keyBindings(bindings), terminalModified(false) {
     disableBuffering();
 }
 
@@ -50,40 +50,61 @@ Command InputHandler::getNextCommand() const {
 }
 
 Command InputHandler::charToCommand(char c) const {
-    switch (c) {
-        case 'w': case 'W':
+    KeyAction action;
+
+    if (!keyBindings.findAction(c, action)) return Command{};
+
+    switch (action) {
+        case KeyAction::MoveUp:
             return Command{Action::Move, Direction::Up};
-        case 's': case 'S':
+        
+        case KeyAction::MoveDown:
             return Command{Action::Move, Direction::Down};
-        case 'd': case 'D':
-            return Command{Action::Move, Direction::Right};
-        case 'a': case 'A':
+
+        case KeyAction::MoveLeft:
             return Command{Action::Move, Direction::Left};
-        case ' ':
-            return Command{Action::Wait, Direction::Stop};
-        case 'q': case 'Q':
-            return Command{Action::Exit, Direction::Stop};
-        case 'r': case 'R':
-            return Command{Action::CycleRenderMode, Direction::Stop};
-        case '1':
+        
+        case KeyAction::MoveRight:
+            return Command{Action::Move, Direction::Right};
+
+        case KeyAction::Wait:
+            return Command{Action::Wait};
+
+        case KeyAction::AbilityAOE:
             return Command{Action::UseAbility, Direction::Stop, Abilities::AOE_Hit};
-        case '2':
+
+        case KeyAction::AbilityLongHit:
             return Command{Action::UseAbility, Direction::Stop, Abilities::LongHit};
-        case '3':
+
+        case KeyAction::AbilityHeal:
             return Command{Action::UseAbility, Direction::Stop, Abilities::Heal};
-        case '4':
+
+        case KeyAction::AbilityTeleportation:
             return Command{Action::UseAbility, Direction::Stop, Abilities::Teleportation};
-        case '5':
+
+        case KeyAction::ItemHealth:
             return Command{Action::UseItem, Direction::Stop, Abilities::None, {-1, -1}, ItemType::HealthPotion};
-        case '6':
+
+        case KeyAction::ItemEnergy:
             return Command{Action::UseItem, Direction::Stop, Abilities::None, {-1, -1}, ItemType::EnergyPotion};
-        case '7':
-            return Command{Action::UseItem, Direction::Stop, Abilities::None, {-1, -1}, ItemType::AttackBoost};
-        case '\n':
-            return Command{Action::ComfirmTarget, Direction::Stop};
-        default:
-            return Command{};
+
+        case KeyAction::ConfirmTarget:
+            return Command{Action::ComfirmTarget};
+
+        case KeyAction::CycleRenderMode:
+            return Command{Action::CycleRenderMode};
+
+        case KeyAction::Save:
+            return Command{Action::Save};
+
+        case KeyAction::Load:
+            return Command{Action::Load};
+
+        case KeyAction::Exit:
+            return Command{Action::Exit};
     }
+
+    return Command{};
 }
 
 void InputHandler::clearInputBuffer() {

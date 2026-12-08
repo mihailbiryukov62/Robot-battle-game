@@ -3,7 +3,11 @@
 #include "core/Robot.hpp"
 
 PlayerController::PlayerController(InputHandler& input)
-    : input(input), currentMode(Mode::Normal), cursor(nullptr), usingAbility(Abilities::None) {}
+    : input(input),
+      currentMode(Mode::Normal),
+      cursor(nullptr),
+      usingAbility(Abilities::None)
+{}
 
 Command PlayerController::getCommand(
     const Robot& self,
@@ -39,9 +43,9 @@ Command PlayerController::getCommand(
                 resetTargeting();
                 return raw;
 
+            case Action::Save:
+            case Action::Load:
             case Action::CycleRenderMode:
-                return raw;
-
             case Action::None:
                 return raw;
 
@@ -57,10 +61,7 @@ Command PlayerController::getCommand(
 
     if (raw.type != Action::UseAbility) {
         if (raw.type == Action::ComfirmTarget) {
-            return Command{
-                Action::None,
-                Direction::Stop
-            };
+            return Command{Action::None};
         }
 
         return raw;

@@ -17,9 +17,12 @@ namespace {
 }
 
 Game::Game(size_t width, size_t height, const LevelConfig& config) :
+    keyBindings(),
+    inputHandler(keyBindings),
     field(width, height),
-    renderer(field, lastMessage)
+    renderer(field, lastMessage, keyBindings)
 {
+    keyBindings.loadFromFile("config/controls.txt");
     field.generateRandomTerrain();
     Spawner spawner;
     spawner.populate(field, config, inputHandler);
@@ -206,6 +209,20 @@ void Game::robotTurn(Robot& robot) {
             case Action::CycleRenderMode:
                 renderer.cycleRenderMode();
                 renderFrame();
+                continue;
+
+            case Action::Save:
+                if (isPlayer) {
+                    setMessage("pass");
+                    renderFrame();
+                }
+                continue;
+
+            case Action::Load:
+                if (isPlayer) {
+                    setMessage("pass");
+                    renderFrame();
+                }
                 continue;
             
             case Action::None:
@@ -403,7 +420,9 @@ void Game::checkGameEnd() {
 void Game::processAbilityChoises() {
     for (Robot* robot : field.getAllRobots()) {
         if (result != LevelResult::Running) break;
+
         if (!robot->hasAbilityChoise()) continue;
+
         if (robot->getFaction() == Faction::Player) {
             processPlayerAbilityChoises(robot);
             continue;
@@ -411,8 +430,12 @@ void Game::processAbilityChoises() {
 
         std::vector<Abilities> available;
 
-        for (Abilities ability : {Abilities::Heal, Abilities::Teleportation}) {
+        for (Abilities ability : {
+            Abilities::Heal,
+            Abilities::Teleportation
+        }) {
             const auto* learned = robot->getAbility(ability);
+
             if (!learned || learned->getCurrentLevel() < 3) {
                 available.push_back(ability);
             }
@@ -420,7 +443,11 @@ void Game::processAbilityChoises() {
 
         if (available.empty()) continue;
 
-        int index = RandomGenerator::getInstance().getInt(0, static_cast<int>(available.size()) - 1);
+        int index = RandomGenerator::getInstance().getInt(
+            0,
+            static_cast<int>(available.size()) - 1
+        );
+
         robot->learnOrUpgradeAbility(available[index]);
     }
 }
@@ -430,6 +457,7 @@ void Game::processPlayerAbilityChoises(Robot* player) {
 
     while (player->hasAbilityChoise() && result == LevelResult::Running) {
         renderer.drawAbilityMenu(player);
+
         clearMessage();
 
         Command cmd = inputHandler.getNextCommand();
@@ -438,7 +466,17 @@ void Game::processPlayerAbilityChoises(Robot* player) {
             result = LevelResult::Exit;
             return;
         }
-        
+
+        if (cmd.type == Action::Save) {
+            setMessage("pass");
+            continue;
+        }
+
+        if (cmd.type == Action::Load) {
+            setMessage("pass");
+            continue;
+        }
+
         if (cmd.type != Action::UseAbility || cmd.ability == Abilities::None) continue;
 
         if (player->learnOrUpgradeAbility(cmd.ability)) {
@@ -447,6 +485,7 @@ void Game::processPlayerAbilityChoises(Robot* player) {
             setMessage("Эта способность имеет максимальный уровень, выберите другую!");
         }
     }
+
     renderFrame();
 }
 

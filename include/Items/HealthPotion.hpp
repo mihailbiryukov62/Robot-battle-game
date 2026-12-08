@@ -9,6 +9,5 @@ public:
     ItemType getType() const;
     std::string getName() const;
     std::string getDescription() const;
-    int getHotkey() const;
     void apply(Robot& target);
 };

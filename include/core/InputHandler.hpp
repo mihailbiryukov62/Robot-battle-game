@@ -1,10 +1,14 @@
 #pragma once
+
 #include "Command.hpp"
+#include "KeyBindings.hpp"
+
 #include <termios.h>
 #include <unistd.h>
 
 class InputHandler {
 private:
+    const KeyBindings& keyBindings;
     struct termios originalTerminalSettings;
     bool terminalModified;
 
@@ -13,7 +17,7 @@ private:
     Command charToCommand(char c) const;
 
 public:
-    InputHandler();
+    explicit InputHandler(const KeyBindings& bindings);
     ~InputHandler();
 
     InputHandler(const InputHandler&) = delete;
