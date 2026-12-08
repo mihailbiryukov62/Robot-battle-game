@@ -3,11 +3,8 @@
 #include "Statuses/StatusCreator.hpp"
 #include "Items/ItemCreator.hpp"
 #include "Statuses/ItemDrop.hpp"
-#include "core/Spawner.hpp"
-#include <iostream>
-#include <thread>
-#include <random>
-#include <optional>
+
+#include <stdexcept>
 
 namespace {
     constexpr int RESTORING_ENERGY = 2;
@@ -16,113 +13,85 @@ namespace {
     constexpr int MAX_ATTEMTPS = 15;
 }
 
-Game::Game(size_t width, size_t height, const LevelConfig& config) :
-    keyBindings(),
-    inputHandler(keyBindings),
-    field(width, height),
-    renderer(field, lastMessage, keyBindings)
+GameLoop::GameLoop(size_t width, size_t height, const LevelConfig& config) :
+    field(width, height)
 {
-    keyBindings.loadFromFile("config/controls.txt");
     field.generateRandomTerrain();
     Spawner spawner;
     spawner.populate(field, config);
+    updatePlayerVision();
 }
 
-LevelResult Game::run() {
-    updatePlayerVision();
+void GameLoop::advance() {
+    if (result != LevelResult::Running) return;
 
-    while (result == LevelResult::Running) {
-        switch (phase) {
-            case TurnPhase::RoundStart:
-                startRound();
-                if (phase == TurnPhase::AbilitySelection)  {
-                    inputHandler.clearInputBuffer();
-                }
-                break;
+    switch (phase) {
+        case TurnPhase::RoundStart:
+            startRound();
+            break;
 
-            case TurnPhase::AbilitySelection: {
-                renderer.drawAbilityMenu(field.getPlayer());
-                clearMessage();
-                const Command command = inputHandler.getNextCommand();
+        case TurnPhase::PlayerTurnStart:
+            startPlayerTurn();
+            break;
 
-                if (command.type == Action::Exit) {
-                    result = LevelResult::Exit;
-                    phase = TurnPhase::Finished;
-                    break;
-                }
+        case TurnPhase::PlayerTurnEnd:
+            finishPlayerTurn();
+            break;
 
-                if (command.type == Action::Save || command.type == Action::Load) {
-                    setMessage("pass");
-                    break;
-                }
+        case TurnPhase::ComputerTurn:
+            processComputerTurns();
+            break;
 
-                processPlayerAbilityChoise(command);
-                break;
-            }
+        case TurnPhase::RoundEnd:
+            finishRound();
+            break;
 
-            case TurnPhase::PlayerTurnStart:
-                startPlayerTurn();
-                if (phase == TurnPhase::PlayerAction) {
-                    inputHandler.clearInputBuffer();
-                }
-                break;
+        case TurnPhase::AbilitySelection:
+        case TurnPhase::PlayerAction:
+            return;
 
-            case TurnPhase::PlayerAction: {
-                renderFrame();
-                const Command input = inputHandler.getNextCommand();
-                Robot* player = field.getPlayer();
-                const Command command = playerController.processCommand(input, *player, field);
-
-                switch (command.type) {
-                    case Action::Exit:
-                        result = LevelResult::Exit;
-                        phase = TurnPhase::Finished;
-                        break;
-
-                    case Action::CycleRenderMode:
-                        renderer.cycleRenderMode();
-                        break;
-
-                    case Action::Save:
-                    case Action::Load:
-                        setMessage("pass");
-                        break;
-
-                    case Action::CursorMove:
-                    case Action::None:
-                        break;
-
-                    default:
-                        processPlayerCommand(command);
-                        break;
-                }
-                break;
-            }
-
-            case TurnPhase::PlayerTurnEnd:
-                finishPlayerTurn();
-                break;
-
-            case TurnPhase::ComputerTurn:
-                processComputerTurns();
-                break;
-
-            case TurnPhase::RoundEnd:
-                finishRound();
-                break;
-
-            case TurnPhase::Finished:
-                throw std::logic_error("Finished phase with running game");
-        }
+        case TurnPhase::Finished:
+            throw std::logic_error("Finished phase with running game");
     }
 
-    field.clearRemovedRobots();
-    renderFrame();
-    renderer.drawResult(result);
-    return result;
+    if (result != LevelResult::Running) {
+        computerRobots.clear();
+        field.clearRemovedRobots();
+    }
 }
 
-bool Game::executeCommand(Robot& robot, const Command& command) {
+void GameLoop::submitCommand(const Command& command) {
+    if (result != LevelResult::Running) return;
+
+    switch (phase) {
+        case TurnPhase::AbilitySelection:
+            processPlayerAbilityChoise(command);
+            break;
+
+        case TurnPhase::PlayerAction:
+            processPlayerCommand(command);
+            break;
+
+        default:
+            throw std::logic_error("Game is not waiting for player command");
+    }
+}
+
+void GameLoop::requestExit() {
+    if (result != LevelResult::Running) return;
+
+    result = LevelResult::Exit;
+    phase = TurnPhase::Finished;
+
+    computerRobots.clear();
+    field.clearRemovedRobots();
+}
+
+TurnPhase GameLoop::getPhase() const { return phase; }
+LevelResult GameLoop::getResult() const { return result; }
+const Field& GameLoop::getField() const { return field; }
+
+bool GameLoop::executeCommand(Robot& robot, const Command& command) {
     switch (command.type) {
         case Action::Wait:
             return true;
@@ -146,7 +115,7 @@ bool Game::executeCommand(Robot& robot, const Command& command) {
     return false;
 }
 
-void Game::handleAbility(Robot& robot, const Command& command) {
+void GameLoop::handleAbility(Robot& robot, const Command& command) {
     const bool isPlayer = robot.getFaction() == Faction::Player;
     const IAbility* ability = robot.getAbility(command.ability);
 
@@ -188,7 +157,7 @@ void Game::handleAbility(Robot& robot, const Command& command) {
     }
 }
 
-void Game::handleItem(Robot& robot, ItemType type) {
+void GameLoop::handleItem(Robot& robot, ItemType type) {
     if (robot.getFaction() != Faction::Player) return;
 
     auto item = robot.takeItem(type);
@@ -203,24 +172,7 @@ void Game::handleItem(Robot& robot, ItemType type) {
     setMessage("Использован: " + name);
 }
 
-void Game::refreshView() {
-    updatePlayerVision();
-    renderFrame();
-}
-
-void Game::renderFrame() {
-    std::optional<Point> cursorPosition;
-
-    const Robot* player = field.getPlayer();
-
-    if (player && player->isAlive() && playerController.isTargetting()) {
-        cursorPosition = playerController.getCursorPosition();
-    }
-
-    renderer.render(cursorPosition);
-}
-
-void Game::startRound() {
+void GameLoop::startRound() {
     checkGameEnd();
 
     if (result != LevelResult::Running) return;
@@ -234,7 +186,7 @@ void Game::startRound() {
     }
 }
 
-void Game::startPlayerTurn() {
+void GameLoop::startPlayerTurn() {
     processComputerAbilityChoises();
 
     Robot* player = field.getPlayer();
@@ -258,7 +210,7 @@ void Game::startPlayerTurn() {
     else phase = TurnPhase::PlayerAction;
 }
 
-void Game::finishPlayerTurn() {
+void GameLoop::finishPlayerTurn() {
     Robot* player = field.getPlayer();
 
     if (!player) {
@@ -276,53 +228,82 @@ void Game::finishPlayerTurn() {
     }
 
     clearMessage();
+    computerRobots.clear();
+
+    for (Robot* robot : field.getAllRobots()) {
+        if (robot->getFaction() == Faction::Player) continue;
+        if (!robot->isAlive()) continue;
+        computerRobots.push_back(robot);
+    }
+
+    computerIndex = 0;
+    computerAttemts = 0;
     phase = TurnPhase::ComputerTurn;
 }
 
-void Game::computerTurn(Robot& robot) {
-    robot.tickStatusesStart();
+void GameLoop::processComputerTurns() {
+    while (computerIndex < computerRobots.size() && !computerRobots[computerIndex]->isAlive()) {
+        computerIndex++;
+        computerAttemts = 0;
+    }
 
-    int attmepts = 0;
-    bool turnFinished = false;
+    if (computerIndex == computerRobots.size()) {
+        finishComputerTurns();
+        return;
+    }
 
-    while (robot.isAlive() && robot.getCurrentSpeed() > 0 && !turnFinished && result == LevelResult::Running) {
-        if (attmepts >= MAX_ATTEMTPS) break;
+    Robot& robot = *computerRobots[computerIndex];
+    
+    if (computerAttemts == 0) {
+        robot.tickStatusesStart();
+    }
 
+    bool turnFinished = true;
+    if (robot.isAlive() && robot.getCurrentSpeed() > 0) {
         const Command command = robot.makeTurn(field);
-        attmepts++;
-
+        computerAttemts++;
         turnFinished = executeCommand(robot, command);
-        if (turnFinished || playerIsDead()) break;
-
-        refreshView();
-        std::this_thread::sleep_for(std::chrono::milliseconds(100));
     }
 
-    robot.tickStatusesEnd();
-    robot.removeExpiredStatuses();
+    if (!robot.isAlive() || robot.getCurrentSpeed() <= 0 || computerAttemts >= MAX_ATTEMTPS || playerIsDead()) {
+        turnFinished = true;
+    }
 
-    if (!robot.isAlive()) field.removeRobot(&robot);
+    if (turnFinished) {
+        robot.tickStatusesEnd();
+        robot.removeExpiredStatuses();
+        
+        if(!robot.isAlive()) field.removeRobot(&robot);
+
+        computerIndex++;
+        computerAttemts = 0;
+    }
+
+    updatePlayerVision();
+
+    if (playerIsDead()) {
+        checkGameEnd();
+        finishComputerTurns();
+        return;
+    }
+
+    if (computerIndex == computerRobots.size()) {
+        finishComputerTurns();
+    }
 }
 
-void Game::processComputerTurns() {
-    for (Robot* robot : field.getAllRobots()) {
-        if (result != LevelResult::Running) break;
-        if (robot->getFaction() == Faction::Player) continue;
-        if (!robot->isAlive()) continue;
-
-        computerTurn(*robot);
-
-        if (playerIsDead()) {
-            checkGameEnd();
-            break;
-        }
-    }
-
+void GameLoop::finishComputerTurns() {
+    computerRobots.clear();
+    computerIndex = 0;
+    computerAttemts = 0;
     field.clearRemovedRobots();
-    if (result == LevelResult::Running) phase = TurnPhase::RoundEnd;
+
+    if(result == LevelResult::Running) {
+        phase = TurnPhase::RoundEnd;
+    }
 }
 
-void Game::finishRound() {
+void GameLoop::finishRound() {
     checkGameEnd();
 
     if (result != LevelResult::Running) return;
@@ -333,7 +314,7 @@ void Game::finishRound() {
     phase = TurnPhase::RoundStart;
 }
 
-void Game::processPlayerCommand(const Command& command) {
+void GameLoop::processPlayerCommand(const Command& command) {
     Robot* player = field.getPlayer();
 
     if (!player || !player->isAlive()) {
@@ -342,16 +323,15 @@ void Game::processPlayerCommand(const Command& command) {
     }
 
     bool turnFinished = executeCommand(*player, command);
+    updatePlayerVision();
 
     if (turnFinished || !player->isAlive() || player->getCurrentSpeed() <= 0) {
         phase = TurnPhase::PlayerTurnEnd;
         return;
     }
-
-    updatePlayerVision();
 }
 
-bool Game::handleMove(Robot& robot, Direction direction) {
+bool GameLoop::handleMove(Robot& robot, Direction direction) {
     if (!robot.canMove()) {
         if (robot.getFaction() == Faction::Player) {
             setMessage("Замедлнение: движение заблокировано");
@@ -454,20 +434,20 @@ bool Game::handleMove(Robot& robot, Direction direction) {
     return true;
 }
 
-void Game::restoreEnergyAndSpeed() {
+void GameLoop::restoreEnergyAndSpeed() {
     for (Robot* robot : field.getAllRobots()) {
         robot->restoreEnergy(RESTORING_ENERGY);
         robot->restoreSpeed();
     }
 }
 
-void Game::spawnRobotsFromFactories() {
+void GameLoop::spawnRobotsFromFactories() {
     for (Factory* factory : field.getAllFactories()) {
         factory->spawnRobot(field);
     }
 }
 
-void Game::updatePlayerVision() {
+void GameLoop::updatePlayerVision() {
     const Robot* player = field.getPlayer();
     if (player == nullptr || !player->isAlive()) {
         return;
@@ -479,24 +459,24 @@ void Game::updatePlayerVision() {
     }
 }
 
-void Game::setMessage(const std::string& message) {
+void GameLoop::setMessage(const std::string& message) {
     lastMessage = message;
 }
 
-const std::string& Game::getMessage() const {
+const std::string& GameLoop::getMessage() const {
     return lastMessage;
 }
 
-void Game::clearMessage() {
+void GameLoop::clearMessage() {
     lastMessage = "";
 }
 
-bool Game::playerIsDead() const {
+bool GameLoop::playerIsDead() const {
     const Robot* player = field.getPlayer();
     return player == nullptr || !player->isAlive();
 }
 
-bool Game::allEnemiesAreDead() const {
+bool GameLoop::allEnemiesAreDead() const {
     for (const Robot* robot : field.getAllRobots()) {
         if (robot->getFaction() == Faction::Enemy && robot->isAlive()) {
             return false;
@@ -505,7 +485,7 @@ bool Game::allEnemiesAreDead() const {
     return true;
 }
 
-void Game::checkGameEnd() {
+void GameLoop::checkGameEnd() {
     if (result != LevelResult::Running) return;
 
     if (playerIsDead()) result = LevelResult::Defeat;
@@ -513,7 +493,7 @@ void Game::checkGameEnd() {
     if (result != LevelResult::Running) phase = TurnPhase::Finished;
 }   
 
-void Game::processComputerAbilityChoises() {
+void GameLoop::processComputerAbilityChoises() {
     for (Robot* robot : field.getAllRobots()) {
         if (!robot->isAlive()) continue;
         if (robot->getFaction() == Faction::Player) continue;
@@ -537,7 +517,8 @@ void Game::processComputerAbilityChoises() {
     }
 }
 
-void Game::processPlayerAbilityChoise(const Command& command) {
+void GameLoop::processPlayerAbilityChoise(const Command& command) {
+    clearMessage();
     Robot* player = field.getPlayer();
 
     if (!player || !player->isAlive()) {
@@ -558,7 +539,7 @@ void Game::processPlayerAbilityChoise(const Command& command) {
     }
 }
 
-void Game::applyCellStatuses(Robot& robot, const Point& position) {
+void GameLoop::applyCellStatuses(Robot& robot, const Point& position) {
     const Cell& cell = field.getCell(position);
     if (!cell.hasStatuses()) return;
 

@@ -3,31 +3,19 @@
 #include "Field.hpp"
 #include "Robot.hpp"
 #include "Factory.hpp"
-#include "Controllers/PlayerController.hpp"
-#include "Controllers/RandomController.hpp"
-#include "CLIRenderer.hpp"
-#include "InputHandler.hpp"
-#include "RandomGenerator.hpp"
 #include "Items/ItemCreator.hpp"
 #include "Statuses/StatusCreator.hpp"
 #include "LevelResult.hpp"
 #include "Spawner.hpp"
-#include "KeyBindings.hpp"
 #include "TurnPhase.hpp"
 
 #include <string>
+#include <vector>
 
-class Game {
+class GameLoop {
 private:
-    KeyBindings keyBindings;
-    InputHandler inputHandler;
-
-    PlayerController playerController;
-
     Field field;
     std::string lastMessage;
-
-    CLIRenderer renderer;
 
     ItemCreator itemCreator;
     StatusCreator statusCreator;
@@ -35,28 +23,27 @@ private:
     LevelResult result = LevelResult::Running;
     TurnPhase phase = TurnPhase::RoundStart;
 
+    std::vector<Robot*> computerRobots;
+    size_t computerIndex = 0;
+    int computerAttemts = 0;
+
     void setMessage(const std::string& message);
-    const std::string& getMessage() const;
     void clearMessage();
 
     void updatePlayerVision();
     void spawnRobotsFromFactories();
     void restoreEnergyAndSpeed();
 
-    void refreshView();
-    void renderFrame();
-
     void startRound();
     void startPlayerTurn();
     void finishPlayerTurn();
     void processComputerTurns();
+    void finishComputerTurns();
     void finishRound();
 
     void processPlayerCommand(const Command& command);
     void processPlayerAbilityChoise(const Command& command);
     void processComputerAbilityChoises();
-
-    void computerTurn(Robot& robot);
 
     bool executeCommand(Robot& robot, const Command& command);
 
@@ -71,6 +58,13 @@ private:
     void applyCellStatuses(Robot& robot, const Point& position);
 
 public:
-    Game(size_t width = 20, size_t height = 20, const LevelConfig& config = LevelConfig{});
-    LevelResult run();
+    GameLoop(size_t width = 20, size_t height = 20, const LevelConfig& config = LevelConfig{});
+    void advance();
+    void submitCommand(const Command& command);
+    void requestExit();
+
+    TurnPhase getPhase() const;
+    LevelResult getResult() const;
+    const Field& getField() const;
+    const std::string& getMessage() const;
 };
