@@ -3,6 +3,7 @@
 /build_*/
 /build-*/
 /cmake-build-*/
+**/build/
 
 # IDE local configuration
 /.idea/
