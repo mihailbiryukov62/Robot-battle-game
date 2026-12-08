@@ -118,8 +118,6 @@ bool KeyBindings::loadFromFile(const std::string& filename) {
 
     if (!file.is_open()) return false;
 
-    const std::map<std::string, KeyAction> actionNames = ACTION_NAMES;
-
     std::map<KeyAction, char> candidate;
     std::set<char> usedKeys;
     std::string line;
@@ -133,8 +131,8 @@ bool KeyBindings::loadFromFile(const std::string& filename) {
         if (!(stream >> keyName)) return false;
         if (stream >> extra) return false;
 
-        auto actionIterator = actionNames.find(actionName);
-        if (actionIterator == actionNames.end()) return false;
+        auto actionIterator = ACTION_NAMES.find(actionName);
+        if (actionIterator == ACTION_NAMES.end()) return false;
 
         KeyAction action = actionIterator->second;
         char key;

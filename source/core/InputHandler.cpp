@@ -40,7 +40,7 @@ void InputHandler::restoreTerminalSetting() {
 }
 
 Command InputHandler::getNextCommand() const {
-    char c = getchar();
+    int c = getchar();
 
     if (c == EOF) {
         return Command{Action::Exit, Direction::Stop};
@@ -87,6 +87,9 @@ Command InputHandler::charToCommand(char c) const {
 
         case KeyAction::ItemEnergy:
             return Command{Action::UseItem, Direction::Stop, Abilities::None, {-1, -1}, ItemType::EnergyPotion};
+
+        case KeyAction::ItemAttackBoost:
+            return Command{Action::UseItem, Direction::Stop, Abilities::None, {-1, -1}, ItemType::AttackBoost};
 
         case KeyAction::ConfirmTarget:
             return Command{Action::ComfirmTarget};
