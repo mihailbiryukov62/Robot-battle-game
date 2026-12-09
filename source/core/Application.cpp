@@ -17,8 +17,26 @@ Application::Application() : inputHandler(keyBindings) {
 
 void Application::run() {
     FixedLevelGenerator generator("config/levels.txt");
-    GameLoop game(generator.generateLevel(1));
 
+    size_t level = 1;
+    GameLoop game(generator.generateLevel(level));
+
+    while (true) {
+        LevelResult result = playLevel(game);
+
+        if (result != LevelResult::Victory) break;
+        if (!generator.hasLevel(level + 1)) break;
+
+        std::cout << "\nНажмите любую клавишу для перехода на уровень " << level + 1 << "\n";
+
+        inputHandler.clearInputBuffer();
+        if (inputHandler.getNextCommand().type == Action::Exit) break;
+        game.startNextLevel(generator.generateLevel(level + 1));
+        level++;
+    }
+}
+
+LevelResult Application::playLevel(GameLoop& game) {
     PlayerController playerController;
     CLIRenderer renderer(game.getField(), game.getMessage(), keyBindings);
 
@@ -50,10 +68,7 @@ void Application::run() {
             renderer.drawAbilityMenu(game.getField().getPlayer());
         } else {
             std::optional<Point> cursorPosition;
-
-            if (playerController.isTargetting()) {
-                cursorPosition = playerController.getCursorPosition();
-            }
+            if (playerController.isTargetting()) cursorPosition = playerController.getCursorPosition();
             renderer.render(cursorPosition);
         }
 
@@ -85,7 +100,9 @@ void Application::run() {
         }
 
         const Robot* player = game.getField().getPlayer();
-        if (!player || !player->isAlive()) throw std::logic_error("PlayerAction phase without living player");
+        if (!player || !player->isAlive()) {
+            throw std::logic_error("PlayerAction phase without living player");
+        }
 
         const Command command = playerController.processCommand(input, *player, game.getField());
         if (command.type == Action::CursorMove || command.type == Action::None) continue;
@@ -94,4 +111,6 @@ void Application::run() {
 
     renderer.render();
     renderer.drawResult(game.getResult());
+
+    return game.getResult();
 }

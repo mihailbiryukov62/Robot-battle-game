@@ -573,3 +573,25 @@ void GameLoop::applyCellStatuses(Robot& robot, const Point& position) {
         setMessage("Вы получили статус: " + name);
     }
 }
+
+void GameLoop::startNextLevel(Field&& generatedField) {
+    if (result != LevelResult::Victory || phase != TurnPhase::Finished) {
+        throw std::logic_error("Current level is not completed");
+    }
+
+    field.movePlayerTo(generatedField);
+    computerRobots.clear();
+
+    computerIndex = 0;
+    computerAttemts = 0;
+    lastComputerStepVisible = false;
+
+    field = std::move(generatedField);
+    field.getPlayer()->prepareForNextLevel();
+    
+    result = LevelResult::Running;
+    phase = TurnPhase::RoundStart;
+
+    clearMessage();
+    updatePlayerVision();
+}

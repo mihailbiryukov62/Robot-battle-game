@@ -70,4 +70,6 @@ public:
     void setCellTerrain(const Point& point, bool passable, int movementCost);
     void addCellStatus(const Point& point, StatusType type);
     bool isLayoutValid() const;
+
+    void movePlayerTo(Field& target);
 };

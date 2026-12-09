@@ -70,4 +70,6 @@ public:
     const Field& getField() const;
     const std::string& getMessage() const;
     bool wasComputerStepVisible() const;
+
+    void startNextLevel(Field&& generatedField);
 };

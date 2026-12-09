@@ -355,3 +355,9 @@ std::unique_ptr<IItem> Robot::takeItem(ItemType type) {
     }
     return nullptr;
 }
+
+void Robot::prepareForNextLevel() {
+    currentEnergy = maxEnergy;
+    restoreSpeed();
+    statuses.clear();
+}

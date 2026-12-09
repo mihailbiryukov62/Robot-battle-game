@@ -108,4 +108,6 @@ public:
     void addItem(std::unique_ptr<IItem> item);
     const std::vector<std::unique_ptr<IItem>>& getInventory() const;
     std::unique_ptr<IItem> takeItem(ItemType type);
+
+    void prepareForNextLevel();
 };

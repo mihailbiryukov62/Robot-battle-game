@@ -627,3 +627,35 @@ void Field::addCellStatus(const Point& point, StatusType type) {
 bool Field::isLayoutValid() const {
     return preservesFactoryAccess(nullptr);
 }
+
+void Field::movePlayerTo(Field& target) {
+    if (&target == this) {
+        throw std::invalid_argument("Cannot move player to the same field");
+    }
+
+    auto isPlayer = [](const auto& robot) { return robot->getFaction() == Faction::Player; };
+
+    auto current = std::find_if(robots.begin(), robots.end(), isPlayer);
+    auto next = std::find_if(target.robots.begin(), target.robots.end(), isPlayer);
+
+    if (current == robots.end() || !(*current)->isAlive()) {
+        throw std::logic_error("Current field has no living player");
+    }
+
+    if (next == target.robots.end() || !(*next)->isAlive()) {
+        throw std::logic_error("Target field has no starting player");
+    }
+
+    Point oldPosition = (*current)->getPosition();
+    Point newPosition = (*next)->getPosition();
+
+    if (getRobotAtPoint(oldPosition) != current->get() || target.getRobotAtPoint(newPosition) != next->get()) {
+        throw std::logic_error("Invalid player position");
+    }
+
+    grid[oldPosition.y][oldPosition.x].clearRobot();
+    (*current)->setPosition(newPosition);
+    *next = std::move(*current);
+    target.grid[newPosition.y][newPosition.x].setRobot(next->get());
+    robots.erase(current);
+}
