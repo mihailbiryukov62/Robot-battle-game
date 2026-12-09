@@ -1,6 +1,7 @@
 #pragma once
 
 #include "GameLoop.hpp"
+#include <stdexcept>
 #include <utility>
 
 template<class LevelGenerator>
@@ -29,7 +30,7 @@ public:
         return loop.getResult();
     }
 
-    void advance() { loop.advance; }
+    void advance() { loop.advance(); }
     void submitCommand(const Command& command) { loop.submitCommand(command); }
 
     void requestExit() {
