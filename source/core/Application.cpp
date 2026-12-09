@@ -4,6 +4,7 @@
 #include "Controllers/PlayerController.hpp"
 #include "Levels/RandomLevelGenerator.hpp"
 #include "Levels/EndlessLevelGenerator.hpp"
+#include "Levels/FixedLevelGenerator.hpp"
 
 #include <iostream>
 #include <thread>
@@ -15,8 +16,8 @@ Application::Application() : inputHandler(keyBindings) {
 }
 
 void Application::run() {
-    RandomLevelGenerator<10> generator;
-    GameLoop game(generator.generateLevel(8));
+    FixedLevelGenerator generator("config/levels.txt");
+    GameLoop game(generator.generateLevel(1));
 
     PlayerController playerController;
     CLIRenderer renderer(game.getField(), game.getMessage(), keyBindings);

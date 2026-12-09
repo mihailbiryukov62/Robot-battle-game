@@ -3,6 +3,7 @@
 #include "core/RankConfig.hpp"
 #include "core/FactoryConfig.hpp"
 #include "core/Faction.hpp"
+#include "core/Point.hpp"
 #include <memory>
 
 class Field;
@@ -21,5 +22,7 @@ private:
     void spawnFactory(Field& field, const FactoryConfig& config);
 
 public:
+    void spawnRobot(Field& field, Faction faction, Rank rank, const Point& position);
+    void spawnFactory(Field& field, const FactoryConfig& config, const Point& position);
     void populate(Field& field, const LevelConfig& config);
 };

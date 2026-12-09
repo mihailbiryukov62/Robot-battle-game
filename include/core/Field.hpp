@@ -30,7 +30,7 @@ private:
     Point findNearestPassable(const Point& from, const std::vector<std::vector<bool>>& visited);
     void carvePath(const Point& from, const Point& to);
 
-    bool preservesFactoryAccess(const Factory& candidate) const;
+    bool preservesFactoryAccess(const Factory* candidate) const;
 
 public:
     Field(size_t width, size_t height);
@@ -66,4 +66,8 @@ public:
     void updateVisibility(const Point& playerPosition, int radius);
     bool isVisible(const Point& point) const;
     bool isExplored(const Point& point) const;
+
+    void setCellTerrain(const Point& point, bool passable, int movementCost);
+    void addCellStatus(const Point& point, StatusType type);
+    bool isLayoutValid() const;
 };

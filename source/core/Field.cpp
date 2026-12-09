@@ -366,8 +366,12 @@ bool Field::hasFreeSpawnCell(const Factory& factory) const {
     return false;
 }
 
-bool Field::preservesFactoryAccess(const Factory& candidate) const {
-    const auto occupiedPoints = candidate.getOccupiedPoints();
+bool Field::preservesFactoryAccess(const Factory* candidate) const {
+    std::vector<Point> occupiedPoints;
+
+    if (candidate) {
+        occupiedPoints = candidate->getOccupiedPoints();
+    }
     
     const auto isFreeTerrain = [&](const Point& point) {
         if (!insideField(point)) return false;
@@ -388,7 +392,7 @@ bool Field::preservesFactoryAccess(const Factory& candidate) const {
         return false;
     };
 
-    if (!hasAccess(candidate)) return false;
+    if (candidate && !hasAccess(*candidate)) return false;
 
     for (const auto& factory : factories) {
         if (!hasAccess(*factory)) return false;
@@ -469,7 +473,7 @@ Point Field::findFactoryPlacement() const {
     for (const Point& position : potencialPoints) {
         Factory candidate(position);
         
-        if (preservesFactoryAccess(candidate)) {
+        if (preservesFactoryAccess(&candidate)) {
             return position;
         }
     }
@@ -577,4 +581,49 @@ bool Field::isExplored(const Point& point) const {
 bool Field::isVisible(const Point& point) const {
     if (!insideField(point)) return false;
     return visible[point.y][point.x];
+}
+
+void Field::setCellTerrain(const Point& point, bool passable, int movementCost) {
+    validatePoint(point);
+
+    if (!robots.empty() || !removedRobots.empty() || !factories.empty()) {
+        throw std::logic_error("Cannot change terrain on populated field");
+    }
+
+    if (movementCost < 1 || movementCost > 3) {
+        throw std::invalid_argument("Invalid movement cost");
+    }
+
+    Cell& cell = grid[point.y][point.x];
+
+    if (cell.hasStatuses()) {
+        throw std::logic_error("Cell already has statuses");
+    }
+
+    cell.setPassable(passable);
+    cell.setMovementCost(movementCost);
+}
+
+void Field::addCellStatus(const Point& point, StatusType type) {
+    validatePoint(point);
+
+    if (!isPassable(point)) {
+        throw std::invalid_argument("Invalid status position");
+    }
+
+    if (type < StatusType::Slowdown || type > StatusType::ItemDrop) {
+        throw std::invalid_argument("Invalid cell status");
+    }
+
+    Cell& cell = grid[point.y][point.x];
+
+    if (cell.getStatusCount() >= 2) {
+        throw std::invalid_argument("Too many cell statuses");
+    }
+
+    cell.addStatusType(type);
+}
+
+bool Field::isLayoutValid() const {
+    return preservesFactoryAccess(nullptr);
 }

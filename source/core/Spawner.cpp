@@ -10,30 +10,11 @@
 #include "utility"
 
 void Spawner::spawnRobot(Field& field, Faction faction, Rank rank) {
-    const Point position = field.findRobotPlacement();
-    auto robot = std::make_unique<Robot>(faction, position, rank);
-
-    if (faction != Faction::Player) {
-        robot->setController(std::make_unique<RandomController>());
-    }
-
-    if (!field.addRobot(std::move(robot))) {
-        throw std::runtime_error("Failed to place a starting robot");
-    }
+    spawnRobot(field, faction, rank, field.findRobotPlacement());
 }
 
 void Spawner::spawnFactory(Field& field, const FactoryConfig& config) {
-    const Point position = field.findFactoryPlacement();
-
-    if (!field.insideField(position)) {
-        throw std::runtime_error("No suitable position for factory");
-    }
-
-    auto factory = std::make_unique<Factory>(position, config);
-
-    if (!field.addFactory(std::move(factory))) {
-        throw std::runtime_error("Failed to place a starting factory");
-    }
+    spawnFactory(field, config, field.findFactoryPlacement());
 }
 
 void Spawner::populate(Field& field, const LevelConfig& config) {
@@ -69,5 +50,33 @@ void Spawner::populate(Field& field, const LevelConfig& config) {
 
     for (int i = 0; i < config.teammateCount; ++i) {
         spawnRobot(field, Faction::Teammate, Rank::Scrapper);
+    }
+}
+
+void Spawner::spawnRobot(Field& field, Faction faction, Rank rank, const Point& position) {
+    if (!field.isPassable(position)) {
+        throw std::runtime_error("Invalid robot position");
+    }
+
+    auto robot = std::make_unique<Robot>(faction, position, rank);
+
+    if (faction != Faction::Player) {
+        robot->setController(std::make_unique<RandomController>());
+    }
+
+    if (!field.addRobot(std::move(robot))) {
+        throw std::runtime_error("Failed to place a starting robot");
+    }
+}
+
+void Spawner::spawnFactory(Field& field, const FactoryConfig& config, const Point& position) {
+    if (!field.insideField(position)) {
+        throw std::runtime_error("Invalid factory position");
+    }
+
+    auto factory = std::make_unique<Factory>(position, config);
+
+    if (!field.addFactory(std::move(factory))) {
+        throw std::runtime_error("Failed to place a starting factory");
     }
 }
