@@ -30,11 +30,6 @@ public:
     size_t getCurrentLevel() const { return currentLevel; }
     const GameLoop& getLoop() const { return loop; }
 
-    bool hasNextLevel() const {
-        return !exited && loop.getResult() == LevelResult::Victory &&
-               generator.hasLevel(currentLevel + 1);
-    }
-
     LevelResult getResult() const {
         if (exited) return LevelResult::Exit;
         if (hasNextLevel()) return LevelResult::Running;

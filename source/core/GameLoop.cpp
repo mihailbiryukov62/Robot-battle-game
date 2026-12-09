@@ -621,7 +621,7 @@ void GameLoop::startNextLevel(Field&& generatedField) {
 }
 
 bool GameLoop::canSave() const {
-    return result == LevelResult::Running && phase == TurnPhase::PlayerAction || phase == TurnPhase::AbilitySelection;
+    return result == LevelResult::Running && (phase == TurnPhase::PlayerAction || phase == TurnPhase::AbilitySelection);
 }
 
 GameLoopState GameLoop::getState() const {
