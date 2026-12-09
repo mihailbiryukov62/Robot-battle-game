@@ -405,7 +405,10 @@ void CLIRenderer::drawAbilityMenu(
     }
 
     std::cout << "\nНажмите соответствующую клавишу для выбора способности.\n";
-
+    std::cout << "\n" << keyBindings.getKeyLabel(KeyAction::Save) << " - сохранить игру\n"
+              << keyBindings.getKeyLabel(KeyAction::Load) << " - загрузить игру\n"
+              << keyBindings.getKeyLabel(KeyAction::Exit) << " - выйти в меню\n";
+              
     drawMessage();
 }
 

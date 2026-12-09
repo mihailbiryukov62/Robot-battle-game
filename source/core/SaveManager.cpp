@@ -173,8 +173,8 @@ namespace {
         FactoryState factory{};
 
         factory.position = readPoint(in);
-        factory.currentHP = readInt(in, 1);
-        factory.maxHP = readInt(in, 1);
+        factory.currentHP = readInt(in, 1, std::numeric_limits<int>::max());
+        factory.maxHP = readInt(in, 1, std::numeric_limits<int>::max());
         factory.spawnRank = readEnum(in, Rank::Scrapper, Rank::Overlord);
         factory.spawnCooldown = readInt(in);
         factory.spawnCooldownMax = readInt(in);
@@ -317,7 +317,7 @@ namespace {
         readInt(in, 1, 1);
         SaveState state{};
         state.mode = readEnum(in, GameMode::Fixed, GameMode::Endless);
-        state.game.currentLevel = readInt(in, 1, MAX_COUNTER);
+        state.game.currentLevel = readLevel(in);
 
         state.game.loop.phase = readEnum(in, TurnPhase::RoundStart, TurnPhase::Finished);
 
@@ -362,6 +362,17 @@ namespace {
         }
 
         return state;
+    }
+
+    size_t readLevel(std::istream& in) {
+        in >> std::ws;
+        size_t level;
+
+        if (in.peek() == '-' || !(in >> level) || level == 0) {
+            throw std::runtime_error("Invalid level number");
+        }
+
+        return level;
     }
 }
 
