@@ -8,6 +8,7 @@
 #include "LevelResult.hpp"
 #include "Spawner.hpp"
 #include "TurnPhase.hpp"
+#include "GameLoopState.hpp"
 
 #include <string>
 #include <vector>
@@ -61,6 +62,8 @@ private:
 
 public:
     explicit GameLoop(Field&& generatedField);
+    explicit GameLoop(const GameLoopState& state);
+
     void advance();
     void submitCommand(const Command& command);
     void requestExit();
@@ -72,4 +75,6 @@ public:
     bool wasComputerStepVisible() const;
 
     void startNextLevel(Field&& generatedField);
+    bool canSave() const;
+    GameLoopState getState() const;
 };

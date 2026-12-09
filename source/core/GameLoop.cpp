@@ -20,6 +20,30 @@ GameLoop::GameLoop(Field&& generatedField) : field(std::move(generatedField)) {
     updatePlayerVision();
 }
 
+GameLoop::GameLoop(const GameLoopState& state) : field(state.field), lastMessage(state.lastMessage), phase(state.phase) {
+    if (!canSave()) {
+        throw std::invalid_argument("Invalid saved game phase");
+    }
+
+    const Robot* player = field.getPlayer();
+
+    if (!player || !player->isAlive()) {
+        throw std::invalid_argument("Saved game has no living player");
+    }
+
+    if (phase == TurnPhase::AbilitySelection && !player->hasAbilityChoise()) {
+        throw std::invalid_argument("Player has no ability choices");
+    }
+
+    if (phase == TurnPhase::PlayerAction && player->getCurrentSpeed() <= 0) {
+        throw std::invalid_argument("Invalid player speed");
+    }
+
+    if (!field.isVisible(player->getPosition())) {
+        throw std::invalid_argument("Invalid player visibility");
+    }
+}
+
 void GameLoop::advance() {
     lastComputerStepVisible = false;
     if (result != LevelResult::Running) return;
@@ -594,4 +618,16 @@ void GameLoop::startNextLevel(Field&& generatedField) {
 
     clearMessage();
     updatePlayerVision();
+}
+
+bool GameLoop::canSave() const {
+    return result == LevelResult::Running && phase == TurnPhase::PlayerAction || phase == TurnPhase::AbilitySelection;
+}
+
+GameLoopState GameLoop::getState() const {
+    if (!canSave()) {
+        throw std::logic_error("Cannot save game in current phase");
+    }
+
+    return GameLoopState{field.getState(), phase, lastMessage};
 }

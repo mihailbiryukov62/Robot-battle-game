@@ -20,6 +20,28 @@ Factory::Factory(const Point& position, const FactoryConfig& config) :
     config.validate();
 }
 
+Factory::Factory(const FactoryState& state) :
+    Factory(state.position, FactoryConfig{
+        state.maxHP,
+        state.spawnCooldownMax,
+        state.spawnsPerUpgrade,
+        state.spawnRank
+    })
+{
+    if (state.currentHP <= 0 || state.currentHP > maxHP ||
+        state.spawnCooldown < 0 || state.spawnCooldown > spawnCooldownMax ||
+        state.spawnCount < 0) {
+        throw std::invalid_argument("Invalid factory state");
+    }
+
+    if (!isMaxRank() && state.spawnCount >= spawnsPerUpgrade) {
+        throw std::invalid_argument("Invalid factory spawn count");
+    }
+
+    currentHP = state.currentHP;
+    spawnCooldown = state.spawnCooldown;
+    spawnCount = state.spawnCount;
+}
 
 Point Factory::getPosition() const { return topLeftPosition; }
 int Factory::getCurrentHP() const { return currentHP; }
@@ -107,4 +129,17 @@ bool Factory::spawnRobot(Field& field) {
     }
 
     return true;
+}
+
+FactoryState Factory::getState() const {
+    return FactoryState{
+        topLeftPosition,
+        currentHP,
+        maxHP,
+        initRankForSpawn,
+        spawnCooldown,
+        spawnCooldownMax,
+        spawnCount,
+        spawnsPerUpgrade
+    };
 }
