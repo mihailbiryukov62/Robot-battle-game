@@ -296,10 +296,12 @@ std::mt19937 SaveManager::readRandomState(std::istream& in) const {
 }
 
 void SaveManager::writeState(std::ostream& out, const SaveState& state) const {
-    out << "RBG 1\n";
+    out << "RBG 2\n";
 
     out << static_cast<int>(state.mode) << ' ' << state.game.currentLevel << ' '
         << static_cast<int>(state.game.loop.phase) << '\n';
+
+    writeDifficulty(out, state.game.difficultyConfig);
 
     out << std::quoted(state.game.loop.lastMessage) << '\n';
     out << state.levelFiles.size() << '\n';
@@ -320,15 +322,22 @@ SaveState SaveManager::readState(std::istream& in) const {
         throw std::runtime_error("Invalid save file header");
     }
 
-    readInt(in, 1, 1);
+    int version = readInt(in, 1, 2);
+
     SaveState state{};
     state.mode = readEnum(in, GameMode::Fixed, GameMode::Endless);
     state.game.currentLevel = readLevel(in);
 
-    state.game.loop.phase = readEnum(in, TurnPhase::RoundStart, TurnPhase::Finished);
+    state.game.loop.phase = readEnum(in,
+        TurnPhase::RoundStart, TurnPhase::Finished);
 
-    if (state.game.loop.phase != TurnPhase::AbilitySelection && state.game.loop.phase != TurnPhase::PlayerAction) {
+    if (state.game.loop.phase != TurnPhase::AbilitySelection &&
+        state.game.loop.phase != TurnPhase::PlayerAction) {
         throw std::runtime_error("Invalid saved game phase");
+    }
+
+    if (version == 2) {
+        state.game.difficultyConfig = readDifficulty(in);
     }
 
     state.game.loop.lastMessage = readString(in);
@@ -371,6 +380,29 @@ SaveState SaveManager::readState(std::istream& in) const {
     }
 
     return state;
+}
+
+void SaveManager::writeDifficulty(std::ostream& out, const DifficultyConfig& config) const {
+    out << static_cast<int>(config.getDifficulty()) << ' ' << config.getModifiers().size();
+
+    for (GameModifier modifier : config.getModifiers()) {
+        out << ' ' << static_cast<int>(modifier);
+    }
+
+    out << '\n';
+}
+
+DifficultyConfig SaveManager::readDifficulty(std::istream& in) const {
+    Difficulty difficulty = readEnum(in, Difficulty::Easy, Difficulty::Hard);
+
+    int count = readInt(in, 0, 2);
+    std::vector<GameModifier> modifiers;
+
+    for (int i = 0; i < count; i++) {
+        modifiers.push_back(readEnum(in, GameModifier::SingleAbility, GameModifier::NoAbilityUpgrade));
+    }
+
+    return DifficultyConfig(difficulty, modifiers);
 }
 
 SaveState SaveManager::load(const std::string& filename) const {

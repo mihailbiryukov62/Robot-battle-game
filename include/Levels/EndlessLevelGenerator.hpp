@@ -11,7 +11,7 @@ public:
         return level > 0;
     }
 
-    Field generateLevel(size_t level) const {
-        return generator.generateLevel(level);
+    Field generateLevel(size_t level, const DifficultyConfig& difficultyConfig = DifficultyConfig{}) const {
+        return generator.generateLevel(level, difficultyConfig);
     }
 };

@@ -48,6 +48,9 @@ private:
     void writeState(std::ostream& out, const SaveState& state) const;
     SaveState readState(std::istream& in) const;
 
+    void writeDifficulty(std::ostream& out, const DifficultyConfig& config) const;
+    DifficultyConfig readDifficulty(std::istream& in) const;
+
 public:
     void save(const SaveState& state, const std::string& filename) const;
     SaveState load(const std::string& filename) const;

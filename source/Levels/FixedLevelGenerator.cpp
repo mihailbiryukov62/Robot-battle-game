@@ -71,7 +71,7 @@ void FixedLevelGenerator::readTerrain(std::istream& file, Field& field) const {
     }
 }
 
-void FixedLevelGenerator::readFactories(std::istream& file, Field& field) const {
+void FixedLevelGenerator::readFactories(std::istream& file, Field& field, const DifficultyConfig& difficultyConfig) const {
     int count = readCount(file, field);
 
     Spawner spawner;
@@ -90,14 +90,13 @@ void FixedLevelGenerator::readFactories(std::istream& file, Field& field) const 
             throw std::runtime_error("Invalid factory rank");
         }
 
-        config.initialRank = static_cast<Rank>(rank);
+        config.initialRank = difficultyConfig.getEnemyRank(static_cast<Rank>(rank));
         config.validate();
-
         spawner.spawnFactory(field, config, position);
     }
 }
 
-void FixedLevelGenerator::readRobots(std::istream& file, Field& field) const {
+void FixedLevelGenerator::readRobots(std::istream& file, Field& field, const DifficultyConfig& difficultyConfig) const {
     int count = readCount(file, field);
     Spawner spawner;
 
@@ -132,7 +131,13 @@ void FixedLevelGenerator::readRobots(std::istream& file, Field& field) const {
             throw std::runtime_error("Invalid robot rank");
         }
 
-        spawner.spawnRobot(field, faction, static_cast<Rank>(rank), position);
+        Rank initRank = static_cast<Rank>(rank);
+
+        if (faction == Faction::Enemy) {
+            initRank = difficultyConfig.getEnemyRank(initRank);
+        }
+
+        spawner.spawnRobot(field, faction, initRank, position);
     }
 
     if (!field.getPlayer()) {
@@ -173,7 +178,7 @@ void FixedLevelGenerator::readStatuses(std::istream& file, Field& field) const {
     }
 }
 
-Field FixedLevelGenerator::generateLevel(size_t level) const {
+Field FixedLevelGenerator::generateLevel(size_t level, const DifficultyConfig& difficultyConfig) const {
     if (!hasLevel(level)) {
         throw std::out_of_range("Invalid level number");
     }
@@ -193,8 +198,8 @@ Field FixedLevelGenerator::generateLevel(size_t level) const {
     Field field(width, height);
 
     readTerrain(file, field);
-    readFactories(file, field);
-    readRobots(file, field);
+    readFactories(file, field, difficultyConfig);
+    readRobots(file, field, difficultyConfig);
     readStatuses(file, field);
 
     std::string extra;

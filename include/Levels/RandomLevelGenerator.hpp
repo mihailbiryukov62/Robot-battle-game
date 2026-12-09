@@ -15,11 +15,11 @@ public:
         return level > 0 && level <= LevelCount;
     }
 
-    Field generateLevel(size_t level) const {
+    Field generateLevel(size_t level, const DifficultyConfig& difficultyConfig = DifficultyConfig{}) const {
         if (!hasLevel(level)) {
             throw std::out_of_range("Invalid level number");
         }
 
-        return generator.generateLevel(level);
+        return generator.generateLevel(level, difficultyConfig);
     }
 };

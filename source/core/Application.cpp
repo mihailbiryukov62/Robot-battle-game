@@ -26,23 +26,32 @@ void Application::run() {
         int choice = inputHandler.readKey();
 
         try {
+            DifficultyConfig difficultyConfig;
+
+            if (choice >= '1' && choice <= '3') {
+                auto difficulty = chooseDifficulty();
+
+                if (!difficulty) continue;
+
+                difficultyConfig = DifficultyConfig(*difficulty);
+            }
+
             switch (choice) {
                 case '1': {
                     FixedLevelGenerator generator("config/levels.txt");
                     auto paths = generator.getLevelFiles();
-                    runGame(Session{GameMode::Fixed, std::move(paths),
-                        std::make_unique<Game<FixedLevelGenerator>>(std::move(generator))});
+                    runGame(Session{GameMode::Fixed, std::move(paths), std::make_unique<Game<FixedLevelGenerator>>(std::move(generator), difficultyConfig)});
                     break;
                 }
 
                 case '2':
                     runGame(Session{GameMode::Random, {},
-                        std::make_unique<Game<RandomLevelGenerator<5>>>(RandomLevelGenerator<5>{})});
+                        std::make_unique<Game<RandomLevelGenerator<5>>>(RandomLevelGenerator<5>{}, difficultyConfig)});
                     break;
 
                 case '3':
                     runGame(Session{GameMode::Endless, {},
-                        std::make_unique<Game<EndlessLevelGenerator>>(EndlessLevelGenerator{})});
+                        std::make_unique<Game<EndlessLevelGenerator>>(EndlessLevelGenerator{}, difficultyConfig)});
                     break;
 
                 case '4':
@@ -248,4 +257,40 @@ Application::Session Application::loadSession() {
 
     RandomGenerator::getInstance().getGenerator() = state.game.randomState;
     return session;
+}
+
+std::optional<Difficulty> Application::chooseDifficulty() {
+    std::cout << "\033[2J\033[H";
+    std::cout << "===== ВЫБОР СЛОЖНОСТИ =====\n\n";
+
+    std::cout << "1. Легкая\n";
+    std::cout << "2. Обычная\n";
+    std::cout << "3. Сложная\n";
+    std::cout << "0. Назад\n\n";
+
+    std::cout << "Выберите сложность: " << std::flush;
+
+    inputHandler.clearInputBuffer();
+
+    while (true) {
+        int choice = inputHandler.readKey();
+
+        switch (choice) {
+            case '1':
+                return Difficulty::Easy;
+
+            case '2':
+                return Difficulty::Normal;
+
+            case '3':
+                return Difficulty::Hard;
+
+            case '0':
+            case EOF:
+                return std::nullopt;
+
+            default:
+                break;
+        }
+    }
 }

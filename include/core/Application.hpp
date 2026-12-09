@@ -4,6 +4,7 @@
 #include "InputHandler.hpp"
 #include "IGame.hpp"
 #include "SaveManager.hpp"
+#include "DifficultyConfig.hpp"
 #include <memory>
 #include <optional>
 
@@ -26,6 +27,7 @@ private:
     void saveSession(const Session& session);
 
     void drawMenu() const;
+    std::optional<Difficulty> chooseDifficulty();
 
 public:
     Application();

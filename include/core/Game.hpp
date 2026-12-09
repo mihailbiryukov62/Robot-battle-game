@@ -3,6 +3,7 @@
 #include "GameLoop.hpp"
 #include "GameState.hpp"
 #include "RandomGenerator.hpp"
+#include "DifficultyConfig.hpp"
 #include "IGame.hpp"
 #include <limits>
 #include <stdexcept>
@@ -11,17 +12,21 @@
 template<class LevelGenerator>
 class Game : public IGame{
 private:
+    private:
     LevelGenerator generator;
+    DifficultyConfig difficultyConfig;
     size_t currentLevel = 1;
     GameLoop loop;
     bool exited = false;
 
 public:
-    explicit Game(LevelGenerator generator) : 
-    generator(std::move(generator)), loop(this->generator.generateLevel(currentLevel)) {}
+    explicit Game(LevelGenerator generator, const DifficultyConfig& difficultyConfig = DifficultyConfig{}) :
+    generator(std::move(generator)), difficultyConfig(difficultyConfig),
+    loop(this->generator.generateLevel(currentLevel, this->difficultyConfig)) {}
 
     Game(LevelGenerator generator, const GameState& state) :
-        generator(std::move(generator)), currentLevel(state.currentLevel), loop(state.loop)
+        generator(std::move(generator)), difficultyConfig(state.difficultyConfig),
+        currentLevel(state.currentLevel), loop(state.loop)
     {
         if (!this->generator.hasLevel(currentLevel)) {
             throw std::invalid_argument("Invalid saved level");
@@ -47,8 +52,11 @@ public:
     }
 
     void startNextLevel() override {
-        if (!hasNextLevel()) throw std::logic_error("next level is not available");
-        loop.startNextLevel(generator.generateLevel(currentLevel + 1));
+        if (!hasNextLevel()) {
+            throw std::logic_error("next level is not available");
+        }
+
+        loop.startNextLevel(generator.generateLevel(currentLevel + 1, difficultyConfig));
         currentLevel++;
     }
 
@@ -61,7 +69,8 @@ public:
             throw std::logic_error("Cannot save current game");
         }
 
-        return GameState{currentLevel, loop.getState(), RandomGenerator::getInstance().getGenerator()};
+        return GameState{currentLevel, loop.getState(),
+            RandomGenerator::getInstance().getGenerator(), difficultyConfig};
     }
 
     bool hasNextLevel() const override {
