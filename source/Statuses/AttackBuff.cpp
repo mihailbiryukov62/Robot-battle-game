@@ -30,3 +30,5 @@ void AttackBuff::onTurnEnd(Robot&) {
 }
 
 bool AttackBuff::isExpired() const { return turns <= 0; }
+
+StatusState AttackBuff::getState() const { return StatusState{getStatusType(), bonus, turns}; }

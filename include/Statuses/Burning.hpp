@@ -15,4 +15,6 @@ public:
     void merge(const IStatus& other);
     void onTurnStart(Robot& target);
     bool isExpired() const;
+
+    StatusState getState() const override;
 };

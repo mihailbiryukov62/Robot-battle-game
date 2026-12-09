@@ -22,3 +22,28 @@ ItemType ItemCreator::randomItemType() const {
         static_cast<int>(ItemType::HealthPotion),
         static_cast<int>(ItemType::AttackBoost)));
 }
+
+std::unique_ptr<IItem> ItemCreator::restoreItem(const ItemState& state) const {
+    if (state.value <= 0) {
+        throw std::invalid_argument("Invalid item value");
+    }
+
+    switch (state.type) {
+        case ItemType::HealthPotion:
+            if (state.turns != 0) break;
+            return std::make_unique<HealthPotion>(state.value);
+
+        case ItemType::EnergyPotion:
+            if (state.turns != 0) break;
+            return std::make_unique<EnergyPotion>(state.value);
+
+        case ItemType::AttackBoost:
+            if (state.turns <= 0) break;
+            return std::make_unique<AttackBoost>(state.value, state.turns);
+
+        default:
+            break;
+    }
+
+    throw std::invalid_argument("Invalid item state");
+}

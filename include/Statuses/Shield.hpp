@@ -14,4 +14,6 @@ public:
     void merge(const IStatus& other);
     int modifyIncomingDamage(int damage);
     bool isExpired() const;
+
+    StatusState getState() const override;
 };

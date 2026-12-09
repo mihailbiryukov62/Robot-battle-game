@@ -16,3 +16,5 @@ std::string AttackBoost::getDescription() const {
 void AttackBoost::apply(Robot& target) {
     target.addStatus(std::make_unique<AttackBuff>(bonus, turns));
 }
+
+ItemState AttackBoost::getState() const { return ItemState{getType(), bonus, turns}; }

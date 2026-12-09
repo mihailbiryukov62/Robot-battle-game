@@ -1,6 +1,7 @@
 #pragma once
 #include <string>
 #include "StatusType.hpp"
+#include "StatusState.hpp"
 
 class Robot;
 
@@ -24,4 +25,6 @@ public:
     virtual int modifyAttackPower(int base) const { return base; }
 
     virtual bool isExpired() const = 0;
+    
+    virtual StatusState getState() const = 0;
 };

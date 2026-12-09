@@ -15,3 +15,5 @@ std::string EnergyPotion::getDescription() const {
 void EnergyPotion::apply(Robot& target) {
     target.restoreEnergy(energy);
 }
+
+ItemState EnergyPotion::getState() const { return ItemState{getType(), energy}; }

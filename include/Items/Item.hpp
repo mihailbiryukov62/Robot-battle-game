@@ -1,15 +1,9 @@
 #pragma once
 
 #include <string>
+#include "ItemState.hpp"
 
 class Robot;
-
-enum class ItemType {
-    None,
-    HealthPotion,
-    EnergyPotion,
-    AttackBoost
-};
 
 class IItem {
 public:
@@ -18,4 +12,5 @@ public:
     virtual std::string getName() const = 0;
     virtual std::string getDescription() const = 0;
     virtual void apply(Robot& target) = 0;
+    virtual ItemState getState() const = 0;
 };

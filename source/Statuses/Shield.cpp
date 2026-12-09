@@ -29,3 +29,4 @@ int Shield::modifyIncomingDamage(int damage) {
 }
 
 bool Shield::isExpired() const { return absorb <= 0; }
+StatusState Shield::getState() const { return StatusState{getStatusType(), absorb}; }

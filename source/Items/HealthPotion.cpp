@@ -13,3 +13,4 @@ std::string HealthPotion::getDescription() const {
 }
 
 void HealthPotion::apply(Robot& target) { target.heal(heal); }
+ItemState HealthPotion::getState() const { return ItemState{getType(), heal}; }

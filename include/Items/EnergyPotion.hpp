@@ -10,4 +10,5 @@ public:
     std::string getName() const;
     std::string getDescription() const;
     void apply(Robot& target);
+    ItemState getState() const override;
 };

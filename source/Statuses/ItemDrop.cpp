@@ -1,7 +1,11 @@
 #include "Statuses/ItemDrop.hpp"
 #include "core/Robot.hpp"
 
-ItemDrop::ItemDrop(std::unique_ptr<IItem> item) : pendingItem(std::move(item)), consumed(false) {}
+ItemDrop::ItemDrop(std::unique_ptr<IItem> item, bool consumed) : pendingItem(std::move(item)), consumed(consumed) {
+    if ((!consumed && !pendingItem) || (consumed && pendingItem)) {
+        throw std::invalid_argument("Invalid ItemDrop state");
+    }
+}
 
 StatusType ItemDrop::getStatusType() const { return StatusType::ItemDrop; }
 
@@ -18,3 +22,9 @@ void ItemDrop::onTurnStart(Robot& target) {
 }
 
 bool ItemDrop::isExpired() const { return consumed; }
+
+StatusState ItemDrop::getState() const {
+    StatusState state{getStatusType(), consumed ? 1 : 0};
+    if (pendingItem) state.item = pendingItem->getState();
+    return state;
+}

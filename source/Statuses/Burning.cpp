@@ -35,3 +35,5 @@ void Burning::onTurnStart(Robot& target) {
 bool Burning::isExpired() const {
     return turns <= 0;
 }
+
+StatusState Burning::getState() const { return StatusState{getStatusType(), 0, turns}; }

@@ -28,3 +28,4 @@ void Slowdown::onTurnEnd(Robot&) {
 
 bool Slowdown::canMove() const { return turns <= 0; }
 bool Slowdown::isExpired() const { return turns <= 0; }
+StatusState Slowdown::getState() const { return StatusState{getStatusType(), 0, turns}; }

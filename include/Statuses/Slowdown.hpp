@@ -15,4 +15,6 @@ public:
     void onTurnEnd(Robot& target);
     bool canMove() const;
     bool isExpired() const;
+
+    StatusState getState() const override;
 };
