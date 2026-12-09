@@ -13,6 +13,8 @@
 #include <optional>
 #include <cstdio>
 
+const std::string SAVE_FILE = "saves/save.txt";
+
 Application::Application() : inputHandler(keyBindings) {
     keyBindings.loadFromFile("config/controls.txt");
 }
@@ -25,21 +27,26 @@ void Application::run() {
 
         try {
             switch (choice) {
-                case '1':
-                    runGame(FixedLevelGenerator("config/levels.txt"));
+                case '1': {
+                    FixedLevelGenerator generator("config/levels.txt");
+                    auto paths = generator.getLevelFiles();
+                    runGame(Session{GameMode::Fixed, std::move(paths),
+                        std::make_unique<Game<FixedLevelGenerator>>(std::move(generator))});
                     break;
+                }
 
                 case '2':
-                    runGame(RandomLevelGenerator<5>{});
+                    runGame(Session{GameMode::Random, {},
+                        std::make_unique<Game<RandomLevelGenerator<5>>>(RandomLevelGenerator<5>{})});
                     break;
 
                 case '3':
-                    runGame(EndlessLevelGenerator{});
+                    runGame(Session{GameMode::Endless, {},
+                        std::make_unique<Game<EndlessLevelGenerator>>(EndlessLevelGenerator{})});
                     break;
 
                 case '4':
-                    std::cout << "pass";
-                    inputHandler.readKey();
+                    runGame(loadSession());
                     break;
 
                 case '0':
@@ -58,11 +65,13 @@ void Application::run() {
     }
 }
 
-template<class LevelGenerator>
-void Application::playLevel(Game<LevelGenerator>& game) {
+std::optional<Application::Session> Application::playLevel(Session& session) {
+    IGame& game = *session.game;
     const GameLoop& loop = game.getLoop();
+
     PlayerController playerController;
     CLIRenderer renderer(loop.getField(), loop.getMessage(), keyBindings);
+
     TurnPhase previousPhase = TurnPhase::Finished;
     std::string notification;
 
@@ -107,8 +116,24 @@ void Application::playLevel(Game<LevelGenerator>& game) {
             break;
         }
 
-        if (input.type == Action::Save || input.type == Action::Load) {
-            notification = "pass";
+        if (input.type == Action::Save) {
+            try {
+                saveSession(session);
+                notification = "Игра сохранена";
+            } catch (const std::exception& e) {
+                notification = "Ошибка сохранения: " + std::string(e.what());
+            }
+
+            continue;
+        }
+
+        if (input.type == Action::Load) {
+            try {
+                return loadSession();
+            } catch (const std::exception& e) {
+                notification = "Ошибка загрузки: " + std::string(e.what());
+            }
+
             continue;
         }
 
@@ -140,29 +165,37 @@ void Application::playLevel(Game<LevelGenerator>& game) {
     } else {
         renderer.drawResult(game.getResult());
     }
+
+    return std::nullopt;
 }
 
-template<class LevelGenerator>
-void Application::runGame(LevelGenerator generator) {
-    Game<LevelGenerator> game(std::move(generator));
+void Application::runGame(Session session) {
+    while (session.game->getResult() == LevelResult::Running) {
+        auto loadedSession = playLevel(session);
 
-    while (game.getResult() == LevelResult::Running) {
-        playLevel(game);
+        if (loadedSession) {
+            session = std::move(*loadedSession);
+            continue;
+        }
+
+        IGame& game = *session.game;
         if (!game.hasNextLevel()) break;
 
-        std::cout << "\nНажмите любую клавишу для перехода на уровень " << game.getCurrentLevel() + 1 << "\n";
-        std::cout << keyBindings.getKeyLabel(KeyAction::Exit) << " - вернуться в меню\n";
-        inputHandler.clearInputBuffer();
+        std::cout << "\nНажмите любую клавишу для перехода на уровень "
+                  << game.getCurrentLevel() + 1 << "\n";
 
+        std::cout << keyBindings.getKeyLabel(KeyAction::Exit)
+                  << " - вернуться в меню\n";
+
+        inputHandler.clearInputBuffer();
         if (inputHandler.getNextCommand().type == Action::Exit) {
             game.requestExit();
             break;
         }
-
         game.startNextLevel();
     }
 
-    if (game.getResult() != LevelResult::Exit) {
+    if (session.game->getResult() != LevelResult::Exit) {
         std::cout << "\nНажмите любую клавишу для возвращения в меню\n";
         inputHandler.clearInputBuffer();
         inputHandler.readKey();
@@ -185,4 +218,34 @@ void Application::drawMenu() const {
     std::cout << "0. Выход\n\n";
 
     std::cout << "Выберите режим: " << std::flush;
+}
+
+void Application::saveSession(const Session& session) {
+    SaveState state{session.mode, session.levelFiles, session.game->getState()};
+    saveManager.save(state, SAVE_FILE);
+}
+
+Application::Session Application::loadSession() {
+    SaveState state = saveManager.load(SAVE_FILE);
+    Session session{state.mode, state.levelFiles, nullptr};
+
+    switch (state.mode) {
+        case GameMode::Fixed:
+            session.game = std::make_unique<Game<FixedLevelGenerator>>(FixedLevelGenerator(state.levelFiles), state.game);
+            break;
+
+        case GameMode::Random:
+            session.game = std::make_unique<Game<RandomLevelGenerator<5>>>(RandomLevelGenerator<5>{}, state.game);
+            break;
+
+        case GameMode::Endless:
+            session.game = std::make_unique<Game<EndlessLevelGenerator>>(EndlessLevelGenerator{}, state.game);
+            break;
+
+        default:
+            throw std::invalid_argument("Invalid game mode");
+    }
+
+    RandomGenerator::getInstance().getGenerator() = state.game.randomState;
+    return session;
 }

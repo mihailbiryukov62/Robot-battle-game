@@ -1,6 +1,7 @@
 #include "Levels/FixedLevelGenerator.hpp"
 #include "core/Spawner.hpp"
 #include <stdexcept>
+#include <utility>
 
 FixedLevelGenerator::FixedLevelGenerator(const std::string& filename) {
     std::ifstream file(filename);
@@ -17,6 +18,18 @@ FixedLevelGenerator::FixedLevelGenerator(const std::string& filename) {
 
     if (file.bad() || !file.eof() || levelFiles.empty()) {
         throw std::runtime_error("Invalid levels file");
+    }
+}
+
+FixedLevelGenerator::FixedLevelGenerator(std::vector<std::string> files) : levelFiles(std::move(files)) {
+    if (levelFiles.empty()) {
+        throw std::invalid_argument("Empty levels list");
+    }
+
+    for (const auto& path : levelFiles) {
+        if (path.empty()) {
+            throw std::invalid_argument("Empty level path");
+        }
     }
 }
 
@@ -199,4 +212,8 @@ Field FixedLevelGenerator::generateLevel(size_t level) const {
     }
 
     return field;
+}
+
+const std::vector<std::string>& FixedLevelGenerator::getLevelFiles() const {
+    return levelFiles;
 }

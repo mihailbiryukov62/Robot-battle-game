@@ -3,12 +3,13 @@
 #include "GameLoop.hpp"
 #include "GameState.hpp"
 #include "RandomGenerator.hpp"
+#include "IGame.hpp"
 #include <limits>
 #include <stdexcept>
 #include <utility>
 
 template<class LevelGenerator>
-class Game {
+class Game : public IGame{
 private:
     LevelGenerator generator;
     size_t currentLevel = 1;
@@ -27,35 +28,35 @@ public:
         }
     }
 
-    size_t getCurrentLevel() const { return currentLevel; }
-    const GameLoop& getLoop() const { return loop; }
+    size_t getCurrentLevel() const override { return currentLevel; }
+    const GameLoop& getLoop() const override { return loop; }
 
-    LevelResult getResult() const {
+    LevelResult getResult() const override {
         if (exited) return LevelResult::Exit;
         if (hasNextLevel()) return LevelResult::Running;
         return loop.getResult();
     }
 
-    void advance() { loop.advance(); }
-    void submitCommand(const Command& command) { loop.submitCommand(command); }
+    void advance() override { loop.advance(); }
+    void submitCommand(const Command& command) override { loop.submitCommand(command); }
 
-    void requestExit() {
+    void requestExit() override {
         if (getResult() != LevelResult::Running) return;
         exited = true;
         loop.requestExit();
     }
 
-    void startNextLevel() {
+    void startNextLevel() override {
         if (!hasNextLevel()) throw std::logic_error("next level is not available");
         loop.startNextLevel(generator.generateLevel(currentLevel + 1));
         currentLevel++;
     }
 
-    bool canSave() const {
+    bool canSave() const override {
         return !exited && loop.canSave();
     }
 
-    GameState getState() const {
+    GameState getState() const override {
         if (!canSave()) {
             throw std::logic_error("Cannot save current game");
         }
@@ -63,7 +64,7 @@ public:
         return GameState{currentLevel, loop.getState(), RandomGenerator::getInstance().getGenerator()};
     }
 
-    bool hasNextLevel() const {
+    bool hasNextLevel() const override {
         return !exited && loop.getResult() == LevelResult::Victory &&
             currentLevel != std::numeric_limits<size_t>::max() &&
             generator.hasLevel(currentLevel + 1);

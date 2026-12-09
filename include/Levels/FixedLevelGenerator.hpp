@@ -18,7 +18,9 @@ private:
 
 public:
     explicit FixedLevelGenerator(const std::string& filename);
+    explicit FixedLevelGenerator(std::vector<std::string> files);
 
     bool hasLevel(size_t level) const;
     Field generateLevel(size_t level) const;
+    const std::vector<std::string>& getLevelFiles() const;
 };

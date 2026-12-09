@@ -2,21 +2,28 @@
 
 #include "KeyBindings.hpp"
 #include "InputHandler.hpp"
-#include "LevelResult.hpp"
-
-template<class LevelGenerator>
-class Game;
+#include "IGame.hpp"
+#include "SaveManager.hpp"
+#include <memory>
+#include <optional>
 
 class Application {
 private:
+    struct Session {
+        GameMode mode;
+        std::vector<std::string> levelFiles;
+        std::unique_ptr<IGame> game;
+    };
+
     KeyBindings keyBindings;
     InputHandler inputHandler;
+    SaveManager saveManager;
 
-    template<class LevelGenerator>
-    void runGame(LevelGenerator generator);
+    void runGame(Session session);
+    std::optional<Session> playLevel(Session& session);
 
-    template<class LevelGenerator>
-    void playLevel(Game<LevelGenerator>& game);
+    Session loadSession();
+    void saveSession(const Session& session);
 
     void drawMenu() const;
 
