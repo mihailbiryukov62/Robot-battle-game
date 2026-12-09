@@ -28,4 +28,5 @@ public:
 
     void clearInputBuffer();
     Command getNextCommand() const;
+    int readKey() const;
 };

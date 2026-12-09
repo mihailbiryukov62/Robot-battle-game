@@ -4,14 +4,21 @@
 #include "InputHandler.hpp"
 #include "LevelResult.hpp"
 
-class GameLoop;
+template<class LevelGenerator>
+class Game;
 
 class Application {
 private:
     KeyBindings keyBindings;
     InputHandler inputHandler;
 
-    LevelResult playLevel(GameLoop& game);
+    template<class LevelGenerator>
+    void runGame(LevelGenerator generator);
+
+    template<class LevelGenerator>
+    void playLevel(Game<LevelGenerator>& game);
+
+    void drawMenu() const;
 
 public:
     Application();

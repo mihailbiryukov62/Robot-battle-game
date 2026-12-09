@@ -5,54 +5,77 @@
 #include "Levels/RandomLevelGenerator.hpp"
 #include "Levels/EndlessLevelGenerator.hpp"
 #include "Levels/FixedLevelGenerator.hpp"
+#include "core/Game.hpp"
 
 #include <iostream>
 #include <thread>
 #include <chrono>
 #include <optional>
+#include <cstdio>
 
 Application::Application() : inputHandler(keyBindings) {
     keyBindings.loadFromFile("config/controls.txt");
 }
 
 void Application::run() {
-    FixedLevelGenerator generator("config/levels.txt");
-
-    size_t level = 1;
-    GameLoop game(generator.generateLevel(level));
-
     while (true) {
-        LevelResult result = playLevel(game);
-
-        if (result != LevelResult::Victory) break;
-        if (!generator.hasLevel(level + 1)) break;
-
-        std::cout << "\nНажмите любую клавишу для перехода на уровень " << level + 1 << "\n";
-
+        drawMenu();
         inputHandler.clearInputBuffer();
-        if (inputHandler.getNextCommand().type == Action::Exit) break;
-        game.startNextLevel(generator.generateLevel(level + 1));
-        level++;
+        int choice = inputHandler.readKey();
+
+        try {
+            switch (choice) {
+                case '1':
+                    runGame(FixedLevelGenerator("config/levels.txt"));
+                    break;
+
+                case '2':
+                    runGame(RandomLevelGenerator<5>{});
+                    break;
+
+                case '3':
+                    runGame(EndlessLevelGenerator{});
+                    break;
+
+                case '4':
+                    std::cout << "pass";
+                    inputHandler.readKey();
+                    break;
+
+                case '0':
+                case EOF:
+                    return;
+
+                default:
+                    break;
+            }
+        } catch (const std::exception& e) {
+            std::cout << "\nОшибка: " << e.what() << "\n";
+            std::cout << "Нажмите любую клавишу для возвращения в меню\n";
+            inputHandler.clearInputBuffer();
+            inputHandler.readKey();
+        }
     }
 }
 
-LevelResult Application::playLevel(GameLoop& game) {
+template<class LevelGenerator>
+void Application::playLevel(Game<LevelGenerator>& game) {
+    const GameLoop& loop = game.getLoop();
     PlayerController playerController;
-    CLIRenderer renderer(game.getField(), game.getMessage(), keyBindings);
-
+    CLIRenderer renderer(loop.getField(), loop.getMessage(), keyBindings);
     TurnPhase previousPhase = TurnPhase::Finished;
     std::string notification;
 
-    while (game.getResult() == LevelResult::Running) {
-        TurnPhase phase = game.getPhase();
+    while (loop.getResult() == LevelResult::Running) {
+        TurnPhase phase = loop.getPhase();
 
         if (phase != TurnPhase::PlayerAction && phase != TurnPhase::AbilitySelection) {
             previousPhase = phase;
             game.advance();
 
             if (phase == TurnPhase::ComputerTurn &&
-                game.getResult() == LevelResult::Running &&
-                game.wasComputerStepVisible()) {
+                loop.getResult() == LevelResult::Running &&
+                loop.wasComputerStepVisible()) {
 
                 renderer.render();
                 std::this_thread::sleep_for(std::chrono::milliseconds(100));
@@ -65,7 +88,7 @@ LevelResult Application::playLevel(GameLoop& game) {
         previousPhase = phase;
 
         if (phase == TurnPhase::AbilitySelection) {
-            renderer.drawAbilityMenu(game.getField().getPlayer());
+            renderer.drawAbilityMenu(loop.getField().getPlayer());
         } else {
             std::optional<Point> cursorPosition;
             if (playerController.isTargetting()) cursorPosition = playerController.getCursorPosition();
@@ -99,18 +122,67 @@ LevelResult Application::playLevel(GameLoop& game) {
             continue;
         }
 
-        const Robot* player = game.getField().getPlayer();
+        const Robot* player = loop.getField().getPlayer();
+
         if (!player || !player->isAlive()) {
             throw std::logic_error("PlayerAction phase without living player");
         }
 
-        const Command command = playerController.processCommand(input, *player, game.getField());
+        const Command command = playerController.processCommand(input, *player, loop.getField());
         if (command.type == Action::CursorMove || command.type == Action::None) continue;
         game.submitCommand(command);
     }
 
     renderer.render();
-    renderer.drawResult(game.getResult());
 
-    return game.getResult();
+    if (game.hasNextLevel()) {
+        std::cout << "\nУровень " << game.getCurrentLevel() << " пройден!\n";
+    } else {
+        renderer.drawResult(game.getResult());
+    }
+}
+
+template<class LevelGenerator>
+void Application::runGame(LevelGenerator generator) {
+    Game<LevelGenerator> game(std::move(generator));
+
+    while (game.getResult() == LevelResult::Running) {
+        playLevel(game);
+        if (!game.hasNextLevel()) break;
+
+        std::cout << "\nНажмите любую клавишу для перехода на уровень " << game.getCurrentLevel() + 1 << "\n";
+        std::cout << keyBindings.getKeyLabel(KeyAction::Exit) << " - вернуться в меню\n";
+        inputHandler.clearInputBuffer();
+
+        if (inputHandler.getNextCommand().type == Action::Exit) {
+            game.requestExit();
+            break;
+        }
+
+        game.startNextLevel();
+    }
+
+    if (game.getResult() != LevelResult::Exit) {
+        std::cout << "\nНажмите любую клавишу для возвращения в меню\n";
+        inputHandler.clearInputBuffer();
+        inputHandler.readKey();
+    }
+}
+
+void Application::drawMenu() const {
+    std::cout << "\033[2J\033[H";
+    std::cout << "===== ROBOT BATTLE GAME =====\n\n";
+
+    if (keyBindings.hasLoadError()) {
+        std::cout << "Ошибка загрузки конфигурации управления.\n";
+        std::cout << "Используется стандартное управление.\n\n";
+    }
+
+    std::cout << "1. Фиксированные уровни\n";
+    std::cout << "2. Случайные уровни (5 уровней)\n";
+    std::cout << "3. Бесконечный режим\n";
+    std::cout << "4. Загрузить игру\n";
+    std::cout << "0. Выход\n\n";
+
+    std::cout << "Выберите режим: " << std::flush;
 }

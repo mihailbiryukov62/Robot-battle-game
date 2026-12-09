@@ -40,7 +40,7 @@ void InputHandler::restoreTerminalSetting() {
 }
 
 Command InputHandler::getNextCommand() const {
-    int c = getchar();
+    int c = readKey();
 
     if (c == EOF) {
         return Command{Action::Exit, Direction::Stop};
@@ -112,4 +112,8 @@ Command InputHandler::charToCommand(char c) const {
 
 void InputHandler::clearInputBuffer() {
     tcflush(STDIN_FILENO, TCIFLUSH);
+}
+
+int InputHandler::readKey() const {
+    return getchar();
 }
