@@ -10,14 +10,12 @@
 #include "Ability.hpp"
 #include "Statuses/Status.hpp"
 #include "Items/Item.hpp"
+#include "RobotState.hpp"
 
 class Field;
 
 class Robot {
 private:
-    int ID;
-    static int nextID;
-
     Faction faction;
     Rank rank;
 
@@ -38,11 +36,11 @@ private:
     std::vector<std::unique_ptr<IItem>> inventory;
 
     void rankUp();
+    void restoreAbility(const AbilityState& state);
 
 public:
     Robot(Faction faction, Point position, Rank initRank = Rank::Scrapper);
-
-    int getID() const;
+    explicit Robot(const RobotState& state);
     Faction getFaction() const;
     bool isEnemyOf(const Robot& other) const;
     bool isTeammateOf(const Robot& other) const;
@@ -110,4 +108,5 @@ public:
     std::unique_ptr<IItem> takeItem(ItemType type);
 
     void prepareForNextLevel();
+    RobotState getState() const;
 };

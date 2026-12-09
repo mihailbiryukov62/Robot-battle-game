@@ -1,7 +1,7 @@
 #include "Statuses/Overload.hpp"
 
 
-Overload::Overload(bool active) : active(true) {}
+Overload::Overload(bool active) : active(active) {}
 
 StatusType Overload::getStatusType() const { return StatusType::Overload; }
 

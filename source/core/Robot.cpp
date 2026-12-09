@@ -3,6 +3,12 @@
 #include "core/AOE_Hit.hpp"
 #include "core/LongHit.hpp"
 #include "core/Teleportation.hpp"
+#include "Controllers/RandomController.hpp"
+#include "Statuses/StatusCreator.hpp"
+#include "Items/ItemCreator.hpp"
+#include <limits>
+#include <set>
+#include <utility>
 #include <vector>
 #include <stdexcept>
 #include <string>
@@ -13,18 +19,21 @@ namespace {
     constexpr int MOVE_ENERGY_COST = 1;
 }
 
-int Robot::nextID = 0;
-
 Robot::Robot(Faction faction, Point position, Rank initRank) {
-    ID = nextID++;
-    this->faction = faction;
-    this->rank = initRank;
-    currentPosition = position;
+    if (faction != Faction::Player && faction != Faction::Teammate &&
+        faction != Faction::Enemy) {
+        throw std::invalid_argument("Invalid faction");
+    }
 
     if (initRank < Rank::Scrapper || initRank > Rank::Overlord) {
         throw std::invalid_argument("Invalid initial rank");
     }
-    const RankData& initRankData = RANK_TABLE[static_cast<size_t>(initRank)];
+
+    this->faction = faction;
+    rank = initRank;
+    currentPosition = position;
+
+    const RankData& initRankData = RANK_TABLE[static_cast<size_t>(rank)];
 
     maxHP = currentHP = initRankData.maxHP;
     attackPower = initRankData.attackPower;
@@ -37,7 +46,59 @@ Robot::Robot(Faction faction, Point position, Rank initRank) {
     pendingAbilityChoices = 1;
 }
 
-int Robot::getID() const { return ID; }
+Robot::Robot(const RobotState& state) : Robot(state.faction, state.position, state.rank) {
+    if (state.currentHP <= 0 || state.currentHP > maxHP ||
+        state.currentEnergy < 0 || state.currentEnergy > maxEnergy ||
+        state.currentSpeed < 0 || state.currentSpeed > maxSpeed ||
+        state.currentXP < 0) {
+        throw std::invalid_argument("Invalid robot characteristics");
+    }
+
+    if (state.pendingAbilityChoices < 0 ||
+        state.pendingAbilityChoices > static_cast<int>(rank) + 1) {
+        throw std::invalid_argument("Invalid ability choices count");
+    }
+
+    if (faction != Faction::Player && !state.inventory.empty()) {
+        throw std::invalid_argument("Computer robot cannot have inventory");
+    }
+
+    currentHP = state.currentHP;
+    currentEnergy = state.currentEnergy;
+    currentXP = state.currentXP;
+    currentSpeed = state.currentSpeed;
+    pendingAbilityChoices = state.pendingAbilityChoices;
+
+    for (const AbilityState& ability : state.abilities) {
+        restoreAbility(ability);
+    }
+
+    StatusCreator statusCreator;
+    std::set<StatusType> restoredTypes;
+
+    for (const StatusState& status : state.statuses) {
+        if (!restoredTypes.insert(status.type).second) {
+            throw std::invalid_argument("Duplicate robot status");
+        }
+
+        if (faction != Faction::Player && status.type == StatusType::ItemDrop) {
+            throw std::invalid_argument("Invalid ItemDrop owner");
+        }
+
+        statuses.push_back(statusCreator.restoreStatus(status));
+    }
+
+    ItemCreator itemCreator;
+
+    for (const ItemState& item : state.inventory) {
+        inventory.push_back(itemCreator.restoreItem(item));
+    }
+
+    if (faction != Faction::Player) {
+        setController(std::make_unique<RandomController>());
+    }
+}
+
 Faction Robot::getFaction() const { return faction; }
 Rank Robot::getRank() const { return rank; }
 const Point& Robot::getPosition() const { return currentPosition; }
@@ -360,4 +421,56 @@ void Robot::prepareForNextLevel() {
     currentEnergy = maxEnergy;
     restoreSpeed();
     statuses.clear();
+}
+
+RobotState Robot::getState() const {
+    RobotState state{};
+
+    state.faction = faction;
+    state.rank = rank;
+    state.position = currentPosition;
+
+    state.currentHP = currentHP;
+    state.currentEnergy = currentEnergy;
+    state.currentXP = currentXP;
+    state.currentSpeed = currentSpeed;
+    state.pendingAbilityChoices = pendingAbilityChoices;
+
+    for (const auto& [type, ability] : abilities) {
+        state.abilities.push_back(AbilityState{type, ability->getCurrentLevel()});
+    }
+
+    for (const auto& status : statuses) {
+        state.statuses.push_back(status->getState());
+    }
+
+    for (const auto& item : inventory) {
+        state.inventory.push_back(item->getState());
+    }
+
+    return state;
+}
+
+void Robot::restoreAbility(const AbilityState& state) {
+    if (state.level < 1 || state.level > 3) {
+        throw std::invalid_argument("Invalid ability level");
+    }
+
+    if (getAbility(state.type)) {
+        throw std::invalid_argument("Duplicate ability");
+    }
+
+    addAbility(state.type);
+
+    IAbility* ability = getAbility(state.type);
+
+    if (!ability) {
+        throw std::invalid_argument("Invalid ability type");
+    }
+
+    while (ability->getCurrentLevel() < state.level) {
+        if (!ability->levelUp()) {
+            throw std::logic_error("Failed to restore ability level");
+        }
+    }
 }
