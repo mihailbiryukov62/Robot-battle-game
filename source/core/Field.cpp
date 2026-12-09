@@ -23,6 +23,20 @@ Field::Field(size_t width, size_t height) : width(width), height(height) {
     explored.assign(height, std::vector<bool>(width, false));
 }
 
+Field::Field(const FieldState& state) : Field(state.width, state.height) {
+    restoreCells(state);
+    restoreFactories(state);
+    restoreRobots(state);
+
+    if (!getPlayer()) {
+        throw std::invalid_argument("Field has no player");
+    }
+
+    if (!isLayoutValid()) {
+        throw std::invalid_argument("Invalid field layout");
+    }
+}
+
 size_t Field::getWidth() const { return width; }
 size_t Field::getHeight() const { return height; }
 
@@ -658,4 +672,101 @@ void Field::movePlayerTo(Field& target) {
     *next = std::move(*current);
     target.grid[newPosition.y][newPosition.x].setRobot(next->get());
     robots.erase(current);
+}
+
+FieldState Field::getState() const {
+    FieldState state{};
+
+    state.width = width;
+    state.height = height;
+
+    state.cells.resize(height);
+
+    for (size_t y = 0; y < height; y++) {
+        for (size_t x = 0; x < width; x++) {
+            const Cell& cell = grid[y][x];
+
+            state.cells[y].push_back(CellState{
+                cell.isPassable(),
+                cell.getMovementCost(),
+                cell.getStatusTypes(),
+                visible[y][x],
+                explored[y][x]
+            });
+        }
+    }
+
+    for (const auto& robot : robots) {
+        state.robots.push_back(robot->getState());
+    }
+
+    for (const auto& factory : factories) {
+        state.factories.push_back(factory->getState());
+    }
+
+    return state;
+}
+
+void Field::restoreCells(const FieldState& state) {
+    if (state.cells.size() != height) {
+        throw std::invalid_argument("Invalid cells height");
+    }
+
+    for (size_t y = 0; y < height; y++) {
+        if (state.cells[y].size() != width) {
+            throw std::invalid_argument("Invalid cells width");
+        }
+
+        for (size_t x = 0; x < width; x++) {
+            const CellState& cell = state.cells[y][x];
+            Point point{static_cast<int>(x), static_cast<int>(y)};
+
+            setCellTerrain(point, cell.passable, cell.movementCost);
+
+            for (StatusType type : cell.statuses) {
+                addCellStatus(point, type);
+            }
+
+            if (cell.visible && !cell.explored) {
+                throw std::invalid_argument("Invalid visibility state");
+            }
+
+            visible[y][x] = cell.visible;
+            explored[y][x] = cell.explored;
+        }
+    }
+}
+
+void Field::restoreFactories(const FieldState& state) {
+    for (const FactoryState& factoryState : state.factories) {
+        Point position = factoryState.position;
+
+        if (!insideField(position) ||
+            position.x >= static_cast<int>(width) - 1 ||
+            position.y >= static_cast<int>(height) - 1) {
+            throw std::invalid_argument("Invalid factory position");
+        }
+
+        auto factory = std::make_unique<Factory>(factoryState);
+
+        for (const Point& point : factory->getOccupiedPoints()) {
+            if (getCell(point).hasStatuses()) {
+                throw std::invalid_argument("Status under factory");
+            }
+        }
+
+        if (!addFactory(std::move(factory))) {
+            throw std::invalid_argument("Failed to restore factory");
+        }
+    }
+}
+
+void Field::restoreRobots(const FieldState& state) {
+    for (const RobotState& robotState : state.robots) {
+        auto robot = std::make_unique<Robot>(robotState);
+
+        if (!addRobot(std::move(robot))) {
+            throw std::invalid_argument("Failed to restore robot");
+        }
+    }
 }

@@ -2,6 +2,7 @@
 
 #include "Point.hpp"
 #include "FactoryConfig.hpp"
+#include "FactoryState.hpp"
 #include <vector>
 
 class Field;
@@ -24,6 +25,7 @@ private:
     Rank getNextRank(Rank current) const;
 public:
     Factory(const Point& position, const FactoryConfig& config = {});
+    explicit Factory(const FactoryState& state);
 
     Point getPosition() const;
 
@@ -47,4 +49,5 @@ public:
     bool isMaxRank() const;
 
     bool spawnRobot(Field& field);
+    FactoryState getState() const;
 };

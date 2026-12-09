@@ -8,6 +8,7 @@
 #include "Factory.hpp"
 #include "RandomGenerator.hpp"
 #include "Statuses/StatusType.hpp"
+#include "FieldState.hpp"
 
 class Field {
 private:
@@ -31,9 +32,14 @@ private:
     void carvePath(const Point& from, const Point& to);
 
     bool preservesFactoryAccess(const Factory* candidate) const;
+    void restoreCells(const FieldState& state);
+    void restoreFactories(const FieldState& state);
+    void restoreRobots(const FieldState& state);
 
 public:
     Field(size_t width, size_t height);
+    explicit Field(const FieldState& state);
+
     void generateRandomTerrain();
     void generateStatuses(size_t count);
 
@@ -72,4 +78,5 @@ public:
     bool isLayoutValid() const;
 
     void movePlayerTo(Field& target);
+    FieldState getState() const;
 };
