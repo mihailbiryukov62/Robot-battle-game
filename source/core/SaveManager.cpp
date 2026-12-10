@@ -302,6 +302,7 @@ void SaveManager::writeState(std::ostream& out, const SaveState& state) const {
         << static_cast<int>(state.game.loop.phase) << '\n';
 
     writeDifficulty(out, state.game.difficultyConfig);
+    out << state.game.loop.playerAbilityUsed << '\n';
 
     out << std::quoted(state.game.loop.lastMessage) << '\n';
     out << state.levelFiles.size() << '\n';
@@ -318,16 +319,14 @@ void SaveManager::writeState(std::ostream& out, const SaveState& state) const {
 SaveState SaveManager::readState(std::istream& in) const {
     std::string header;
 
-    if (!std::getline(in, header)) {
+    if (!std::getline(in, header) || header != "Robot Battle Game Save") {
         throw std::runtime_error("Invalid save file header");
     }
 
     SaveState state{};
     state.mode = readEnum(in, GameMode::Fixed, GameMode::Endless);
     state.game.currentLevel = readLevel(in);
-
-    state.game.loop.phase = readEnum(in,
-        TurnPhase::RoundStart, TurnPhase::Finished);
+    state.game.loop.phase = readEnum(in, TurnPhase::RoundStart, TurnPhase::Finished);
 
     if (state.game.loop.phase != TurnPhase::AbilitySelection &&
         state.game.loop.phase != TurnPhase::PlayerAction) {
@@ -335,6 +334,7 @@ SaveState SaveManager::readState(std::istream& in) const {
     }
 
     state.game.difficultyConfig = readDifficulty(in);
+    state.game.loop.playerAbilityUsed = readBool(in);
 
     state.game.loop.lastMessage = readString(in);
     int pathCount = readInt(in, 0, MAX_LEVELS);

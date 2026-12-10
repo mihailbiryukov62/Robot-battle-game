@@ -1,6 +1,6 @@
 #include "core/Application.hpp"
 #include "core/GameLoop.hpp"
-#include "core/CLIRenderer.hpp"
+#include "core/GameRanderer.hpp"
 #include "Controllers/PlayerController.hpp"
 #include "Levels/RandomLevelGenerator.hpp"
 #include "Levels/EndlessLevelGenerator.hpp"
@@ -79,7 +79,7 @@ std::optional<Application::Session> Application::playLevel(Session& session) {
     const GameLoop& loop = game.getLoop();
 
     PlayerController playerController;
-    CLIRenderer renderer(loop.getField(), loop.getMessage(), keyBindings);
+    GameRenderer<FileVisualization> renderer(loop.getField(), loop.getMessage(), keyBindings);
 
     TurnPhase previousPhase = TurnPhase::Finished;
     std::string notification;

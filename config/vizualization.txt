@@ -1,0 +1,27 @@
+Normal Player P Cyan
+Normal Enemy V Red
+Normal Teammate A Green
+Normal Factory B Magenta
+Normal Passable COST White
+Normal Impassable # Yellow
+Normal StatusCell * LightOrange
+Normal StatusesCell + Orange
+Normal Cursor X Gray
+
+HighlightEnemies Player P Cyan
+HighlightEnemies Enemy ! HighlightRed
+HighlightEnemies Teammate A Green
+HighlightEnemies Factory B Magenta
+
+HighlightImpassable Player P Cyan
+HighlightImpassable Enemy V Red
+HighlightImpassable Teammate A Green
+HighlightImpassable Factory B Magenta
+HighlightImpassable Impassable W HighlightYellow
+
+HighlightStatusCells Player P Cyan
+HighlightStatusCells Enemy V Red
+HighlightStatusCells Teammate A Green
+HighlightStatusCells Factory B Magenta
+HighlightStatusCells StatusCell * HighlightMagenta
+HighlightStatusCells StatusesCell + HighlightMagenta

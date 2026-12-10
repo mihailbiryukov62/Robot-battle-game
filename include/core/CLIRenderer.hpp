@@ -3,18 +3,12 @@
 #include "Field.hpp"
 #include "LevelResult.hpp"
 #include "KeyBindings.hpp"
+#include "RenderTheme.hpp"
 
 #include <map>
 #include <string>
 #include <vector>
 #include <optional>
-
-enum class RenderMode {
-    Normal,
-    HighlightEnemies,
-    HighlightImpassable,
-    HighlightStatusCells
-};
 
 class CLIRenderer {
 private:
@@ -22,15 +16,21 @@ private:
     const std::string& gameMessage;
     const KeyBindings& keyBindings;
     RenderMode currentMode;
+    RenderTheme theme;
 
     using RobotLabels = std::map<const Robot*, std::string>;
     using FactoryLabels = std::map<const Factory*, std::string>;
+
+    const RenderStyle& getStyle(RenderObject object) const;
+    const RenderStyle& getRobotStyle(const Robot* robot) const;
+
+    void drawLegendItem(RenderObject object, const std::string& description) const;
+    void drawThemeWarning() const;
 
     void clearScreen() const;
     void drawCell(size_t y, size_t x, const RobotLabels& robotLabels, 
         const FactoryLabels& factoryLables, size_t cellWidth, 
         const std::optional<Point>& cursorPosition) const;
-    void drawColoredSymbol(const std::string& color, char symbol) const;
     void drawLegend() const;
     void drawHelp() const;
     void drawPlayerInfo() const;
@@ -50,7 +50,7 @@ private:
     std::string getItemKeyLabel(ItemType item) const;
     void drawControlsWarning() const;
 public:
-    CLIRenderer(const Field& field, const std::string& message, const KeyBindings& bindings);
+    CLIRenderer(const Field& field, const std::string& message, const KeyBindings& bindings, RenderTheme theme = RenderTheme{});
     void render(const std::optional<Point>& cursorPosition = std::nullopt) const;
     void drawAbilityMenu(const Robot* robot);
     void drawMessage() const;
