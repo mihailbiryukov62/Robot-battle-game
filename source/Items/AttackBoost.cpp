@@ -1,6 +1,6 @@
 #include "Items/AttackBoost.hpp"
 #include "Statuses/AttackBuff.hpp"
-#include "core/Robot.hpp"
+#include "Robots/Robot.hpp"
 #include <format>
 
 AttackBoost::AttackBoost(int bonus, int turns) : bonus(bonus), turns(turns) {}
@@ -13,8 +13,8 @@ std::string AttackBoost::getDescription() const {
     return std::format("+{} к атаке на {} ходов", bonus, turns);
 }
 
-int AttackBoost::getHotkey() const { return 7; }
-
 void AttackBoost::apply(Robot& target) {
     target.addStatus(std::make_unique<AttackBuff>(bonus, turns));
 }
+
+ItemState AttackBoost::getState() const { return ItemState{getType(), bonus, turns}; }

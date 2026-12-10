@@ -23,3 +23,5 @@
 *.swo
 *~
 .DS_Store
+
+/saves/

@@ -1,5 +1,5 @@
 #include "Items/HealthPotion.hpp"
-#include "core/Robot.hpp"
+#include "Robots/Robot.hpp"
 #include <format>
 
 HealthPotion::HealthPotion(int heal) : heal(heal) {}
@@ -12,6 +12,5 @@ std::string HealthPotion::getDescription() const {
     return std::format("Восстанавливает {} HP", heal);
 }
 
-int HealthPotion::getHotkey() const { return 5; }
-
 void HealthPotion::apply(Robot& target) { target.heal(heal); }
+ItemState HealthPotion::getState() const { return ItemState{getType(), heal}; }

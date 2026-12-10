@@ -1,5 +1,5 @@
 #pragma once
-#include "Status.hpp"
+#include "Statuses/Status.hpp"
 
 class AttackBuff : public IStatus {
 private:
@@ -16,4 +16,6 @@ public:
     void merge(const IStatus& other);
     void onTurnEnd(Robot&);
     bool isExpired() const;
+
+    StatusState getState() const override;
 };

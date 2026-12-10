@@ -1,5 +1,5 @@
 #pragma once
-#include "Status.hpp"
+#include "Statuses/Status.hpp"
 #include "Items/Item.hpp"
 #include <memory>
 
@@ -8,7 +8,7 @@ private:
     std::unique_ptr<IItem> pendingItem;
     bool consumed;
 public:
-    ItemDrop(std::unique_ptr<IItem> item);
+    ItemDrop(std::unique_ptr<IItem> item, bool consumed = false);
 
     StatusType getStatusType() const;
     std::string getName() const;
@@ -17,4 +17,6 @@ public:
     void merge(const IStatus&);
     void onTurnStart(Robot& target);
     bool isExpired() const;
+
+    StatusState getState() const override;
 };

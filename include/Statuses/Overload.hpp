@@ -1,11 +1,11 @@
 #pragma once
-#include "Status.hpp"
+#include "Statuses/Status.hpp"
 
 class Overload : public IStatus {
 private:
     bool active;
 public:
-    Overload();
+    explicit Overload(bool active = true);
 
     StatusType getStatusType() const;
     std::string getName() const;
@@ -15,4 +15,6 @@ public:
     bool canUseAbility() const;
     void onAbilityAttempt(Robot& target);
     bool isExpired() const;
+
+    StatusState getState() const override;
 };

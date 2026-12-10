@@ -1,5 +1,5 @@
 #pragma once
-#include "Controller.hpp"
+#include "Controllers/Controller.hpp"
 
 class RandomController : public Controller {
 public:

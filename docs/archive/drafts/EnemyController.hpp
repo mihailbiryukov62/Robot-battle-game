@@ -1,8 +1,8 @@
 #pragma once
-#include "Controller.hpp"
-#include "Point.hpp"
-#include "Robot.hpp"
-#include "Field.hpp"
+#include "Controllers/Controller.hpp"
+#include "core/Point.hpp"
+#include "Robots/Robot.hpp"
+#include "Field/Field.hpp"
 
 class EnemyController : public Controller {
 public:

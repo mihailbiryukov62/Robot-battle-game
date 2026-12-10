@@ -1,5 +1,5 @@
 #pragma once
-#include "Status.hpp"
+#include "Statuses/Status.hpp"
 
 class Burning : public IStatus {
 private:
@@ -15,4 +15,6 @@ public:
     void merge(const IStatus& other);
     void onTurnStart(Robot& target);
     bool isExpired() const;
+
+    StatusState getState() const override;
 };

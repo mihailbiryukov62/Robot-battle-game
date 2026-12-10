@@ -1,0 +1,17 @@
+MoveUp w
+MoveDown s
+MoveLeft a
+MoveRight d
+Wait SPACE
+AbilityAOE 1
+AbilityLongHit 2
+AbilityHeal 3
+AbilityTeleportation 4
+ItemHealth 5
+ItemEnergy 6
+ItemAttackBoost 7
+ConfirmTarget ENTER
+CycleRenderMode r
+Save f
+Load l
+Exit q

@@ -1,5 +1,5 @@
 #pragma once
-#include "Status.hpp"
+#include "Statuses/Status.hpp"
 
 class Slowdown : public IStatus {
 private:
@@ -15,4 +15,6 @@ public:
     void onTurnEnd(Robot& target);
     bool canMove() const;
     bool isExpired() const;
+
+    StatusState getState() const override;
 };

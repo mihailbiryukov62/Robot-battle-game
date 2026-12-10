@@ -1,5 +1,5 @@
 #pragma once
-#include "Item.hpp"
+#include "Items/Item.hpp"
 
 class AttackBoost : public IItem {
 private:
@@ -10,6 +10,6 @@ public:
     ItemType getType() const;
     std::string getName() const;
     std::string getDescription() const;
-    int getHotkey() const;
     void apply(Robot& target);
+    ItemState getState() const override;
 };

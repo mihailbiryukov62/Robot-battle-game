@@ -1,7 +1,7 @@
 #include "Statuses/Overload.hpp"
 
 
-Overload::Overload() : active(true) {}
+Overload::Overload(bool active) : active(active) {}
 
 StatusType Overload::getStatusType() const { return StatusType::Overload; }
 
@@ -19,6 +19,5 @@ bool Overload::canUseAbility() const {
 
 void Overload::onAbilityAttempt(Robot&) { active = false; }
 
-bool Overload::isExpired() const {
-    return !active;
-}
+bool Overload::isExpired() const { return !active; }
+StatusState Overload::getState() const { return StatusState{getStatusType(), active ? 1 : 0}; }

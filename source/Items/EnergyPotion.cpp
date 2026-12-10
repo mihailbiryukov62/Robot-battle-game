@@ -1,5 +1,5 @@
 #include "Items/EnergyPotion.hpp"
-#include "core/Robot.hpp"
+#include "Robots/Robot.hpp"
 #include <format>
 
 EnergyPotion::EnergyPotion(int energy) : energy(energy) {}
@@ -12,8 +12,8 @@ std::string EnergyPotion::getDescription() const {
     return std::format("Восстанавливает {} энергии", energy);
 }
 
-int EnergyPotion::getHotkey() const { return 6; }
-
 void EnergyPotion::apply(Robot& target) {
     target.restoreEnergy(energy);
 }
+
+ItemState EnergyPotion::getState() const { return ItemState{getType(), energy}; }
