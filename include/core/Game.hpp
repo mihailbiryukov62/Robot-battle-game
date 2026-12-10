@@ -12,7 +12,6 @@
 template<class LevelGenerator>
 class Game : public IGame{
 private:
-    private:
     LevelGenerator generator;
     DifficultyConfig difficultyConfig;
     size_t currentLevel = 1;

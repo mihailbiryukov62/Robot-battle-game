@@ -23,8 +23,9 @@ GameLoop::GameLoop(Field&& generatedField, const DifficultyConfig& difficultyCon
 }
 
 GameLoop::GameLoop(const GameLoopState& state, const DifficultyConfig& difficultyConfig) :
-    field(state.field), lastMessage(state.lastMessage), difficultyConfig(difficultyConfig),
-    playerAbilityUsed(state.playerAbilityUsed), phase(state.phase) {
+    field(state.field), lastMessage(state.lastMessage), phase(state.phase), difficultyConfig(difficultyConfig),
+    playerAbilityUsed(state.playerAbilityUsed)
+{
     if (!canSave()) {
         throw std::invalid_argument("Invalid saved game phase");
     }

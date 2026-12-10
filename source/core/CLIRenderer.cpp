@@ -5,10 +5,20 @@
 #include <algorithm>
 #include <utility>
 
-constexpr size_t MAP_CELL_WIDTH = 4;
-const std::string ESCAPE_CODE = "\033[2J\033[H";
-const std::string RESET_COLOR = "\033[0m";
-const std::string INVERSE_COLOR = "\033[7m";
+namespace {
+    constexpr size_t MAP_CELL_WIDTH = 4;
+
+    const std::string ESCAPE_CODE = "\033[2J\033[H";
+    const std::string RESET_COLOR = "\033[0m";
+    const std::string INVERSE_COLOR = "\033[7m";
+
+    const std::vector<std::pair<Abilities, std::string>> ABILITY_LIST = {
+        {Abilities::AOE_Hit, "Круговой удар"},
+        {Abilities::LongHit, "Дальний удар"},
+        {Abilities::Heal, "Лечение"},
+        {Abilities::Teleportation, "Телепортация"}
+    };
+}
 
 CLIRenderer::CLIRenderer(const Field& field, const std::string& message, const KeyBindings& bindings, RenderTheme theme) :
     thisField(field), gameMessage(message), keyBindings(bindings),
@@ -280,17 +290,11 @@ void CLIRenderer::drawAbilityMenu(
     if (!robot) return;
 
     drawControlsWarning();
+    drawThemeWarning();
 
     std::cout << "!!! Выбор способности для изучения/улучшения !!!\n\n";
 
-    const std::vector<std::pair<Abilities, std::string>> abilityList = {
-        {Abilities::AOE_Hit, "Круговой удар"},
-        {Abilities::LongHit, "Дальний удар"},
-        {Abilities::Heal, "Лечение"},
-        {Abilities::Teleportation, "Телепортация"}
-    };
-
-    for (const auto& entry : abilityList) {
+    for (const auto& entry : ABILITY_LIST) {
         Abilities ability = entry.first;
 
         std::cout << "(" << getAbilityKeyLabel(ability)

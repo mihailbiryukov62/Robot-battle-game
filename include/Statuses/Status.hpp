@@ -14,13 +14,8 @@ public:
     virtual std::string getDescription() const = 0;
 
     virtual void merge(const IStatus& other) = 0;
-    virtual void onTurnStart(Robot& target) {}
-    virtual void onTurnEnd(Robot& target) {}
     virtual bool canMove() const { return true; }
     virtual bool canUseAbility() const { return true; }
-
-    virtual void onMoveAttempt(Robot& target) {}
-    virtual void onAbilityAttempt(Robot& target) {}
     virtual int modifyIncomingDamage(int damage) { return damage; }
     virtual int modifyAttackPower(int base) const { return base; }
 

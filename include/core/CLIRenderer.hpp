@@ -15,8 +15,8 @@ private:
     const Field& thisField;
     const std::string& gameMessage;
     const KeyBindings& keyBindings;
-    RenderMode currentMode;
     RenderTheme theme;
+    RenderMode currentMode;
 
     using RobotLabels = std::map<const Robot*, std::string>;
     using FactoryLabels = std::map<const Factory*, std::string>;

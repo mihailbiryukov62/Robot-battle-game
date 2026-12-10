@@ -5,14 +5,8 @@
 #include <set>
 #include <utility>
 
-RenderTheme::RenderTheme() {
-    setDefaults();
-}
-
-void RenderTheme::setDefaults() {
-    styles.clear();
-
-    std::map<RenderObject, RenderStyle> defaults = {
+namespace {
+    const std::map<RenderObject, RenderStyle> DEFAULT_STYLES = {
         {RenderObject::Player, {"@", "\033[36m"}},
         {RenderObject::Enemy, {"E", "\033[31m"}},
         {RenderObject::Teammate, {"T", "\033[32m"}},
@@ -31,39 +25,14 @@ void RenderTheme::setDefaults() {
         {RenderObject::ExploredImpassable, {"#", "\033[2m\033[90m"}}
     };
 
-    for (RenderMode mode : {RenderMode::Normal, RenderMode::HighlightEnemies,
-         RenderMode::HighlightImpassable, RenderMode::HighlightStatusCells}) {
-        styles[mode] = defaults;
-    }
-
-    styles[RenderMode::HighlightEnemies][RenderObject::Enemy].color = "\033[1;97;41m";
-    styles[RenderMode::HighlightImpassable][RenderObject::Impassable].color = "\033[1;30;103m";
-    styles[RenderMode::HighlightStatusCells][RenderObject::StatusCell].color = "\033[1;97;105m";
-    styles[RenderMode::HighlightStatusCells][RenderObject::StatusesCell].color ="\033[1;97;105m";
-}
-
-const RenderStyle& RenderTheme::getStyle(RenderMode mode, RenderObject object) const {
-    return styles.at(mode).at(object);
-}
-
-bool RenderTheme::hasLoadError() const { return loadError; }
-
-bool RenderTheme::loadFromFile(const std::string& filename) {
-    setDefaults();
-    loadError = true;
-
-    std::ifstream file(filename);
-
-    if (!file.is_open()) return false;
-
-    const std::map<std::string, RenderMode> modes = {
+    const std::map<std::string, RenderMode> MODE_NAMES = {
         {"Normal", RenderMode::Normal},
         {"HighlightEnemies", RenderMode::HighlightEnemies},
         {"HighlightImpassable", RenderMode::HighlightImpassable},
         {"HighlightStatusCells", RenderMode::HighlightStatusCells}
     };
 
-    const std::map<std::string, RenderObject> objects = {
+    const std::map<std::string, RenderObject> OBJECT_NAMES = {
         {"Player", RenderObject::Player},
         {"Enemy", RenderObject::Enemy},
         {"Teammate", RenderObject::Teammate},
@@ -78,7 +47,7 @@ bool RenderTheme::loadFromFile(const std::string& filename) {
         {"ExploredImpassable", RenderObject::ExploredImpassable}
     };
 
-    const std::map<std::string, std::string> colors = {
+    const std::map<std::string, std::string> COLORS = {
         {"Black", "\033[30m"},
         {"Red", "\033[31m"},
         {"Green", "\033[32m"},
@@ -97,6 +66,37 @@ bool RenderTheme::loadFromFile(const std::string& filename) {
         {"HighlightYellow", "\033[1;30;103m"},
         {"HighlightMagenta", "\033[1;97;105m"}
     };
+}
+
+RenderTheme::RenderTheme() {
+    setDefaults();
+}
+
+void RenderTheme::setDefaults() {
+    styles.clear();
+
+    for (RenderMode mode : {RenderMode::Normal, RenderMode::HighlightEnemies,
+         RenderMode::HighlightImpassable, RenderMode::HighlightStatusCells}) {
+        styles[mode] = DEFAULT_STYLES;
+    }
+    styles[RenderMode::HighlightEnemies][RenderObject::Enemy].color = COLORS.at("HighlightRed");
+    styles[RenderMode::HighlightImpassable][RenderObject::Impassable].color = COLORS.at("HighlightYellow");
+    styles[RenderMode::HighlightStatusCells][RenderObject::StatusCell].color = COLORS.at("HighlightMagenta");
+    styles[RenderMode::HighlightStatusCells][RenderObject::StatusesCell].color = COLORS.at("HighlightMagenta");
+}
+
+const RenderStyle& RenderTheme::getStyle(RenderMode mode, RenderObject object) const {
+    return styles.at(mode).at(object);
+}
+
+bool RenderTheme::hasLoadError() const { return loadError; }
+
+bool RenderTheme::loadFromFile(const std::string& filename) {
+    setDefaults();
+    loadError = true;
+
+    std::ifstream file(filename);
+    if (!file.is_open()) return false;
 
     RenderTheme candidate;
     std::set<std::pair<RenderMode, RenderObject>> used;
@@ -108,19 +108,14 @@ bool RenderTheme::loadFromFile(const std::string& filename) {
         std::string extra;
 
         if (!(row >> modeName)) continue;
-        if (!(row >> objectName >> symbol >> colorName) ||
-            row >> extra) {
-            return false;
-        }
+        if (!(row >> objectName >> symbol >> colorName) || row >> extra) return false;
 
-        auto mode = modes.find(modeName);
-        auto object = objects.find(objectName);
-        auto color = colors.find(colorName);
+        auto mode = MODE_NAMES.find(modeName);
+        auto object = OBJECT_NAMES.find(objectName);
+        auto color = COLORS.find(colorName);
 
-        if (mode == modes.end() || object == objects.end() ||
-            color == colors.end()) {
-            return false;
-        }
+        if (mode == MODE_NAMES.end() || object == OBJECT_NAMES.end() || color == COLORS.end()) return false;
+
         if (symbol == "SPACE") {
             if (object->second != RenderObject::Fog) return false;
             symbol = " ";
@@ -137,12 +132,12 @@ bool RenderTheme::loadFromFile(const std::string& filename) {
 
         auto key = std::make_pair(mode->second, object->second);
         if (!used.insert(key).second) return false;
-
         candidate.styles[mode->second][object->second] = RenderStyle{symbol, color->second};
     }
 
     if (file.bad() || !file.eof() || used.empty()) return false;
     styles = std::move(candidate.styles);
     loadError = false;
+
     return true;
 }
