@@ -296,7 +296,7 @@ std::mt19937 SaveManager::readRandomState(std::istream& in) const {
 }
 
 void SaveManager::writeState(std::ostream& out, const SaveState& state) const {
-    out << "RBG 2\n";
+    out << "Robot Battle Game Save\n";
 
     out << static_cast<int>(state.mode) << ' ' << state.game.currentLevel << ' '
         << static_cast<int>(state.game.loop.phase) << '\n';
@@ -318,11 +318,9 @@ void SaveManager::writeState(std::ostream& out, const SaveState& state) const {
 SaveState SaveManager::readState(std::istream& in) const {
     std::string header;
 
-    if (!(in >> header) || header != "RBG") {
+    if (!std::getline(in, header)) {
         throw std::runtime_error("Invalid save file header");
     }
-
-    int version = readInt(in, 1, 2);
 
     SaveState state{};
     state.mode = readEnum(in, GameMode::Fixed, GameMode::Endless);
@@ -336,9 +334,7 @@ SaveState SaveManager::readState(std::istream& in) const {
         throw std::runtime_error("Invalid saved game phase");
     }
 
-    if (version == 2) {
-        state.game.difficultyConfig = readDifficulty(in);
-    }
+    state.game.difficultyConfig = readDifficulty(in);
 
     state.game.loop.lastMessage = readString(in);
     int pathCount = readInt(in, 0, MAX_LEVELS);

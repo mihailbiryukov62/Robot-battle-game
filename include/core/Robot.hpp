@@ -87,6 +87,7 @@ public:
     std::vector<Abilities> getAbilities() const;
 
     bool hasAbilityChoise() const;
+    void clearAbilityChoises();
 
     IAbility* getAbility(Abilities ability) const;
     bool learnOrUpgradeAbility(Abilities ability);
@@ -107,6 +108,6 @@ public:
     const std::vector<std::unique_ptr<IItem>>& getInventory() const;
     std::unique_ptr<IItem> takeItem(ItemType type);
 
-    void prepareForNextLevel();
+    void prepareForNextLevel(bool keepStatuses = false);
     RobotState getState() const;
 };

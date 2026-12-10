@@ -20,14 +20,13 @@ private:
     bool exited = false;
 
 public:
-    explicit Game(LevelGenerator generator, const DifficultyConfig& difficultyConfig = DifficultyConfig{}) :
+    Game(LevelGenerator generator, const DifficultyConfig& difficultyConfig = DifficultyConfig{}) :
     generator(std::move(generator)), difficultyConfig(difficultyConfig),
-    loop(this->generator.generateLevel(currentLevel, this->difficultyConfig)) {}
+    loop(this->generator.generateLevel(currentLevel, this->difficultyConfig), this->difficultyConfig) {}
 
     Game(LevelGenerator generator, const GameState& state) :
-        generator(std::move(generator)), difficultyConfig(state.difficultyConfig),
-        currentLevel(state.currentLevel), loop(state.loop)
-    {
+    generator(std::move(generator)), difficultyConfig(state.difficultyConfig),
+    currentLevel(state.currentLevel), loop(state.loop, difficultyConfig) {
         if (!this->generator.hasLevel(currentLevel)) {
             throw std::invalid_argument("Invalid saved level");
         }

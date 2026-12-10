@@ -416,10 +416,10 @@ std::unique_ptr<IItem> Robot::takeItem(ItemType type) {
     return nullptr;
 }
 
-void Robot::prepareForNextLevel() {
+void Robot::prepareForNextLevel(bool keepStatuses) {
     currentEnergy = maxEnergy;
     restoreSpeed();
-    statuses.clear();
+    if (!keepStatuses) statuses.clear();
 }
 
 RobotState Robot::getState() const {
@@ -472,4 +472,8 @@ void Robot::restoreAbility(const AbilityState& state) {
             throw std::logic_error("Failed to restore ability level");
         }
     }
+}
+
+void Robot::clearAbilityChoises() {
+    pendingAbilityChoices = 0;
 }

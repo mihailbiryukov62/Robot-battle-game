@@ -28,6 +28,7 @@ private:
 
     void drawMenu() const;
     std::optional<Difficulty> chooseDifficulty();
+    void drawDifficulty(const GameLoop& loop) const;
 
 public:
     Application();

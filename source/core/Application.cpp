@@ -112,6 +112,7 @@ std::optional<Application::Session> Application::playLevel(Session& session) {
             if (playerController.isTargetting()) cursorPosition = playerController.getCursorPosition();
             renderer.render(cursorPosition);
         }
+        drawDifficulty(loop);
 
         if (!notification.empty()) {
             std::cout << "\n" << notification << "\n";
@@ -159,7 +160,7 @@ std::optional<Application::Session> Application::playLevel(Session& session) {
         const Robot* player = loop.getField().getPlayer();
 
         if (!player || !player->isAlive()) {
-            throw std::logic_error("PlayerAction phase without living player");
+            throw std::logic_error("PlayerAction phase without alive player");
         }
 
         const Command command = playerController.processCommand(input, *player, loop.getField());
@@ -290,6 +291,58 @@ std::optional<Difficulty> Application::chooseDifficulty() {
                 return std::nullopt;
 
             default:
+                break;
+        }
+    }
+}
+
+void Application::drawDifficulty(const GameLoop& loop) const {
+    const auto& config = loop.getDifficultyConfig();
+
+    std::cout << "\nСложность: ";
+
+    switch (config.getDifficulty()) {
+        case Difficulty::Easy:
+            std::cout << "Легкая";
+            break;
+
+        case Difficulty::Normal:
+            std::cout << "Обычная";
+            break;
+
+        case Difficulty::Hard:
+            std::cout << "Сложная";
+            break;
+    }
+
+    std::cout << "\nМодификаторы: ";
+    if (config.getModifiers().empty()) {
+        std::cout << "нет\n";
+        return;
+    }
+    std::cout << "\n";
+
+    for (GameModifier modifier : config.getModifiers()) {
+        switch (modifier) {
+            case GameModifier::SingleAbility:
+                std::cout << " - Одна способность за ход";
+                if (loop.getPhase() == TurnPhase::PlayerAction &&
+                    loop.isPlayerAbilityUsed()) {
+                    std::cout << " (уже использована)";
+                }
+                std::cout << "\n";
+                break;
+
+            case GameModifier::RandomStatus:
+                std::cout << " - Случайный статус каждый ход\n";
+                break;
+
+            case GameModifier::KeepStatuses:
+                std::cout << " - Статусы сохраняются между уровнями\n";
+                break;
+
+            case GameModifier::NoAbilityUpgrade:
+                std::cout << " - Улучшение способностей запрещено\n";
                 break;
         }
     }

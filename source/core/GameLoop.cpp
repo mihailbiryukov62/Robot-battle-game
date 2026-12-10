@@ -13,14 +13,18 @@ namespace {
     constexpr int MAX_ATTEMTPS = 15;
 }
 
-GameLoop::GameLoop(Field&& generatedField) : field(std::move(generatedField)) {
+GameLoop::GameLoop(Field&& generatedField, const DifficultyConfig& difficultyConfig) :
+    field(std::move(generatedField)), difficultyConfig(difficultyConfig) {
     if (!field.getPlayer() || !field.getPlayer()->isAlive()) {
         throw std::invalid_argument("Level must contain a living player");
     }
+
     updatePlayerVision();
 }
 
-GameLoop::GameLoop(const GameLoopState& state) : field(state.field), lastMessage(state.lastMessage), phase(state.phase) {
+GameLoop::GameLoop(const GameLoopState& state, const DifficultyConfig& difficultyConfig) :
+    field(state.field), lastMessage(state.lastMessage), difficultyConfig(difficultyConfig),
+    playerAbilityUsed(state.playerAbilityUsed), phase(state.phase) {
     if (!canSave()) {
         throw std::invalid_argument("Invalid saved game phase");
     }
@@ -41,6 +45,12 @@ GameLoop::GameLoop(const GameLoopState& state) : field(state.field), lastMessage
 
     if (!field.isVisible(player->getPosition())) {
         throw std::invalid_argument("Invalid player visibility");
+    }
+
+    if (playerAbilityUsed &&
+        (!difficultyConfig.hasModifier(GameModifier::SingleAbility) ||
+         phase != TurnPhase::PlayerAction)) {
+        throw std::invalid_argument("Invalid ability usage state");
     }
 }
 
@@ -115,6 +125,8 @@ TurnPhase GameLoop::getPhase() const { return phase; }
 LevelResult GameLoop::getResult() const { return result; }
 const Field& GameLoop::getField() const { return field; }
 bool GameLoop::wasComputerStepVisible() const { return lastComputerStepVisible; }
+const DifficultyConfig& GameLoop::getDifficultyConfig() const { return difficultyConfig; }\
+bool GameLoop::isPlayerAbilityUsed() const { return playerAbilityUsed; }
 
 bool GameLoop::executeCommand(Robot& robot, const Command& command) {
     switch (command.type) {
@@ -142,26 +154,28 @@ bool GameLoop::executeCommand(Robot& robot, const Command& command) {
 
 void GameLoop::handleAbility(Robot& robot, const Command& command) {
     const bool isPlayer = robot.getFaction() == Faction::Player;
+    const bool singleAbility = isPlayer && difficultyConfig.hasModifier(GameModifier::SingleAbility);
+
+    if (singleAbility && playerAbilityUsed) {
+        setMessage("В этом ходе способность уже использована");
+        return;
+    }
+
     const IAbility* ability = robot.getAbility(command.ability);
 
     if (!ability) {
-        if (isPlayer) {
-            setMessage("Способность не изучена");
-        }
+        if (isPlayer) setMessage("Способность не изучена");
         return;
     }
 
     if (!ability->canUse(robot)) {
-        if (isPlayer) {
-            setMessage("Недостаточно энергии");
-        }
+        if (isPlayer) setMessage("Недостаточно энергии");
         return;
     }
 
     if (!robot.canUseAbility()) {
         if (robot.spendEnergy(ability->getEnergyCost())) {
             robot.onAbilityAttempt();
-            
             if (isPlayer) setMessage("Перегрузка! Способность не сработала!");
         }
         return;
@@ -175,11 +189,9 @@ void GameLoop::handleAbility(Robot& robot, const Command& command) {
         return;
     }
 
+    if (singleAbility) playerAbilityUsed = true;
     if (isPlayer) clearMessage();
-
-    if (robot.getPosition() != previousPosition) {
-        applyCellStatuses(robot, robot.getPosition());
-    }
+    if (robot.getPosition() != previousPosition) applyCellStatuses(robot, robot.getPosition());
 }
 
 void GameLoop::handleItem(Robot& robot, ItemType type) {
@@ -201,19 +213,14 @@ void GameLoop::startRound() {
     checkGameEnd();
 
     if (result != LevelResult::Running) return;
+    playerAbilityUsed = false;
 
     Robot* player = field.getPlayer();
-
-    if (player->hasAbilityChoise()) {
-        phase = TurnPhase::AbilitySelection;
-    } else {
-        phase = TurnPhase::PlayerTurnStart;
-    }
+    updateAbilityChoisePhase(*player);
 }
 
 void GameLoop::startPlayerTurn() {
     processComputerAbilityChoises();
-
     Robot* player = field.getPlayer();
 
     if (!player || !player->isAlive()) {
@@ -221,6 +228,8 @@ void GameLoop::startPlayerTurn() {
         return;
     }
 
+    setMessage("Твой ход!");
+    applyRandomPlayerStatus(*player);
     player->tickStatusesStart();
 
     if (!player->isAlive()) {
@@ -228,9 +237,7 @@ void GameLoop::startPlayerTurn() {
         return;
     }
 
-    setMessage("Твой ход!");
     updatePlayerVision();
-
     if (player->getCurrentSpeed() <= 0) phase = TurnPhase::PlayerTurnEnd;
     else phase = TurnPhase::PlayerAction;
 }
@@ -553,17 +560,23 @@ void GameLoop::processPlayerAbilityChoise(const Command& command) {
         return;
     }
 
-    if (command.type != Action::UseAbility || command.ability == Abilities::None) return;
+    updateAbilityChoisePhase(*player);
+    if (phase != TurnPhase::AbilitySelection) return;
+    if (command.type != Action::UseAbility || command.ability < Abilities::AOE_Hit ||
+        command.ability > Abilities::Teleportation) return;
+
+    if (difficultyConfig.hasModifier(GameModifier::NoAbilityUpgrade) &&
+        player->getAbility(command.ability)) {
+        setMessage("Улучшение изученных способностей запрещено");
+        return;
+    }
 
     if (player->learnOrUpgradeAbility(command.ability)) {
         setMessage("Изучено: " + std::string(to_string(command.ability)));
     } else {
         setMessage("Эта способность имеет максимальный уровень, выберите другую!");
     }
-
-    if (!player->hasAbilityChoise()) {
-        phase = TurnPhase::PlayerTurnStart;
-    }
+    updateAbilityChoisePhase(*player);
 }
 
 void GameLoop::applyCellStatuses(Robot& robot, const Point& position) {
@@ -609,10 +622,12 @@ void GameLoop::startNextLevel(Field&& generatedField) {
     computerIndex = 0;
     computerAttemts = 0;
     lastComputerStepVisible = false;
+    playerAbilityUsed = false;
 
     field = std::move(generatedField);
-    field.getPlayer()->prepareForNextLevel();
-    
+    bool keepStatuses = difficultyConfig.hasModifier(GameModifier::KeepStatuses);
+    field.getPlayer()->prepareForNextLevel(keepStatuses);
+
     result = LevelResult::Running;
     phase = TurnPhase::RoundStart;
 
@@ -629,5 +644,47 @@ GameLoopState GameLoop::getState() const {
         throw std::logic_error("Cannot save game in current phase");
     }
 
-    return GameLoopState{field.getState(), phase, lastMessage};
+    return GameLoopState{field.getState(), phase, lastMessage, playerAbilityUsed};
+}
+
+void GameLoop::applyRandomPlayerStatus(Robot& player) {
+    if (!difficultyConfig.hasModifier(GameModifier::RandomStatus)) return;
+
+    StatusType type = static_cast<StatusType>(RandomGenerator::getInstance().getInt(
+        static_cast<int>(StatusType::Slowdown),
+        static_cast<int>(StatusType::Shield)));
+
+    auto status = statusCreator.createStatus(type);
+    if (!status) return;
+
+    std::string name = status->getName();
+    player.addStatus(std::move(status));
+    setMessage("Случайный статус: " + name);
+}
+
+bool GameLoop::hasAvailableAbilityChoise(const Robot& player) const {
+    bool noUpgrade = difficultyConfig.hasModifier(GameModifier::NoAbilityUpgrade);
+
+    for (Abilities ability : {Abilities::AOE_Hit, Abilities::LongHit, Abilities::Heal, Abilities::Teleportation}) {
+        const IAbility* learned = player.getAbility(ability);
+        if (!learned) return true;
+        if (!noUpgrade && learned->getCurrentLevel() < 3) return true;
+    }
+
+    return false;
+}
+
+void GameLoop::updateAbilityChoisePhase(Robot& player) {
+    if (!player.hasAbilityChoise()) {
+        phase = TurnPhase::PlayerTurnStart;
+        return;
+    }
+
+    if (!hasAvailableAbilityChoise(player)) {
+        player.clearAbilityChoises();
+        phase = TurnPhase::PlayerTurnStart;
+        return;
+    }
+
+    phase = TurnPhase::AbilitySelection;
 }

@@ -9,6 +9,7 @@
 #include "Spawner.hpp"
 #include "TurnPhase.hpp"
 #include "GameLoopState.hpp"
+#include "DifficultyConfig.hpp"
 
 #include <string>
 #include <vector>
@@ -29,6 +30,8 @@ private:
     int computerAttemts = 0;
 
     bool lastComputerStepVisible = false;
+    DifficultyConfig difficultyConfig;
+    bool playerAbilityUsed = false;
 
     void setMessage(const std::string& message);
     void clearMessage();
@@ -59,10 +62,14 @@ private:
     bool allEnemiesAreDead() const;
 
     void applyCellStatuses(Robot& robot, const Point& position);
+    void applyRandomPlayerStatus(Robot& player);
+
+    bool hasAvailableAbilityChoise(const Robot& player) const;
+    void updateAbilityChoisePhase(Robot& player);
 
 public:
-    explicit GameLoop(Field&& generatedField);
-    explicit GameLoop(const GameLoopState& state);
+    explicit GameLoop(Field&& generatedField, const DifficultyConfig& difficultyConfig = DifficultyConfig{});
+    explicit GameLoop(const GameLoopState& state, const DifficultyConfig& difficultyConfig = DifficultyConfig{});
 
     void advance();
     void submitCommand(const Command& command);
@@ -72,6 +79,8 @@ public:
     LevelResult getResult() const;
     const Field& getField() const;
     const std::string& getMessage() const;
+    const DifficultyConfig& getDifficultyConfig() const;
+    bool isPlayerAbilityUsed() const;
     bool wasComputerStepVisible() const;
 
     void startNextLevel(Field&& generatedField);
