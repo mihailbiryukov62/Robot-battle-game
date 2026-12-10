@@ -1,5 +1,5 @@
 #include "Statuses/Burning.hpp"
-#include "core/Robot.hpp"
+#include "Robots/Robot.hpp"
 #include <format>
 
 namespace {

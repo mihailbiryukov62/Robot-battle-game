@@ -1,7 +1,7 @@
 #include "Controllers/RandomController.hpp"
 #include "core/RandomGenerator.hpp"
-#include "core/Robot.hpp"
-#include "core/Field.hpp"
+#include "Robots/Robot.hpp"
+#include "Field/Field.hpp"
 
 #include <vector>
 

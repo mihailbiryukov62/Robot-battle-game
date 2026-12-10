@@ -1,4 +1,4 @@
-#include "core/Application.hpp"
+#include "Game/Application.hpp"
 #include <iostream>
 
 int main() {

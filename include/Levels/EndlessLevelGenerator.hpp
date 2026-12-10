@@ -1,6 +1,6 @@
 #pragma once
 
-#include "RandomFieldGenerator.hpp"
+#include "Levels/RandomFieldGenerator.hpp"
 
 class EndlessLevelGenerator {
 private:

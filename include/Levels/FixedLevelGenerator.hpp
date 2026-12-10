@@ -1,7 +1,7 @@
 #pragma once
 
-#include "core/Field.hpp"
-#include "core/DifficultyConfig.hpp"
+#include "Field/Field.hpp"
+#include "Game/DifficultyConfig.hpp"
 #include <string>
 #include <vector>
 #include <fstream>

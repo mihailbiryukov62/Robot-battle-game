@@ -1,8 +1,8 @@
 #pragma once
 
-#include "core/Field.hpp"
-#include "core/Spawner.hpp"
-#include "core/DifficultyConfig.hpp"
+#include "Field/Field.hpp"
+#include "Field/Spawner.hpp"
+#include "Game/DifficultyConfig.hpp"
 
 class RandomFieldGenerator {
 private:

@@ -1,6 +1,6 @@
 #pragma once
-#include "Controller.hpp"
-#include "core/Cursor.hpp"
+#include "Controllers/Controller.hpp"
+#include "Input/Cursor.hpp"
 
 #include <memory>
 

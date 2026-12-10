@@ -1,5 +1,5 @@
 #pragma once
-#include "Item.hpp"
+#include "Items/Item.hpp"
 
 class EnergyPotion : public IItem {
 private:

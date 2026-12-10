@@ -1,5 +1,5 @@
 #pragma once
-#include "Status.hpp"
+#include "Statuses/Status.hpp"
 
 class Burning : public IStatus {
 private:

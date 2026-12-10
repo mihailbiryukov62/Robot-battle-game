@@ -1,5 +1,5 @@
 #include "Items/HealthPotion.hpp"
-#include "core/Robot.hpp"
+#include "Robots/Robot.hpp"
 #include <format>
 
 HealthPotion::HealthPotion(int heal) : heal(heal) {}

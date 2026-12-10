@@ -1,7 +1,7 @@
 #pragma once
-#include "AbilityTarget.hpp"
+#include "Abilities/AbilityTarget.hpp"
 #include "Items/Item.hpp"
-#include "Point.hpp"
+#include "core/Point.hpp"
 
 enum class Action {
     Move,

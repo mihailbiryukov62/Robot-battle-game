@@ -1,6 +1,6 @@
 #pragma once
 
-#include "StatusType.hpp"
+#include "Statuses/StatusType.hpp"
 #include "Items/ItemState.hpp"
 #include <optional>
 

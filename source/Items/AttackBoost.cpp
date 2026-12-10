@@ -1,6 +1,6 @@
 #include "Items/AttackBoost.hpp"
 #include "Statuses/AttackBuff.hpp"
-#include "core/Robot.hpp"
+#include "Robots/Robot.hpp"
 #include <format>
 
 AttackBoost::AttackBoost(int bonus, int turns) : bonus(bonus), turns(turns) {}

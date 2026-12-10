@@ -1,5 +1,5 @@
 #include "Statuses/Slowdown.hpp"
-#include "core/Robot.hpp"
+#include "Robots/Robot.hpp"
 #include <format>
 
 Slowdown::Slowdown(int turns) : turns(turns) {}

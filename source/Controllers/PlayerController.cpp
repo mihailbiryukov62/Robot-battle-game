@@ -1,5 +1,5 @@
 #include "Controllers/PlayerController.hpp"
-#include "core/Robot.hpp"
+#include "Robots/Robot.hpp"
 
 Command PlayerController::processCommand(
     const Command& raw,

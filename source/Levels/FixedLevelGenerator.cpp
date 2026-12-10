@@ -1,5 +1,5 @@
 #include "Levels/FixedLevelGenerator.hpp"
-#include "core/Spawner.hpp"
+#include "Field/Spawner.hpp"
 #include <stdexcept>
 #include <utility>
 

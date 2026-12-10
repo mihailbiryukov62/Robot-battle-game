@@ -1,5 +1,5 @@
 #pragma once
-#include "Status.hpp"
+#include "Statuses/Status.hpp"
 #include "Items/Item.hpp"
 #include <memory>
 

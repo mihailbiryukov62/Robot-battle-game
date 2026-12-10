@@ -1,5 +1,5 @@
 #include "Items/EnergyPotion.hpp"
-#include "core/Robot.hpp"
+#include "Robots/Robot.hpp"
 #include <format>
 
 EnergyPotion::EnergyPotion(int energy) : energy(energy) {}

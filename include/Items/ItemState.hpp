@@ -1,5 +1,5 @@
 #pragma once
-#include "ItemType.hpp"
+#include "Items/ItemType.hpp"
 
 struct ItemState {
     ItemType type;
